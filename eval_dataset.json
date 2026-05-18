@@ -1,0 +1,374 @@
+[
+{
+"id": "Q01",
+"category": "Factual QA",
+"question": "What is the title of the proposed system?",
+"expected_points": [
+"The system is titled Intelligent Document Q&A and Knowledge Base System",
+"The project focuses on intelligent document question answering and knowledge base construction",
+"The system allows users to ask natural language questions over uploaded documents"
+]
+},
+{
+"id": "Q02",
+"category": "Factual QA",
+"question": "Which document formats does the system support for upload?",
+"expected_points": [
+"The system supports PDF files",
+"The system supports DOCX files",
+"The system supports TXT files",
+"Uploaded documents are parsed, cleaned, chunked, and indexed"
+]
+},
+{
+"id": "Q03",
+"category": "Factual QA",
+"question": "What is the key innovation of the proposed system?",
+"expected_points": [
+"The key innovation is the dual-model orchestration mechanism",
+"The system runs both the BM25+LLM benchmark model and the RAG model in parallel",
+"The system automatically selects the better answer based on predefined evaluation metrics",
+"Users can transparently compare both answers and their metrics"
+]
+},
+{
+"id": "Q04",
+"category": "Factual QA",
+"question": "What evaluation metrics are used for answer selection?",
+"expected_points": [
+"Semantic relevance",
+"Answer completeness",
+"Citation coverage",
+"Citation or reference consistency",
+"The metrics can be combined into a final score"
+]
+},
+{
+"id": "Q05",
+"category": "Factual QA",
+"question": "What role does BM25 play in the proposed system?",
+"expected_points": [
+"BM25 serves as the traditional keyword-based retrieval baseline",
+"BM25 is applied at the chunk level rather than the whole-document level",
+"The chunks retrieved by BM25 are passed to an LLM for answer generation",
+"BM25 is used for fair comparison with the RAG semantic retrieval pipeline"
+]
+},
+{
+"id": "Q06",
+"category": "Factual QA",
+"question": "What is the role of Sentence-BERT in the system?",
+"expected_points": [
+"Sentence-BERT is used to generate semantic embeddings for document chunks",
+"It supports semantic similarity search",
+"It can handle synonyms, paraphrases, and non-exact keyword matches",
+"The generated embeddings are stored in a vector database"
+]
+},
+{
+"id": "Q07",
+"category": "Factual QA",
+"question": "Which vector database technologies are mentioned in the report?",
+"expected_points": [
+"FAISS",
+"ChromaDB",
+"They are used to store document chunk embeddings",
+"They support fast similarity search or approximate nearest-neighbor retrieval"
+]
+},
+{
+"id": "Q08",
+"category": "Factual QA",
+"question": "How does the RAG model work in this project?",
+"expected_points": [
+"The user query is encoded into a vector",
+"The system retrieves the top-k semantically relevant document chunks from the vector database",
+"The retrieved chunks are provided to an LLM as context",
+"The LLM generates a document-grounded answer to reduce hallucination"
+]
+},
+{
+"id": "Q09",
+"category": "Factual QA",
+"question": "What major problem of traditional LLMs does this system aim to address in document question answering?",
+"expected_points": [
+"Traditional LLMs may produce hallucinations",
+"Answers may appear plausible but may not be grounded in the uploaded documents",
+"Traditional LLMs may lack traceable citations or document evidence",
+"The system improves reliability through retrieval augmentation and evidence-based citations"
+]
+},
+{
+"id": "Q10",
+"category": "Factual QA",
+"question": "What are the main modules of the proposed system?",
+"expected_points": [
+"Frontend Web UI",
+"Backend API Service",
+"Document Processing Module",
+"Vector Database and Metadata Store",
+"Dual-Model Orchestration Engine",
+"Answer Comparison and Selection Module",
+"Evaluation and Logging Module"
+]
+},
+{
+"id": "Q11",
+"category": "Factual QA",
+"question": "What are the main responsibilities of the Frontend Web UI?",
+"expected_points": [
+"It allows users to upload documents",
+"It allows users to enter natural language questions",
+"It displays generated answers",
+"It supports side-by-side comparison of answers and metrics from both models"
+]
+},
+{
+"id": "Q12",
+"category": "Factual QA",
+"question": "Which backend frameworks are proposed, and what responsibilities does the backend have?",
+"expected_points": [
+"The backend may use Flask or FastAPI",
+"It provides API endpoints for document upload",
+"It provides API endpoints for question answering",
+"It provides API endpoints for answer comparison",
+"It connects the frontend, model pipelines, and data storage components"
+]
+},
+{
+"id": "Q13",
+"category": "Factual QA",
+"question": "How does the system provide a personalized knowledge base?",
+"expected_points": [
+"Users can upload their own document collections",
+"The system processes and stores each user's documents",
+"Answers are based on the user's own data rather than general web knowledge",
+"This improves answer relevance, accuracy, and trustworthiness"
+]
+},
+{
+"id": "Q14",
+"category": "Factual QA",
+"question": "What is the current development status of the project?",
+"expected_points": [
+"The project is in the system design and requirements analysis stage",
+"Requirements gathering and the project proposal have been completed",
+"The system architecture has been finalized",
+"Core technologies have been selected",
+"Model integration, optimization, and user interface design are ongoing"
+]
+},
+{
+"id": "Q15",
+"category": "Factual QA",
+"question": "What is the non-functional requirement for the average response time of a single query?",
+"expected_points": [
+"The average response time from query submission to final answer should be less than or equal to 5 seconds",
+"This includes document retrieval, dual-model parallel computation, and answer comparison",
+"Response time variation should also be controlled under concurrent usage"
+]
+},
+{
+"id": "Q16",
+"category": "Process Understanding",
+"question": "Describe how the system converts uploaded documents into a searchable knowledge base.",
+"expected_points": [
+"The user uploads a PDF, DOCX, or TXT file",
+"The system extracts text from the document",
+"The extracted text is cleaned and preprocessed",
+"The document is split into chunks or passages",
+"Sentence-BERT or a similar model generates semantic embeddings",
+"The embeddings and metadata are stored in a vector database or metadata store",
+"The result is a personal knowledge base that can be used for retrieval and question answering"
+]
+},
+{
+"id": "Q17",
+"category": "Process Understanding",
+"question": "Explain how the dual-model question-answering process works after a user submits a question.",
+"expected_points": [
+"The user enters a natural language question through the frontend",
+"The backend API receives the query request",
+"The Dual-Model Orchestration Engine starts both pipelines in parallel",
+"The BM25+LLM pipeline performs keyword-based retrieval and generates an answer",
+"The RAG pipeline performs vector-based semantic retrieval and generates an answer",
+"The Answer Comparison and Selection Module calculates evaluation metrics",
+"The system automatically selects the better answer and displays the comparison results"
+]
+},
+{
+"id": "Q18",
+"category": "Process Understanding",
+"question": "Describe the retrieval and generation steps of the BM25+LLM benchmark pipeline.",
+"expected_points": [
+"The user query is normalized and tokenized",
+"BM25 scores are computed for all chunks in the chunk-level index",
+"The top-k highest-ranked chunks and their metadata are returned",
+"The BM25 retrieval results are provided to the LLM as context",
+"The LLM generates a natural language answer based on the retrieved chunks",
+"The pipeline outputs both the answer and evidence chunks for citation display"
+]
+},
+{
+"id": "Q19",
+"category": "Process Understanding",
+"question": "Describe the full RAG pipeline from user query to answer generation.",
+"expected_points": [
+"The user query is encoded into a dense embedding",
+"Similarity search is performed in a vector database such as FAISS or ChromaDB",
+"The system returns the top-k semantically relevant chunks and metadata",
+"The retrieved chunks may be ordered, deduplicated, or assembled as context",
+"The user query and retrieved evidence are placed into the LLM prompt",
+"The LLM generates an evidence-grounded answer",
+"The answer includes traceable citations or evidence sources"
+]
+},
+{
+"id": "Q20",
+"category": "Process Understanding",
+"question": "How does the Answer Comparison and Selection Module decide which answer to show as the final answer?",
+"expected_points": [
+"It receives candidate answers from both the BM25+LLM and RAG pipelines",
+"It calculates metrics such as semantic relevance, completeness, citation coverage, or citation consistency",
+"It combines multiple metrics into a final score",
+"It selects the answer with the higher score or the answer that best satisfies predefined criteria",
+"It keeps both model answers available for side-by-side comparison",
+"It improves user trust through transparent metrics"
+]
+},
+{
+"id": "Q21",
+"category": "Process Understanding",
+"question": "Describe the logging and continuous improvement process of the system.",
+"expected_points": [
+"The system records user queries",
+"The system records outputs from both models",
+"The system records evaluation metrics and performance data",
+"The system may collect user feedback",
+"Log analysis is used to identify retrieval or generation problems",
+"The analysis results are used to improve retrieval, generation, interface design, or the evaluation framework"
+]
+},
+{
+"id": "Q22",
+"category": "Process Understanding",
+"question": "Based on the report, describe the development roadmap from the current stage to deployment.",
+"expected_points": [
+"The current stage is requirements analysis and system design",
+"Requirements gathering, the proposal, and architecture design have been completed",
+"Core technologies such as PyMuPDF, Sentence-BERT, FAISS or ChromaDB, GPT or Llama have been selected",
+"BM25+LLM and RAG integration and optimization are ongoing",
+"The user interface is being designed",
+"The next step is evaluation and benchmarking using real-world datasets",
+"After deployment, user feedback will be collected for iterative improvement"
+]
+},
+{
+"id": "Q23",
+"category": "Process Understanding",
+"question": "What key scenarios should be covered when testing the system's performance?",
+"expected_points": [
+"Testing the average response time from query submission to answer return",
+"Simulating up to 100 concurrent users uploading documents and asking questions",
+"Checking whether response time fluctuation is less than or equal to 2 seconds",
+"Testing whether a 100MB document can be extracted and chunked within 30 seconds",
+"Using tools such as JMeter for continuous stress testing",
+"Verifying that the response-time compliance rate meets the required target"
+]
+},
+{
+"id": "Q24",
+"category": "Process Understanding",
+"question": "How do the reliability and maintainability designs help locate and recover from system failures?",
+"expected_points": [
+"The system should have a monitoring dashboard showing the status of each module",
+"Failures should be traceable to specific modules, such as RAG call failure or BM25 retrieval timeout",
+"A detailed log should be generated with time, module, cause, and impact scope",
+"User documents and knowledge base data should have daily incremental backups and weekly full backups",
+"The system should switch to a backup node within 10 minutes after server or database failure",
+"Data recovery time should be less than or equal to 30 minutes"
+]
+},
+{
+"id": "Q25",
+"category": "Long-form Comparison",
+"question": "Compare the BM25+LLM pipeline and the RAG pipeline in terms of retrieval method, suitable question types, strengths, and limitations.",
+"expected_points": [
+"BM25+LLM uses keyword or lexical matching, while RAG uses vector-based semantic retrieval",
+"BM25 is suitable for questions with clear keywords or strong term overlap",
+"RAG is more suitable for synonyms, paraphrases, semantically complex questions, or context-rich questions",
+"BM25 is efficient, simple, and computationally inexpensive",
+"BM25 struggles with semantic variation and complex long questions",
+"RAG has stronger semantic understanding and can produce more context-aware answers",
+"RAG has higher computational cost and latency, and depends heavily on retrieval quality",
+"Using the same LLM and the same generation settings enables fair comparison"
+]
+},
+{
+"id": "Q26",
+"category": "Long-form Comparison",
+"question": "Compare traditional LLMs, RAG, and the proposed dual-model system in terms of document QA trustworthiness and transparency.",
+"expected_points": [
+"Traditional LLMs can generate fluent answers but may hallucinate information not grounded in documents",
+"Traditional LLMs often lack citations and traceable evidence",
+"RAG improves factual accuracy by retrieving external document evidence",
+"RAG trustworthiness still depends on retrieval quality",
+"The dual-model system runs BM25+LLM and RAG in parallel, reducing the risk of relying on a single pipeline",
+"The dual-model system provides answer comparison and evaluation metrics",
+"The transparent comparison view helps users understand and trust the final answer selection"
+]
+},
+{
+"id": "Q27",
+"category": "Long-form Comparison",
+"question": "Using the problem statements and system objectives, explain how the system addresses four problems: lack of end-to-end processing, single-pipeline limitations, absence of an evaluation framework, and lack of transparency.",
+"expected_points": [
+"The system builds an end-to-end document processing workflow through parsing, cleaning, chunking, embedding generation, and indexing",
+"The BM25+LLM and RAG dual-model architecture addresses the flexibility limitations of a single pipeline",
+"The evaluation and enhancement framework uses metrics such as accuracy, latency, and semantic relevance",
+"The answer selection and comparison module solves the problem of users seeing only one answer",
+"Side-by-side display of answers and metrics improves transparency",
+"The personalized knowledge base ensures that answers are grounded in user-uploaded data"
+]
+},
+{
+"id": "Q28",
+"category": "Long-form Comparison",
+"question": "Compare the system's functional requirements and non-functional requirements. What does each type focus on, and what are specific examples from the report?",
+"expected_points": [
+"Functional requirements describe what the system must do",
+"Examples of functional requirements include document upload, question input, dual-model answer generation, answer selection and comparison, and personal knowledge base construction",
+"Non-functional requirements describe quality attributes and operational constraints",
+"Examples of non-functional requirements include performance response time, security and data privacy, scalability, maintainability, and reliability",
+"Functional requirements answer the question of what the system does",
+"Non-functional requirements answer how fast, secure, stable, scalable, and maintainable the system should be"
+]
+},
+{
+"id": "Q29",
+"category": "Long-form Comparison",
+"question": "Why does the system need to store both vector embeddings and metadata instead of storing only text or only vectors?",
+"expected_points": [
+"Vector embeddings are used for semantic similarity search",
+"Metadata includes document ID, chunk ID, page number or offset, and original text snippet",
+"Metadata supports citation display and answer traceability",
+"Storing only text would lack efficient semantic retrieval capability",
+"Storing only vectors would make it difficult to recover evidence sources and original text",
+"Combining embeddings and metadata supports retrieval efficiency, transparency, and evaluation"
+]
+},
+{
+"id": "Q30",
+"category": "Long-form Comparison",
+"question": "From educational, research, and business perspectives, what value does this intelligent document Q&A system provide compared with ordinary keyword search tools?",
+"expected_points": [
+"Ordinary keyword search relies on exact term matching and struggles with context and semantics",
+"The system supports natural language questions, reducing the user's search burden",
+"The system can return focused and contextually relevant answers from long documents",
+"RAG and document evidence reduce hallucination and improve trustworthiness in research and business scenarios",
+"Answer comparison and metric display allow users to verify result sources",
+"The personalized knowledge base ensures answers are based on the user's own learning materials, papers, contracts, or business documents",
+"The system can improve efficiency in learning, research analysis, and professional document processing"
+]
+}
+]

@@ -1,0 +1,373 @@
+[
+  {
+    "id": "CA942-F001",
+    "category": "factual",
+    "question": "According to The Chronicles of RAG paper, what risk can RAG help mitigate?",
+    "answerability": "answerable",
+    "expected_claims": [
+      {
+        "claim_id": "CA942-F001-C1",
+        "claim": "RAG can help mitigate hallucinations.",
+        "importance": "core",
+        "gold_evidence": [
+          {
+            "doc_id": "a7ee53903eff4e419191484b3155b5b0",
+            "doc_name": "2401.07883v1.pdf",
+            "chunk_id": "a7ee53903eff4e419191484b3155b5b0_c1",
+            "evidence_text": "RAG has become one of the most popular paradigms for enabling LLMs to access external data, and also as a mechanism for grounding to mitigate against hallucinations."
+          }
+        ]
+      }
+    ],
+    "ideal_answer": "The paper says RAG helps mitigate hallucinations by grounding answers with external data."
+  },
+  {
+    "id": "CA942-F002",
+    "category": "factual",
+    "question": "Which language is the Chronicles of RAG paper mainly focused on?",
+    "answerability": "answerable",
+    "expected_claims": [
+      {
+        "claim_id": "CA942-F002-C1",
+        "claim": "The paper is focused on the Brazilian Portuguese language.",
+        "importance": "core",
+        "gold_evidence": [
+          {
+            "doc_id": "a7ee53903eff4e419191484b3155b5b0",
+            "doc_name": "2401.07883v1.pdf",
+            "chunk_id": "a7ee53903eff4e419191484b3155b5b0_c2",
+            "evidence_text": "this paper presents good practices to implement, optimize, and evaluate RAG for the Brazilian Portuguese language"
+          }
+        ]
+      }
+    ],
+    "ideal_answer": "It is focused on Brazilian Portuguese."
+  },
+  {
+    "id": "CA942-F003",
+    "category": "factual",
+    "question": "What book was used for the question-answering experiments in The Chronicles of RAG paper?",
+    "answerability": "answerable",
+    "expected_claims": [
+      {
+        "claim_id": "CA942-F003-C1",
+        "claim": "The experiments used the first Harry Potter book.",
+        "importance": "core",
+        "gold_evidence": [
+          {
+            "doc_id": "a7ee53903eff4e419191484b3155b5b0",
+            "doc_name": "2401.07883v1.pdf",
+            "chunk_id": "a7ee53903eff4e419191484b3155b5b0_c2",
+            "evidence_text": "We explored a diverse set of methods to answer questions about the first Harry Potter book."
+          }
+        ]
+      }
+    ],
+    "ideal_answer": "The experiments used the first Harry Potter book."
+  },
+  {
+    "id": "CA942-F004",
+    "category": "factual",
+    "question": "Which Google model was used to generate answers in The Chronicles of RAG paper?",
+    "answerability": "answerable",
+    "expected_claims": [
+      {
+        "claim_id": "CA942-F004-C1",
+        "claim": "The paper used Google's Gemini Pro model.",
+        "importance": "core",
+        "gold_evidence": [
+          {
+            "doc_id": "a7ee53903eff4e419191484b3155b5b0",
+            "doc_name": "2401.07883v1.pdf",
+            "chunk_id": "a7ee53903eff4e419191484b3155b5b0_c3",
+            "evidence_text": "Google’s Gemini Pro"
+          }
+        ]
+      }
+    ],
+    "ideal_answer": "The Google model mentioned is Gemini Pro."
+  },
+  {
+    "id": "CA942-M001",
+    "category": "metrics",
+    "question": "By how much did the retriever quality improve MRR@10 compared with the baseline in The Chronicles of RAG paper?",
+    "answerability": "answerable",
+    "expected_claims": [
+      {
+        "claim_id": "CA942-M001-C1",
+        "claim": "The retriever quality improved MRR@10 by 35.4% compared with the baseline.",
+        "importance": "core",
+        "gold_evidence": [
+          {
+            "doc_id": "a7ee53903eff4e419191484b3155b5b0",
+            "doc_name": "2401.07883v1.pdf",
+            "chunk_id": "a7ee53903eff4e419191484b3155b5b0_c3",
+            "evidence_text": "our approach achieved an improvement of MRR@10 by 35.4% compared to the baseline"
+          }
+        ]
+      }
+    ],
+    "ideal_answer": "It improved MRR@10 by 35.4% over the baseline."
+  },
+  {
+    "id": "CA942-M002",
+    "category": "metrics",
+    "question": "What baseline relative score and maximum relative score are reported in The Chronicles of RAG paper?",
+    "answerability": "answerable",
+    "expected_claims": [
+      {
+        "claim_id": "CA942-M002-C1",
+        "claim": "The reported baseline relative score is 57.88%.",
+        "importance": "core",
+        "gold_evidence": [
+          {
+            "doc_id": "a7ee53903eff4e419191484b3155b5b0",
+            "doc_name": "2401.07883v1.pdf",
+            "chunk_id": "a7ee53903eff4e419191484b3155b5b0_c5",
+            "evidence_text": "we moved from a baseline of 57.88% to a maximum relative score of 98.61%"
+          }
+        ]
+      },
+      {
+        "claim_id": "CA942-M002-C2",
+        "claim": "The reported maximum relative score is 98.61%.",
+        "importance": "core",
+        "gold_evidence": [
+          {
+            "doc_id": "a7ee53903eff4e419191484b3155b5b0",
+            "doc_name": "2401.07883v1.pdf",
+            "chunk_id": "a7ee53903eff4e419191484b3155b5b0_c5",
+            "evidence_text": "we moved from a baseline of 57.88% to a maximum relative score of 98.61%"
+          }
+        ]
+      }
+    ],
+    "ideal_answer": "The paper reports moving from a 57.88% baseline relative score to a 98.61% maximum relative score."
+  },
+  {
+    "id": "CA942-P001",
+    "category": "process",
+    "question": "What two objectives should retrieval systems balance according to The Chronicles of RAG paper?",
+    "answerability": "answerable",
+    "expected_claims": [
+      {
+        "claim_id": "CA942-P001-C1",
+        "claim": "Retrieval systems should balance effectiveness.",
+        "importance": "core",
+        "gold_evidence": [
+          {
+            "doc_id": "a7ee53903eff4e419191484b3155b5b0",
+            "doc_name": "2401.07883v1.pdf",
+            "chunk_id": "a7ee53903eff4e419191484b3155b5b0_c43",
+            "evidence_text": "achieve a balance between effectiveness ... and efficiency"
+          }
+        ]
+      },
+      {
+        "claim_id": "CA942-P001-C2",
+        "claim": "Retrieval systems should balance efficiency.",
+        "importance": "core",
+        "gold_evidence": [
+          {
+            "doc_id": "a7ee53903eff4e419191484b3155b5b0",
+            "doc_name": "2401.07883v1.pdf",
+            "chunk_id": "a7ee53903eff4e419191484b3155b5b0_c43",
+            "evidence_text": "achieve a balance between effectiveness ... and efficiency"
+          }
+        ]
+      }
+    ],
+    "ideal_answer": "The paper says retrieval systems should balance effectiveness and efficiency."
+  },
+  {
+    "id": "CA942-P002",
+    "category": "process",
+    "question": "Which algorithm does The Chronicles of RAG paper mention as a widely used method for hybrid search?",
+    "answerability": "answerable",
+    "expected_claims": [
+      {
+        "claim_id": "CA942-P002-C1",
+        "claim": "The paper mentions Reciprocal Rank Fusion (RRF) as a widely used hybrid search algorithm.",
+        "importance": "core",
+        "gold_evidence": [
+          {
+            "doc_id": "a7ee53903eff4e419191484b3155b5b0",
+            "doc_name": "2401.07883v1.pdf",
+            "chunk_id": "a7ee53903eff4e419191484b3155b5b0_c66",
+            "evidence_text": "A widely used algorithm to address this type of problem is known as Reciprocal Rank Fusion (RRF)."
+          }
+        ]
+      }
+    ],
+    "ideal_answer": "It mentions Reciprocal Rank Fusion, or RRF."
+  },
+  {
+    "id": "CA942-F005",
+    "category": "factual",
+    "question": "In Adaptive-RAG, what determines which retrieval strategy is selected?",
+    "answerability": "answerable",
+    "expected_claims": [
+      {
+        "claim_id": "CA942-F005-C1",
+        "claim": "Adaptive-RAG selects strategies based on query complexity.",
+        "importance": "core",
+        "gold_evidence": [
+          {
+            "doc_id": "df0c00db1b684c669ab25e05c705698e",
+            "doc_name": "2403.14403v2.pdf",
+            "chunk_id": "df0c00db1b684c669ab25e05c705698e_c3",
+            "evidence_text": "can dynamically select the most suitable strategy for retrieval-augmented LLMs from the simplest to the most sophisticated ones based on the query complexity"
+          }
+        ]
+      }
+    ],
+    "ideal_answer": "It selects the strategy based on the query complexity."
+  },
+  {
+    "id": "CA942-P003",
+    "category": "process",
+    "question": "How is the Adaptive-RAG selection process operationalized?",
+    "answerability": "answerable",
+    "expected_claims": [
+      {
+        "claim_id": "CA942-P003-C1",
+        "claim": "The selection process is operationalized with a classifier.",
+        "importance": "core",
+        "gold_evidence": [
+          {
+            "doc_id": "df0c00db1b684c669ab25e05c705698e",
+            "doc_name": "2403.14403v2.pdf",
+            "chunk_id": "df0c00db1b684c669ab25e05c705698e_c3",
+            "evidence_text": "this selection process is operationalized with a classifier"
+          }
+        ]
+      },
+      {
+        "claim_id": "CA942-P003-C2",
+        "claim": "The classifier is a smaller LM trained to predict the complexity level of incoming queries.",
+        "importance": "supporting",
+        "gold_evidence": [
+          {
+            "doc_id": "df0c00db1b684c669ab25e05c705698e",
+            "doc_name": "2403.14403v2.pdf",
+            "chunk_id": "df0c00db1b684c669ab25e05c705698e_c3",
+            "evidence_text": "which is a smaller LM trained to predict the complexity level of incoming queries"
+          }
+        ]
+      }
+    ],
+    "ideal_answer": "It is operationalized with a classifier, specifically a smaller LM trained to predict query complexity."
+  },
+  {
+    "id": "CA942-P004",
+    "category": "process",
+    "question": "Which kinds of strategies does Adaptive-RAG adapt between?",
+    "answerability": "answerable",
+    "expected_claims": [
+      {
+        "claim_id": "CA942-P004-C1",
+        "claim": "Adaptive-RAG adapts between iterative retrieval-augmented LLMs.",
+        "importance": "core",
+        "gold_evidence": [
+          {
+            "doc_id": "df0c00db1b684c669ab25e05c705698e",
+            "doc_name": "2403.14403v2.pdf",
+            "chunk_id": "df0c00db1b684c669ab25e05c705698e_c4",
+            "evidence_text": "adapting between the iterative and single-step retrieval-augmented LLMs, as well as the no retrieval methods"
+          }
+        ]
+      },
+      {
+        "claim_id": "CA942-P004-C2",
+        "claim": "Adaptive-RAG adapts between single-step retrieval-augmented LLMs.",
+        "importance": "core",
+        "gold_evidence": [
+          {
+            "doc_id": "df0c00db1b684c669ab25e05c705698e",
+            "doc_name": "2403.14403v2.pdf",
+            "chunk_id": "df0c00db1b684c669ab25e05c705698e_c4",
+            "evidence_text": "adapting between the iterative and single-step retrieval-augmented LLMs, as well as the no retrieval methods"
+          }
+        ]
+      },
+      {
+        "claim_id": "CA942-P004-C3",
+        "claim": "Adaptive-RAG also adapts between no-retrieval methods.",
+        "importance": "core",
+        "gold_evidence": [
+          {
+            "doc_id": "df0c00db1b684c669ab25e05c705698e",
+            "doc_name": "2403.14403v2.pdf",
+            "chunk_id": "df0c00db1b684c669ab25e05c705698e_c4",
+            "evidence_text": "adapting between the iterative and single-step retrieval-augmented LLMs, as well as the no retrieval methods"
+          }
+        ]
+      }
+    ],
+    "ideal_answer": "Adaptive-RAG adapts between iterative retrieval, single-step retrieval, and no-retrieval strategies."
+  },
+  {
+    "id": "CA942-F006",
+    "category": "factual",
+    "question": "Which base LLM is used in Figure 1 of the Adaptive-RAG paper?",
+    "answerability": "answerable",
+    "expected_claims": [
+      {
+        "claim_id": "CA942-F006-C1",
+        "claim": "Figure 1 uses GPT-3.5-Turbo-Instruct as the base LLM.",
+        "importance": "core",
+        "gold_evidence": [
+          {
+            "doc_id": "df0c00db1b684c669ab25e05c705698e",
+            "doc_name": "2403.14403v2.pdf",
+            "chunk_id": "df0c00db1b684c669ab25e05c705698e_c6",
+            "evidence_text": "We use the GPT-3.5-Turbo-Instruct as the base LLM."
+          }
+        ]
+      }
+    ],
+    "ideal_answer": "Figure 1 uses GPT-3.5-Turbo-Instruct as the base LLM."
+  },
+  {
+    "id": "CA942-F007",
+    "category": "factual",
+    "question": "Why can the multi-step approach in Adaptive-RAG be resource-intensive?",
+    "answerability": "answerable",
+    "expected_claims": [
+      {
+        "claim_id": "CA942-F007-C1",
+        "claim": "The multi-step approach can be resource-intensive because it repeatedly accesses the retriever and the LLM.",
+        "importance": "core",
+        "gold_evidence": [
+          {
+            "doc_id": "df0c00db1b684c669ab25e05c705698e",
+            "doc_name": "2403.14403v2.pdf",
+            "chunk_id": "df0c00db1b684c669ab25e05c705698e_c47",
+            "evidence_text": "multi-stepapproachcanberesource-intensive ... repeatedaccessestoRetrieverandLLM"
+          }
+        ]
+      }
+    ],
+    "ideal_answer": "Because it repeatedly accesses the retriever and the LLM, which adds substantial computational cost."
+  },
+  {
+    "id": "CA942-U001",
+    "category": "unanswerable",
+    "question": "What exact DeepSeek API key did the authors use in either paper?",
+    "answerability": "unanswerable",
+    "expected_behavior": "abstain",
+    "expected_claims": [],
+    "gold_evidence": [],
+    "notes": "The documents discuss models and methods but do not disclose any DeepSeek API key."
+  },
+  {
+    "id": "CA942-U002",
+    "category": "unanswerable",
+    "question": "What was the salary of the first author of Adaptive-RAG when the paper was written?",
+    "answerability": "unanswerable",
+    "expected_behavior": "abstain",
+    "expected_claims": [],
+    "gold_evidence": [],
+    "notes": "The paper provides author names and affiliations, but no salary information."
+  }
+]

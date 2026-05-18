@@ -1,0 +1,1045 @@
+{% extends "base.html" %}
+
+{% block title %}知识库管理 - 智能问答系统{% endblock %}
+
+{% block header_title %}
+<div class="page-title-icon">
+    <i class="bi bi-database"></i>
+</div>
+知识库管理
+{% endblock %}
+
+{% block header_actions %}
+<button class="btn btn-gradient" data-bs-toggle="modal" data-bs-target="#createKbModal">
+    <i class="bi bi-plus-lg"></i>
+    <span>创建知识库</span>
+</button>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* .kb-container {
+        max-width: 1400px;
+    } */
+
+    .kb-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+        gap: 1.5rem;
+        margin-top: 1.5rem;
+    }
+
+    .kb-card {
+        background: var(--card-bg);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        border: 1px solid var(--glass-border);
+        border-radius: var(--border-radius);
+        overflow: hidden;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+    }
+
+    .kb-card:hover {
+        transform: translateY(-8px);
+        box-shadow: var(--shadow-lg), var(--glow-primary);
+        border-color: rgba(102, 126, 234, 0.4);
+    }
+
+    .kb-card-img-container {
+        height: 180px;
+        background: var(--primary-gradient);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .kb-card-img-container::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.3) 100%);
+    }
+
+    .kb-card-img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.5s ease;
+    }
+
+    .kb-card:hover .kb-card-img {
+        transform: scale(1.1);
+    }
+
+    .kb-card-icon {
+        font-size: 4rem;
+        color: rgba(255, 255, 255, 0.9);
+        transition: all 0.3s ease;
+    }
+
+    .kb-card:hover .kb-card-icon {
+        transform: scale(1.15) rotate(5deg);
+    }
+
+    .kb-card-body {
+        padding: 1.5rem;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .kb-card-title {
+        font-size: 1.125rem;
+        font-weight: 700;
+        color: var(--text-primary);
+        margin-bottom: 0.75rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .kb-card-text {
+        font-size: 0.875rem;
+        color: var(--text-secondary);
+        margin-bottom: 1rem;
+        flex: 1;
+        line-height: 1.6;
+        display: -webkit-box;
+        -webkit-line-clamp: 3;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+
+    .kb-card-footer {
+        padding: 1.25rem 1.5rem;
+        border-top: 1px solid var(--border-color);
+        background: var(--glass-bg);
+        display: flex;
+        gap: 0.75rem;
+        flex-wrap: wrap;
+    }
+
+    .toolbar {
+        background: var(--card-bg);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        border: 1px solid var(--glass-border);
+        border-radius: var(--border-radius);
+        padding: 1.5rem;
+        margin-bottom: 2rem;
+        box-shadow: var(--shadow-md);
+    }
+
+    .toolbar-form {
+        display: flex;
+        flex-direction: column;
+        gap: 1.25rem;
+    }
+
+    .form-row {
+        display: flex;
+        gap: 1rem;
+        align-items: flex-end;
+        flex-wrap: wrap;
+    }
+
+    .search-group {
+        flex: 1;
+        min-width: 300px;
+        position: relative;
+    }
+
+    .search-input {
+        width: 100%;
+        padding: 0.875rem 1.25rem 0.875rem 3rem;
+        background: var(--glass-bg);
+        border: 1px solid var(--border-color);
+        border-radius: var(--border-radius);
+        font-size: 0.9375rem;
+        color: var(--text-primary);
+        transition: all 0.3s ease;
+    }
+
+    .search-input:focus {
+        outline: none;
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.2);
+        background: rgba(255, 255, 255, 0.08);
+    }
+
+    .search-input::placeholder {
+        color: var(--text-muted);
+    }
+
+    .search-icon {
+        position: absolute;
+        left: 1rem;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--text-muted);
+        font-size: 1.125rem;
+    }
+
+    .clear-search {
+        position: absolute;
+        right: 1rem;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--text-muted);
+        cursor: pointer;
+        transition: color 0.3s ease;
+        font-size: 1.25rem;
+    }
+
+    .clear-search:hover {
+        color: var(--error-color);
+    }
+
+    .sort-group {
+        display: flex;
+        gap: 1rem;
+        align-items: center;
+        flex-wrap: wrap;
+    }
+
+    .form-group {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+
+    .form-label {
+        font-size: 0.8125rem;
+        font-weight: 600;
+        color: var(--text-secondary);
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+    }
+
+    .form-select {
+        padding: 0.875rem 1.25rem;
+        background: var(--glass-bg);
+        border: 1px solid var(--border-color);
+        border-radius: var(--border-radius);
+        font-size: 0.9375rem;
+        color: var(--text-primary);
+        transition: all 0.3s ease;
+        min-width: 150px;
+    }
+
+    .form-select:focus {
+        outline: none;
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.2);
+        background: rgba(255, 255, 255, 0.08);
+    }
+
+    .pagination-container {
+        margin-top: 3rem;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 1.25rem;
+    }
+
+    .pagination {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        background: var(--card-bg);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        padding: 0.75rem;
+        border-radius: var(--border-radius);
+        border: 1px solid var(--glass-border);
+    }
+
+    .page-link {
+        padding: 0.625rem 1rem;
+        border: none;
+        border-radius: var(--border-radius);
+        font-size: 0.875rem;
+        font-weight: 500;
+        transition: all 0.3s ease;
+        background: transparent;
+        color: var(--text-secondary);
+    }
+
+    .page-link:hover {
+        background: var(--glass-bg);
+        color: var(--text-primary);
+        transform: translateY(-2px);
+    }
+
+    .page-item.active .page-link {
+        background: var(--primary-gradient);
+        color: white;
+        font-weight: 600;
+        box-shadow: var(--glow-primary);
+    }
+
+    .page-item.disabled .page-link {
+        color: var(--text-muted);
+        cursor: not-allowed;
+        opacity: 0.5;
+    }
+
+    .pagination-info {
+        font-size: 0.875rem;
+        color: var(--text-secondary);
+        font-weight: 500;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 5rem 2rem;
+        background: var(--card-bg);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        border: 2px dashed var(--border-color);
+        border-radius: var(--border-radius);
+        margin-top: 2rem;
+    }
+
+    .empty-state-icon {
+        font-size: 5rem;
+        background: var(--primary-gradient);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        opacity: 0.3;
+        margin-bottom: 1.5rem;
+    }
+
+    .empty-state-title {
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: var(--text-primary);
+        margin-bottom: 0.75rem;
+    }
+
+    .empty-state-text {
+        font-size: 0.9375rem;
+        color: var(--text-secondary);
+        margin-bottom: 2rem;
+    }
+
+    .modal-content {
+        background: var(--bg-secondary);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        border: 1px solid var(--glass-border);
+        border-radius: var(--border-radius);
+        box-shadow: var(--shadow-lg);
+    }
+
+    .modal-header {
+        border-bottom: 1px solid var(--border-color);
+        padding: 1.5rem 2rem;
+        background: var(--glass-bg);
+    }
+
+    .modal-title {
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: var(--text-primary);
+    }
+
+    .modal-body {
+        padding: 2rem;
+    }
+
+    .modal-footer {
+        border-top: 1px solid var(--border-color);
+        padding: 1.5rem 2rem;
+        background: var(--glass-bg);
+    }
+
+    .form-control {
+        padding: 0.875rem 1.25rem;
+        background: var(--glass-bg);
+        border: 1px solid var(--border-color);
+        border-radius: var(--border-radius);
+        font-size: 0.9375rem;
+        color: var(--text-primary);
+        transition: all 0.3s ease;
+    }
+
+    .form-control:focus {
+        outline: none;
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.2);
+        background: rgba(255, 255, 255, 0.08);
+    }
+
+    .form-control::placeholder {
+        color: var(--text-muted);
+    }
+
+    .form-text {
+        font-size: 0.8125rem;
+        color: var(--text-muted);
+        margin-top: 0.5rem;
+    }
+
+    .form-check-label {
+        font-size: 0.875rem;
+        color: var(--text-secondary);
+    }
+
+    .img-thumbnail {
+        background: var(--glass-bg);
+        border: 1px solid var(--border-color);
+        border-radius: var(--border-radius);
+    }
+
+    /* 知识库卡片操作按钮 */
+    .kb-card-footer {
+        padding: 1.25rem 1.5rem;
+        border-top: 1px solid var(--border-color);
+        display: flex;
+        gap: 0.5rem;
+        background: var(--glass-bg);
+    }
+
+    .kb-card-footer .btn {
+        flex: 1;
+        justify-content: center;
+        padding: 0.625rem 1rem;
+        font-size: 0.875rem;
+        font-weight: 600;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    /* 进入按钮 - 紫色渐变 */
+    .kb-card-footer .btn-enter {
+        background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+        border: none;
+        color: white;
+    }
+
+    .kb-card-footer .btn-enter:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-md);
+        filter: brightness(1.1);
+    }
+
+    /* 编辑按钮 - 蓝色 */
+    .kb-card-footer .btn-edit {
+        background: rgba(79, 172, 254, 0.1);
+        border: 1px solid rgba(79, 172, 254, 0.3);
+        color: #4facfe;
+    }
+
+    .kb-card-footer .btn-edit:hover {
+        background: rgba(79, 172, 254, 0.2);
+        border-color: rgba(79, 172, 254, 0.5);
+        transform: translateY(-2px);
+    }
+
+    /* 删除按钮 - 红色 */
+    .kb-card-footer .btn-delete {
+        background: rgba(255, 8, 68, 0.1);
+        border: 1px solid rgba(255, 8, 68, 0.3);
+        color: #ff0844;
+    }
+
+    .kb-card-footer .btn-delete:hover {
+        background: rgba(255, 8, 68, 0.2);
+        border-color: rgba(255, 8, 68, 0.5);
+        transform: translateY(-2px);
+    }
+
+    /* 模态框按钮样式 */
+    .modal-footer .btn-glass {
+        background: rgba(148, 163, 184, 0.1);
+        border: 1px solid rgba(148, 163, 184, 0.3);
+        color: #94a3b8;
+        padding: 0.625rem 1.25rem;
+        font-weight: 600;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        border-radius: var(--border-radius);
+    }
+
+    .modal-footer .btn-glass:hover {
+        background: rgba(148, 163, 184, 0.2);
+        border-color: rgba(148, 163, 184, 0.5);
+    }
+
+    .modal-footer .btn-gradient {
+        background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+        border: none;
+        color: white;
+        padding: 0.625rem 1.5rem;
+        font-weight: 600;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        border-radius: var(--border-radius);
+    }
+
+    .modal-footer .btn-gradient:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-md);
+        filter: brightness(1.1);
+    }
+
+    /* 搜索和创建按钮样式 */
+    .sort-group .btn-gradient {
+        background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+        border: none;
+        color: white;
+        padding: 0.625rem 1.25rem;
+        font-weight: 600;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        border-radius: var(--border-radius);
+        height: fit-content;
+        align-self: flex-end;
+        margin-bottom: 0.5rem;
+    }
+
+    .sort-group .btn-gradient:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-md);
+        filter: brightness(1.1);
+    }
+
+    /* 创建知识库按钮特殊样式 */
+    .sort-group .btn-create {
+        background: linear-gradient(135deg, #4ade80, #22c55e);
+        border: none;
+        color: white;
+    }
+
+    .sort-group .btn-create:hover {
+        filter: brightness(1.1);
+    }
+
+    @media (max-width: 768px) {
+        .form-row {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .search-group {
+            min-width: 100%;
+        }
+
+        .sort-group {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .kb-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .kb-card-footer {
+            flex-direction: column;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="kb-container">
+    <div class="toolbar">
+        <form method="GET" action="/kb" id="searchForm" class="toolbar-form">
+            <div class="form-row">
+                <div class="search-group">
+                    <div class="search-icon">
+                        <i class="bi bi-search"></i>
+                    </div>
+                    <input type="text" class="search-input" id="searchInput" name="search"
+                        placeholder="搜索知识库名称或描述..." value="{{ search }}">
+                    {% if search %}
+                    <div class="clear-search" onclick="clearSearch()">
+                        <i class="bi bi-x-lg"></i>
+                    </div>
+                    {% endif %}
+                </div>
+                <div class="sort-group">
+                    <div class="form-group">
+                        <label for="sortBySelect" class="form-label">排序字段</label>
+                        <select class="form-select" id="sortBySelect" name="sort_by" onchange="updateSearch()">
+                            <option value="created_at" {% if sort_by=='created_at' %}selected{% endif %}>创建时间</option>
+                            <option value="name" {% if sort_by=='name' %}selected{% endif %}>名称</option>
+                            <option value="updated_at" {% if sort_by=='updated_at' %}selected{% endif %}>更新时间</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="sortOrderSelect" class="form-label">排序方向</label>
+                        <select class="form-select" id="sortOrderSelect" name="sort_order" onchange="updateSearch()">
+                            <option value="desc" {% if sort_order=='desc' %}selected{% endif %}>降序</option>
+                            <option value="asc" {% if sort_order=='asc' %}selected{% endif %}>升序</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-gradient">
+                        <i class="bi bi-search"></i>
+                        <span>搜索</span>
+                    </button>
+                    <button type="button" class="btn btn-gradient btn-create" data-bs-toggle="modal" data-bs-target="#createKbModal">
+                        <i class="bi bi-plus-lg"></i>
+                        <span>创建知识库</span>
+                    </button>
+                </div>
+            </div>
+            <input type="hidden" name="page" value="1">
+            <input type="hidden" name="page_size" value="{{ pagination.page_size if pagination else 10 }}">
+        </form>
+    </div>
+
+    {% if kbs %}
+    <div class="kb-grid" id="kbList">
+        {% for kb in kbs %}
+        <div class="kb-card">
+            <div class="kb-card-img-container">
+                {% if kb.cover_image %}
+                <img src="/kb/{{ kb.id }}/cover" class="kb-card-img" alt="{{ kb.name|e }}">
+                {% else %}
+                <i class="bi bi-database kb-card-icon"></i>
+                {% endif %}
+            </div>
+            <div class="kb-card-body">
+                <h5 class="kb-card-title">
+                    <i class="bi bi-folder"></i>
+                    <span>{{ kb.name }}</span>
+                </h5>
+                <p class="kb-card-text">{{ kb.description or '无描述' }}</p>
+            </div>
+            <div class="kb-card-footer">
+                <a href="/kb/{{ kb.id }}" class="btn btn-enter">
+                    <i class="bi bi-arrow-right"></i>
+                    <span>进入</span>
+                </a>
+                <button class="btn btn-edit" data-kb-id="{{ kb.id }}" data-kb-name="{{ kb.name }}"
+                    data-kb-description="{{ kb.description or '' }}" data-kb-chunk-size="{{ kb.chunk_size }}"
+                    data-kb-chunk-overlap="{{ kb.chunk_overlap }}"
+                    data-kb-chunk-mode="{{ 'manual' if (kb.chunk_size or 0) > 0 else 'auto' }}"
+                    data-kb-cover-image="{{ kb.cover_image or '' }}" onclick="editKbFromButton(this)">
+                    <i class="bi bi-pencil"></i>
+                    <span>编辑</span>
+                </button>
+                <button class="btn btn-delete" onclick="deleteKb('{{ kb.id }}', '{{ kb.name }}')">
+                    <i class="bi bi-trash"></i>
+                    <span>删除</span>
+                </button>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <div class="empty-state-icon">
+            <i class="bi bi-database"></i>
+        </div>
+        <div class="empty-state-title">暂无知识库</div>
+        <div class="empty-state-text">点击右上角按钮创建您的第一个知识库</div>
+        <button class="btn btn-gradient" data-bs-toggle="modal" data-bs-target="#createKbModal">
+            <i class="bi bi-plus-lg"></i>
+            <span>创建知识库</span>
+        </button>
+    </div>
+    {% endif %}
+
+    {% if pagination and pagination.total > pagination.page_size %}
+    <div class="pagination-container">
+        <nav aria-label="知识库列表分页">
+            <ul class="pagination">
+                {% set current_page = pagination.page %}
+                {% set total_pages = (pagination.total + pagination.page_size - 1) // pagination.page_size %}
+
+                <li class="page-item {% if current_page <= 1 %}disabled{% endif %}">
+                    <a class="page-link"
+                        href="?page={{ current_page - 1 }}&page_size={{ pagination.page_size }}{% if search %}&search={{ search|urlencode }}{% endif %}&sort_by={{ sort_by }}&sort_order={{ sort_order }}"
+                        {% if current_page <=1 %}tabindex="-1" aria-disabled="true" {% endif %}
+                        aria-label="上一页">
+                        <i class="bi bi-chevron-left"></i>
+                    </a>
+                </li>
+
+                {% set start_page = [1, current_page - 2] | max %}
+                {% set end_page = [total_pages, current_page + 2] | min %}
+
+                {% if start_page > 1 %}
+                <li class="page-item">
+                    <a class="page-link"
+                        href="?page=1&page_size={{ pagination.page_size }}{% if search %}&search={{ search|urlencode }}{% endif %}&sort_by={{ sort_by }}&sort_order={{ sort_order }}"
+                        aria-label="第 1 页">1</a>
+                </li>
+                {% if start_page > 2 %}
+                <li class="page-item disabled">
+                    <span class="page-link">...</span>
+                </li>
+                {% endif %}
+                {% endif %}
+
+                {% for page_num in range(start_page, end_page + 1) %}
+                <li class="page-item {% if page_num == current_page %}active{% endif %}">
+                    <a class="page-link"
+                        href="?page={{ page_num }}&page_size={{ pagination.page_size }}{% if search %}&search={{ search|urlencode }}{% endif %}&sort_by={{ sort_by }}&sort_order={{ sort_order }}"
+                        aria-label="第{{ page_num }}页">
+                        {{ page_num }}
+                    </a>
+                </li>
+                {% endfor %}
+
+                {% if end_page < total_pages %}
+                    {% if end_page < total_pages - 1 %}
+                    <li class="page-item disabled">
+                        <span class="page-link">...</span>
+                    </li>
+                    {% endif %}
+                    <li class="page-item">
+                        <a class="page-link"
+                            href="?page={{ total_pages }}&page_size={{ pagination.page_size }}{% if search %}&search={{ search|urlencode }}{% endif %}&sort_by={{ sort_by }}&sort_order={{ sort_order }}"
+                            aria-label="第{{ total_pages }}页">{{ total_pages }}</a>
+                    </li>
+                {% endif %}
+
+                <li class="page-item {% if current_page >= total_pages %}disabled{% endif %}">
+                    <a class="page-link"
+                        href="?page={{ current_page + 1 }}&page_size={{ pagination.page_size }}{% if search %}&search={{ search|urlencode }}{% endif %}&sort_by={{ sort_by }}&sort_order={{ sort_order }}"
+                        {% if current_page>= total_pages %}tabindex="-1" aria-disabled="true"{% endif %}
+                        aria-label="下一页">
+                        <i class="bi bi-chevron-right"></i>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+        <div class="pagination-info">
+            共 {{ pagination.total }} 个知识库{% if search %}（搜索："{{ search }}"）{% endif %}，第 {{ current_page }} / {{ total_pages }} 页
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<div class="modal fade" id="createKbModal" tabindex="-1" aria-labelledby="createKbModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="createKbModalLabel">创建知识库</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" style="filter: brightness(0) invert(1);"></button>
+            </div>
+            <form id="createKbForm" onsubmit="createKb(event)" enctype="multipart/form-data">
+                <div class="modal-body">
+                    <div class="mb-4">
+                        <label class="form-label">名称 <span style="color: var(--error-color);">*</span></label>
+                        <input type="text" class="form-control" name="name" required>
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label">描述</label>
+                        <textarea class="form-control" name="description" rows="3"></textarea>
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label">封面图片（可选）</label>
+                        <input type="file" class="form-control" name="cover_image"
+                            accept="image/jpeg,image/png,image/gif,image/webp" id="coverImageInput">
+                        <div class="form-text">支持 JPG、PNG、GIF、WEBP 格式，最大 5MB</div>
+                        <div id="coverImagePreview" class="mt-2" style="display: none;">
+                            <img id="coverPreviewImg" src="" alt="封面预览" class="img-thumbnail"
+                                style="max-width: 200px; max-height: 200px;">
+                        </div>
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label">分块策略</label>
+                        <select class="form-select" name="chunk_mode" id="createChunkMode"
+                            onchange="handleChunkModeChange('create')">
+                            <option value="auto" selected>系统自动（推荐）</option>
+                            <option value="manual">高级手动</option>
+                        </select>
+                        <div class="form-text">默认按文档类型、长度和标题结构自动分配分块参数。</div>
+                    </div>
+                    <details id="createChunkAdvanced" class="mb-2">
+                        <summary style="cursor: pointer; color: var(--text-secondary); font-weight: 600;">高级设置（懂参数再改）</summary>
+                        <div class="row mt-3">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">分块大小</label>
+                                <input type="number" class="form-control" name="chunk_size" id="createChunkSize" value="640"
+                                    min="200" max="2200" disabled>
+                                <div class="form-text">建议 400-900。越大上下文更完整，越小检索更精准。</div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">分块重叠</label>
+                                <input type="number" class="form-control" name="chunk_overlap" id="createChunkOverlap"
+                                    value="80" min="0" max="400" disabled>
+                                <div class="form-text">建议分块大小的 10%-20%。</div>
+                            </div>
+                        </div>
+                    </details>
+                    <div class="form-text">自动模式下会忽略上面的手动参数。</div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-glass" data-bs-dismiss="modal">取消</button>
+                    <button type="submit" class="btn btn-gradient">创建</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="editKbModal" tabindex="-1" aria-labelledby="editKbModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="editKbModalLabel">编辑知识库</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" style="filter: brightness(0) invert(1);"></button>
+            </div>
+            <form id="editKbForm" onsubmit="updateKb(event)" enctype="multipart/form-data">
+                <input type="hidden" name="kb_id" id="editKbId">
+                <div class="modal-body">
+                    <div class="mb-4">
+                        <label class="form-label">名称 <span style="color: var(--error-color);">*</span></label>
+                        <input type="text" class="form-control" name="name" id="editKbName" required>
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label">描述</label>
+                        <textarea class="form-control" name="description" id="editKbDescription" rows="3"></textarea>
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label">封面图片</label>
+                        <div id="editCoverPreview" class="mb-2">
+                            <img id="editCoverPreviewImg" src="" alt="当前封面" class="img-thumbnail"
+                                style="max-width: 200px; max-height: 200px; display: none;">
+                            <div id="editCoverNoImage" class="text-muted small" style="display: none;">暂无封面</div>
+                        </div>
+                        <input type="file" class="form-control" name="cover_image"
+                            accept="image/jpeg,image/png,image/gif,image/webp" id="editCoverImageInput">
+                        <div class="form-text">支持 JPG、PNG、GIF、WEBP 格式，最大 5MB。留空则不修改封面。</div>
+                        <div class="form-check mt-2">
+                            <input class="form-check-input" type="checkbox" name="delete_cover" id="editDeleteCover"
+                                value="true">
+                            <label class="form-check-label" for="editDeleteCover">
+                                删除封面图片
+                            </label>
+                        </div>
+                        <div id="editCoverNewPreview" class="mt-2" style="display: none;">
+                            <img id="editCoverNewPreviewImg" src="" alt="新封面预览" class="img-thumbnail"
+                                style="max-width: 200px; max-height: 200px;">
+                        </div>
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label">分块策略</label>
+                        <select class="form-select" name="chunk_mode" id="editChunkMode"
+                            onchange="handleChunkModeChange('edit')">
+                            <option value="auto">系统自动（推荐）</option>
+                            <option value="manual">高级手动</option>
+                        </select>
+                        <div class="form-text">自动模式会根据文档类型、长度和标题结构动态分块。</div>
+                    </div>
+                    <details id="editChunkAdvanced" class="mb-2">
+                        <summary style="cursor: pointer; color: var(--text-secondary); font-weight: 600;">高级设置（懂参数再改）</summary>
+                        <div class="row mt-3">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">分块大小</label>
+                                <input type="number" class="form-control" name="chunk_size" id="editKbChunkSize" value="640"
+                                    min="200" max="2200">
+                                <div class="form-text">建议 400-900。</div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">分块重叠</label>
+                                <input type="number" class="form-control" name="chunk_overlap" id="editKbChunkOverlap"
+                                    value="80" min="0" max="400">
+                                <div class="form-text">建议分块大小的 10%-20%。</div>
+                            </div>
+                        </div>
+                    </details>
+                    <div class="form-text">自动模式下会忽略上面的手动参数。</div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-glass" data-bs-dismiss="modal">取消</button>
+                    <button type="submit" class="btn btn-gradient">保存</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    async function createKb(event) {
+        event.preventDefault()
+        const form = event.target
+        const formData = new FormData(form)
+        try {
+            const response = await fetch('/api/v1/kb', {
+                method: 'POST',
+                body: formData
+            })
+            if (response.ok) {
+                location.reload()
+            } else {
+                const error = await response.json();
+                alert("创建知识库失败：" + error.message)
+            }
+        } catch (error) {
+            alert("创建知识库失败:" + error.message)
+        }
+    }
+    async function deleteKb(kbId, kbName) {
+        if (!confirm(`确定要删除知识库 "${kbName}" 吗？此操作不可恢复!  `)) {
+            return
+        }
+        try {
+            const response = await fetch(`/api/v1/kb/${kbId}`, {
+                method: 'DELETE'
+            })
+            if (response.ok) {
+                location.reload()
+            } else {
+                const error = await response.json();
+                alert("删除知识库失败：" + error.message)
+            }
+        } catch (error) {
+            alert("删除知识库失败:" + error.message)
+        }
+    }
+    function handleChunkModeChange(prefix) {
+        const modeSelect = document.getElementById(`${prefix}ChunkMode`)
+        const sizeInputId = prefix === 'create' ? 'createChunkSize' : 'editKbChunkSize'
+        const overlapInputId = prefix === 'create' ? 'createChunkOverlap' : 'editKbChunkOverlap'
+        const sizeInput = document.getElementById(sizeInputId)
+        const overlapInput = document.getElementById(overlapInputId)
+        const advancedPanel = document.getElementById(`${prefix}ChunkAdvanced`)
+        const isManual = modeSelect && modeSelect.value === 'manual'
+        if (sizeInput) {
+            sizeInput.disabled = !isManual
+        }
+        if (overlapInput) {
+            overlapInput.disabled = !isManual
+        }
+        if (advancedPanel && isManual) {
+            advancedPanel.open = true
+        }
+    }
+    function editKbFromButton(button) {
+        const kbId = button.getAttribute('data-kb-id')
+        const name = button.getAttribute('data-kb-name')
+        const description = button.getAttribute('data-kb-description')
+        const chunkSize = button.getAttribute('data-kb-chunk-size')
+        const chunkOverlap = button.getAttribute('data-kb-chunk-overlap')
+        const chunkMode = button.getAttribute('data-kb-chunk-mode') || 'auto'
+        const coverImage = button.getAttribute('data-kb-cover-image') || ''
+        editKb(kbId, name, description, chunkSize, chunkOverlap, chunkMode, coverImage)
+    }
+    function editKb(kbId, name, description, chunkSize, chunkOverlap, chunkMode, coverImage) {
+        document.getElementById('editKbId').value = kbId
+        document.getElementById('editKbName').value = name
+        document.getElementById('editKbDescription').value = description
+        document.getElementById('editChunkMode').value = chunkMode
+        document.getElementById('editKbChunkSize').value = Number(chunkSize || 0) > 0 ? chunkSize : 640
+        document.getElementById('editKbChunkOverlap').value = Number(chunkSize || 0) > 0 ? chunkOverlap : 80
+        document.getElementById('editDeleteCover').checked = false
+        document.getElementById('editCoverImageInput').value = ''
+        handleChunkModeChange('edit')
+
+        const previewImg = document.getElementById('editCoverPreviewImg')
+        const noImageDiv = document.getElementById('editCoverNoImage')
+        const newPreivew = document.getElementById('editCoverNewPreview')
+        const newPreivewImg = document.getElementById('editCoverNewPreviewImg')
+
+        if (newPreivew) {
+            newPreivew.style.display = 'none'
+        }
+        if (newPreivewImg) {
+            newPreivewImg.src = ""
+        }
+        if (coverImage) {
+            previewImg.src = `/kb/${kbId}/cover`
+            previewImg.style.display = 'block'
+            noImageDiv.style.display = 'none'
+        } else {
+            previewImg.style.display = 'none'
+            noImageDiv.style.display = 'block'
+        }
+
+        const modal = new bootstrap.Modal(document.getElementById('editKbModal'))
+        modal.show()
+    }
+    async function updateKb(event) {
+        event.preventDefault()
+        const form = event.target
+        const formData = new FormData(form)
+        const kbId = formData.get('kb_id')
+        try {
+            const response = await fetch(`/api/v1/kb/${kbId}`, {
+                method: 'PUT',
+                body: formData
+            })
+            if (response.ok) {
+                location.reload()
+            } else {
+                const error = await response.json();
+                alert("更新知识库失败：" + error.message)
+            }
+        } catch (error) {
+            alert("更新知识库失败:" + error.message)
+        }
+    }
+    document.getElementById("coverImageInput")?.addEventListener('change', function (e) {
+        const file = e.target.files[0]
+        const preview = document.getElementById('coverImagePreview')
+        const previewImg = document.getElementById('coverPreviewImg')
+        if (file) {
+            const reader = new FileReader()
+            reader.onload = function (e) {
+                previewImg.src = e.target.result
+                preview.style.display = 'block'
+            }
+            reader.readAsDataURL(file)
+        } else {
+            preview.style.display = 'none'
+        }
+    })
+    document.getElementById("editCoverImageInput")?.addEventListener('change', function (e) {
+        const file = e.target.files[0]
+        const newPreview = document.getElementById('editCoverNewPreview')
+        const newPreviewImg = document.getElementById('editCoverNewPreviewImg')
+        const deleteCheckbox = document.getElementById('editDeleteCover')
+        if (file) {
+            const reader = new FileReader()
+            reader.onload = function (e) {
+                newPreviewImg.src = e.target.result
+                newPreview.style.display = 'block'
+                if (deleteCheckbox) {
+                    deleteCheckbox.checked = false
+                }
+            }
+            reader.readAsDataURL(file)
+        } else {
+            newPreview.style.display = 'none'
+        }
+    })
+    document.getElementById("editDeleteCover")?.addEventListener('change', function (e) {
+        const fileInput = document.getElementById("editCoverImageInput")
+        const newPreview = document.getElementById('editCoverNewPreview')
+        if (e.target.checked) {
+            fileInput.value = ''
+            newPreview.style.display = 'none'
+        }
+    })
+    handleChunkModeChange('create')
+    handleChunkModeChange('edit')
+
+    function updateSearch() {
+        document.getElementById('searchForm').submit()
+    }
+    function clearSearch() {
+        document.getElementById('searchInput').value = ''
+        const url = new URL(window.location.href)
+        url.searchParams.delete('search')
+        url.searchParams.set('page', 1)
+        window.location.href = url.toString()
+    }
+    document.getElementById('searchInput')?.addEventListener('keypress', function (e) {
+        if (e.key === 'Enter') {
+            e.preventDefault()
+            updateSearch()
+        }
+    })
+</script>
+{% endblock %}

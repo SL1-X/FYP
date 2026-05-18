@@ -1,0 +1,46 @@
+# Operating system files
+.DS_Store
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+
+# Python-generated files
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.so
+*.egg-info/
+build/
+dist/
+wheels/
+
+# Test and tool caches
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Virtual environments and local package caches
+.venv/
+venv/
+env/
+.uv_cache/
+
+# Application runtime data
+uploads/
+logs/
+chroma_db/
+storages/
+cache/
+
+# Training/evaluation artifacts
+exports/
+Embedding/
+Reranker/
+qa_render_final_revised/
+docs/reports/
+
+# Office/temporary files
+~$*.docx

@@ -1,0 +1,2654 @@
+{% extends "base.html" %} {% block title %}智能问答系统{% endblock %} {% block header_title %}{% endblock %} {% block header_actions %}{% endblock %} {% block extra_css %}
+<style>
+    .chat-container {
+        display: flex;
+        gap: 1.5rem;
+        height: 100%;
+    }
+
+    .chat-sidebar {
+        width: 300px;
+        flex-shrink: 0;
+    }
+
+    .chat-main-container {
+        flex: 1;
+        display: flex;
+        gap: 1.5rem;
+        min-width: 0;
+        position: relative;
+    }
+
+    .chat-main {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        background: var(--card-bg);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        border: 1px solid var(--glass-border);
+        border-radius: var(--border-radius);
+        box-shadow: var(--shadow-md);
+        overflow: hidden;
+    }
+
+    .chat-config-sidebar {
+        width: 320px;
+        flex-shrink: 0;
+        background: var(--card-bg);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        border: 1px solid var(--glass-border);
+        border-radius: var(--border-radius);
+        box-shadow: var(--shadow-md);
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        transition: all 0.3s ease;
+    }
+
+    body.config-collapsed .chat-config-sidebar {
+        width: 0;
+        min-width: 0;
+        border: none;
+        box-shadow: none;
+        overflow: hidden;
+        opacity: 0;
+        transform: translateX(16px);
+        pointer-events: none;
+    }
+
+    .chat-sidebar-content {
+        background: var(--card-bg);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        border: 1px solid var(--glass-border);
+        border-radius: var(--border-radius);
+        box-shadow: var(--shadow-md);
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+    }
+
+    .chat-sidebar-header {
+        padding: 1.5rem;
+        border-bottom: 1px solid var(--border-color);
+        background: var(--glass-bg);
+    }
+
+    .chat-sidebar-title {
+        font-size: 1rem;
+        font-weight: 700;
+        color: var(--text-primary);
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin-bottom: 1rem;
+    }
+
+    .session-list {
+        flex: 1;
+        overflow-y: auto;
+        padding: 1rem;
+    }
+
+    .session-item {
+        padding: 1rem;
+        margin-bottom: 0.75rem;
+        border-radius: var(--border-radius);
+        cursor: pointer;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        background: var(--glass-bg);
+        border: 1px solid var(--border-color);
+        position: relative;
+    }
+
+    .session-item:hover {
+        background: rgba(102, 126, 234, 0.1);
+        border-color: rgba(102, 126, 234, 0.3);
+        transform: translateX(4px);
+    }
+
+    .session-item.active {
+        background: var(--primary-gradient);
+        border-color: transparent;
+        box-shadow: var(--glow-primary);
+    }
+
+    .session-item .session-title {
+        font-weight: 600;
+        margin-bottom: 0.5rem;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        color: var(--text-primary);
+    }
+
+    .session-item .session-time {
+        font-size: 0.75rem;
+        color: var(--text-secondary);
+    }
+
+    .session-item .session-delete {
+        position: absolute;
+        top: 0.5rem;
+        right: 0.5rem;
+        opacity: 0;
+        transition: opacity 0.2s ease;
+        background: rgba(255, 8, 68, 0.1);
+        border-radius: 50%;
+        width: 28px;
+        height: 28px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border: none;
+        color: #ff0844;
+        cursor: pointer;
+    }
+
+    .session-item:hover .session-delete {
+        opacity: 1;
+    }
+
+    .session-item .session-delete:hover {
+        background: rgba(255, 8, 68, 0.2);
+    }
+
+    .chat-main {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        background: var(--card-bg);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        border: 1px solid var(--glass-border);
+        border-radius: var(--border-radius);
+        box-shadow: var(--shadow-md);
+        overflow: hidden;
+    }
+
+    .chat-header {
+        padding: 1.5rem;
+        border-bottom: 1px solid var(--border-color);
+        background: var(--glass-bg);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+    }
+
+    .chat-header-title {
+        font-size: 1rem;
+        font-weight: 700;
+        color: var(--text-primary);
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .chat-header-actions {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+
+    .config-toggle-btn {
+        white-space: nowrap;
+    }
+
+    .chat-config-sidebar .chat-config-body {
+        padding: 1.5rem;
+        overflow-y: auto;
+        flex: 1;
+    }
+
+    .chat-config-sidebar .chat-config-header {
+        padding: 1.5rem;
+        border-bottom: 1px solid var(--border-color);
+        background: linear-gradient(135deg, rgba(102, 126, 234, 0.1), rgba(118, 75, 162, 0.1));
+    }
+
+    .chat-config-sidebar .chat-config-title {
+        font-size: 1rem;
+        font-weight: 700;
+        color: var(--text-primary);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+    }
+
+    .chat-config-sidebar .chat-config-toggle {
+        display: none;
+    }
+
+    .chat-config-sidebar .chat-config-row {
+        display: flex;
+        flex-direction: column;
+        gap: 1.5rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .chat-config-sidebar .chat-config-row:last-child {
+        margin-bottom: 0;
+    }
+
+    .chat-config-sidebar .chat-config-item {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+
+    .chat-config-sidebar .chat-config-label {
+        font-size: 0.8125rem;
+        font-weight: 600;
+        color: var(--text-secondary);
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .chat-config-sidebar .chat-config-select,
+    .chat-config-sidebar .chat-config-input {
+        background: var(--glass-bg);
+        border: 1px solid var(--border-color);
+        border-radius: var(--border-radius);
+        padding: 0.75rem 1rem;
+        font-size: 0.875rem;
+        color: var(--text-primary);
+        transition: all 0.3s ease;
+        width: 100%;
+    }
+
+    .chat-config-sidebar .chat-config-select:focus,
+    .chat-config-sidebar .chat-config-input:focus {
+        background: rgba(255, 255, 255, 0.08);
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.2);
+        outline: none;
+    }
+
+    .chat-config-sidebar .config-section {
+        margin-bottom: 2rem;
+        padding-bottom: 2rem;
+        border-bottom: 1px solid var(--border-color);
+    }
+
+    .chat-config-sidebar .config-section:last-child {
+        margin-bottom: 0;
+        padding-bottom: 0;
+        border-bottom: none;
+    }
+
+    .chat-config-sidebar .config-section-title {
+        font-size: 0.875rem;
+        font-weight: 700;
+        color: var(--text-primary);
+        margin-bottom: 1rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .chat-config-sidebar .config-section-title i {
+        color: var(--primary-color);
+    }
+
+    .chat-messages {
+        flex: 1;
+        overflow-y: auto;
+        padding: 1.5rem;
+        scroll-behavior: smooth;
+    }
+
+    .chat-message {
+        padding: 1.25rem;
+        margin-bottom: 1.25rem;
+        border-radius: var(--border-radius);
+        animation: slideIn 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        border: 1px solid var(--border-color);
+    }
+
+    @keyframes slideIn {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .chat-question {
+        background: linear-gradient(135deg, rgba(102, 126, 234, 0.1), rgba(118, 75, 162, 0.1));
+        color: var(--text-primary);
+        margin-left: 2rem;
+        border: 1px solid rgba(102, 126, 234, 0.3);
+        box-shadow: var(--shadow-md);
+    }
+
+    .chat-answer {
+        background: var(--card-bg);
+        color: var(--text-primary);
+        margin-right: 2rem;
+        border: 1px solid var(--border-color);
+        box-shadow: var(--shadow-md);
+    }
+
+    .chat-input-area {
+        padding: 1rem;
+        border-top: 1px solid var(--border-color);
+        background: var(--glass-bg);
+    }
+
+    .chat-input-form {
+        position: relative;
+    }
+
+    .chat-input-shell {
+        display: flex;
+        align-items: flex-end;
+        gap: 0.7rem;
+        padding: 0.55rem 0.6rem 0.55rem 0.55rem;
+        border-radius: 999px;
+        border: 1px solid var(--border-color);
+        background: linear-gradient(135deg, #ffffff, #f8fafc);
+        box-shadow: var(--shadow-sm);
+        transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .chat-input-shell:focus-within {
+        border-color: rgba(67, 97, 238, 0.45);
+        box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.12), var(--shadow-md);
+    }
+
+    .chat-input-icon-btn {
+        width: 40px;
+        height: 40px;
+        flex-shrink: 0;
+        border: 1px solid var(--border-color);
+        border-radius: 50%;
+        background: rgba(67, 97, 238, 0.08);
+        color: var(--text-secondary);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.2s ease;
+        cursor: pointer;
+    }
+
+    .chat-input-icon-btn:hover {
+        background: rgba(67, 97, 238, 0.14);
+        border-color: rgba(67, 97, 238, 0.35);
+        color: var(--primary-color);
+    }
+
+    .chat-input-field {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        align-items: center;
+    }
+
+    .chat-input-inline-tools {
+        display: flex;
+        align-items: center;
+        gap: 0.45rem;
+        flex-shrink: 0;
+    }
+
+    .quick-preset-dropdown {
+        position: relative;
+    }
+
+    .quick-preset-toggle-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        white-space: nowrap;
+        height: 40px;
+        border: 1px solid var(--border-color);
+        border-radius: 999px;
+        background: rgba(67, 97, 238, 0.08);
+        color: var(--text-secondary);
+        padding: 0 0.72rem;
+        transition: all 0.2s ease;
+    }
+
+    .quick-preset-toggle-btn:hover:not(:disabled) {
+        background: rgba(67, 97, 238, 0.14);
+        border-color: rgba(67, 97, 238, 0.35);
+        color: var(--primary-color);
+    }
+
+    .quick-preset-toggle-btn:disabled {
+        cursor: not-allowed;
+    }
+
+    .quick-preset-toggle-btn .quick-preset-current {
+        font-size: 0.84rem;
+        color: inherit;
+    }
+
+    .quick-preset-toggle-btn .quick-preset-chevron {
+        transition: transform 0.2s ease;
+        font-size: 0.82rem;
+        opacity: 0.85;
+    }
+
+    .quick-preset-toggle-btn[aria-expanded="true"] .quick-preset-chevron {
+        transform: rotate(180deg);
+    }
+
+    .quick-preset-panel {
+        position: absolute;
+        right: 0;
+        bottom: calc(100% + 0.45rem);
+        z-index: 20;
+        width: 240px;
+        padding: 0.55rem;
+        border-radius: 12px;
+        border: 1px solid rgba(148, 163, 184, 0.35);
+        background: rgba(30, 41, 59, 0.97);
+        box-shadow: var(--shadow-md);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+    }
+
+    .quick-preset-panel[hidden] {
+        display: none !important;
+    }
+
+    .quick-preset-options {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 0.4rem;
+    }
+
+    .quick-preset-btn {
+        border: 1px solid rgba(148, 163, 184, 0.28);
+        border-radius: 10px;
+        background: rgba(255, 255, 255, 0.05);
+        color: rgba(241, 245, 249, 0.9);
+        font-size: 0.82rem;
+        font-weight: 500;
+        line-height: 1.3;
+        padding: 0.5rem 0.65rem;
+        width: 100%;
+        text-align: left;
+        transition: all 0.2s ease;
+    }
+
+    .quick-preset-btn:hover:not(:disabled) {
+        color: #ffffff;
+        border-color: rgba(96, 165, 250, 0.55);
+        background: rgba(59, 130, 246, 0.18);
+    }
+
+    .quick-preset-btn.active {
+        color: #ffffff;
+        border-color: rgba(96, 165, 250, 0.7);
+        background: linear-gradient(135deg, rgba(37, 99, 235, 0.55), rgba(124, 58, 237, 0.55));
+        box-shadow: 0 6px 12px rgba(37, 99, 235, 0.25);
+    }
+
+    .quick-preset-toggle-btn.disabled {
+        opacity: 0.55;
+    }
+
+    .quick-preset-tip {
+        margin-top: 0.45rem;
+        font-size: 0.72rem;
+        color: rgba(203, 213, 225, 0.82);
+    }
+
+    .chat-input-area .form-control {
+        background: transparent;
+        border: none;
+        color: var(--text-primary);
+        padding: 0.58rem 0.2rem 0.5rem;
+        resize: none;
+        min-height: 44px;
+        max-height: 160px;
+        line-height: 1.45;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .chat-input-area .form-control:focus {
+        background: transparent;
+        border: none;
+        box-shadow: none;
+        outline: none;
+    }
+
+    .chat-input-area .form-control::placeholder {
+        color: var(--text-muted);
+    }
+
+    .chat-send-btn {
+        width: 40px;
+        height: 40px;
+        border: none;
+        border-radius: 50%;
+        background: var(--primary-gradient);
+        color: #ffffff;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 8px 18px rgba(67, 97, 238, 0.35);
+        transition: transform 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+    }
+
+    .chat-send-btn:hover:not(:disabled) {
+        transform: translateY(-1px);
+        box-shadow: 0 10px 20px rgba(67, 97, 238, 0.42);
+    }
+
+    .chat-send-btn:disabled {
+        opacity: 0.65;
+        cursor: not-allowed;
+    }
+
+    .empty-state {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        height: 100%;
+        color: var(--text-secondary);
+    }
+
+    .empty-state i {
+        font-size: 4rem;
+        background: var(--primary-gradient);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        opacity: 0.5;
+        margin-bottom: 1rem;
+    }
+
+    .source-item {
+        padding: 1rem;
+        margin-bottom: 0.75rem;
+        background: var(--glass-bg);
+        border: 1px solid var(--border-color);
+        border-left: 3px solid var(--primary-color);
+        border-radius: var(--border-radius);
+        transition: all 0.3s ease;
+    }
+
+    .source-item:hover {
+        border-left-color: var(--secondary-color);
+        transform: translateX(4px);
+    }
+
+    .source-item .badge {
+        font-size: 0.7rem;
+        padding: 0.25rem 0.5rem;
+        border-radius: 4px;
+    }
+
+    .source-snippet {
+        position: relative;
+        margin-top: 0.35rem;
+        padding: 0.55rem 0.65rem;
+        background: rgba(255, 255, 255, 0.05);
+        border-radius: 8px;
+        font-size: 0.875rem;
+        line-height: 1.55;
+        white-space: pre-wrap;
+        word-break: break-word;
+        overflow: hidden;
+    }
+
+    .source-snippet.collapsed {
+        max-height: 6.2em;
+    }
+
+    .source-toggle-btn {
+        margin-top: 0.45rem;
+        border: 1px solid var(--border-color);
+        border-radius: 999px;
+        padding: 0.12rem 0.62rem;
+        background: rgba(255, 255, 255, 0.04);
+        color: var(--text-secondary);
+        font-size: 0.76rem;
+        line-height: 1.5;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    .source-toggle-btn:hover {
+        color: var(--text-primary);
+        border-color: rgba(99, 102, 241, 0.45);
+        background: rgba(99, 102, 241, 0.14);
+    }
+
+    .source-group-toggle-btn {
+        margin-top: 0;
+        flex-shrink: 0;
+    }
+
+    .source-group-body {
+        margin-top: 0.65rem;
+    }
+
+    .multi-answer-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(260px, 1fr));
+        gap: 1.25rem;
+        margin-top: 0.9rem;
+    }
+
+    .multi-answer-card {
+        background: var(--glass-bg);
+        border: 1px solid var(--border-color);
+        border-radius: var(--border-radius);
+        padding: 1.1rem;
+        min-width: 0;
+    }
+
+    .multi-answer-card.best-mode {
+        border-color: rgba(16, 185, 129, 0.65);
+        box-shadow: 0 0 0 1px rgba(16, 185, 129, 0.35), 0 10px 22px rgba(16, 185, 129, 0.15);
+    }
+
+    .multi-answer-title {
+        font-weight: 700;
+        margin-bottom: 0.75rem;
+        color: var(--text-primary);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem;
+    }
+
+    .multi-answer-actions {
+        display: flex;
+        align-items: center;
+        gap: 0.45rem;
+    }
+
+    .multi-answer-action {
+        border: 1px solid var(--border-color);
+        background: rgba(255, 255, 255, 0.04);
+        color: var(--text-secondary);
+        font-size: 0.73rem;
+        border-radius: 999px;
+        padding: 0.12rem 0.52rem;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    .multi-answer-action:hover {
+        color: var(--text-primary);
+        border-color: rgba(99, 102, 241, 0.45);
+        background: rgba(99, 102, 241, 0.14);
+    }
+
+    .multi-answer-summary {
+        margin: 0.25rem 0 0.7rem;
+        font-size: 0.85rem;
+        line-height: 1.6;
+        color: var(--text-secondary);
+        padding: 0.55rem 0.65rem;
+        border-radius: 10px;
+        border: 1px dashed var(--border-color);
+        background: rgba(255, 255, 255, 0.02);
+    }
+
+    .inline-citation {
+        display: inline-flex;
+        align-items: center;
+        margin-left: 0.3rem;
+        max-width: 320px;
+        padding: 0.08rem 0.45rem;
+        border-radius: 8px;
+        border: 1px solid var(--border-color);
+        background: rgba(99, 102, 241, 0.14);
+        color: var(--text-secondary);
+        font-size: 0.72rem;
+        line-height: 1.3;
+        vertical-align: text-top;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .multi-answer-card.focused {
+        border-color: rgba(99, 102, 241, 0.68);
+        box-shadow: 0 0 0 1px rgba(99, 102, 241, 0.38), 0 12px 24px rgba(79, 70, 229, 0.14);
+    }
+
+    .multi-answer-card.deemphasized {
+        opacity: 0.5;
+        filter: grayscale(0.2);
+    }
+
+    .best-mode-badge {
+        font-size: 0.72rem;
+        padding: 0.18rem 0.45rem;
+        border-radius: 999px;
+        color: #ffffff;
+        background: linear-gradient(135deg, #059669, #10b981);
+        white-space: nowrap;
+    }
+
+    .mode-score-summary {
+        margin-bottom: 0.75rem;
+        padding: 0.7rem 0.8rem;
+        border-radius: 10px;
+        border: 1px solid var(--border-color);
+        background: rgba(255, 255, 255, 0.03);
+    }
+
+    .mode-score-summary .row-title {
+        font-size: 0.78rem;
+        color: var(--text-secondary);
+        margin-bottom: 0.45rem;
+    }
+
+    .mode-score-summary .score-line {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.35rem;
+    }
+
+    .mode-score-summary .score-chip {
+        font-size: 0.72rem;
+        padding: 0.18rem 0.48rem;
+        border-radius: 999px;
+        border: 1px solid var(--border-color);
+        background: rgba(255, 255, 255, 0.05);
+        color: var(--text-secondary);
+    }
+
+    .multi-mode-rank-board {
+        margin-bottom: 0.85rem;
+        padding: 0.85rem;
+        border-radius: var(--border-radius);
+        border: 1px solid var(--border-color);
+        background: var(--glass-bg);
+    }
+
+    .multi-mode-rank-board .rank-title {
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+        color: var(--text-primary);
+    }
+
+    .multi-mode-rank-board .rank-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 0.55rem;
+    }
+
+    .multi-mode-rank-board .rank-item {
+        border: 1px solid var(--border-color);
+        border-radius: 10px;
+        padding: 0.55rem 0.6rem;
+        background: rgba(255, 255, 255, 0.03);
+    }
+
+    .multi-mode-rank-board .rank-item.best {
+        border-color: rgba(16, 185, 129, 0.65);
+        background: rgba(16, 185, 129, 0.12);
+    }
+
+    .multi-mode-rank-board .rank-mode {
+        font-size: 0.8rem;
+        color: var(--text-secondary);
+        margin-bottom: 0.2rem;
+    }
+
+    .multi-mode-rank-board .rank-score {
+        font-size: 0.95rem;
+        color: var(--text-primary);
+        font-weight: 700;
+    }
+    }
+
+    .markdown-content {
+        line-height: 1.7;
+        font-size: 0.98rem;
+    }
+
+    .markdown-content p {
+        margin-bottom: 1rem;
+    }
+
+    .chat-answer .markdown-content .answer-core {
+        margin: 0.2rem 0 1rem;
+        padding: 0.9rem 1rem;
+        border-radius: 12px;
+        border: 1px solid var(--border-color);
+        border-left: 4px solid var(--text-primary);
+        background: rgba(255, 255, 255, 0.04);
+        font-size: 1.05rem;
+        font-weight: 650;
+        line-height: 1.65;
+        color: var(--text-primary);
+    }
+
+    .chat-answer .markdown-content .answer-label {
+        display: inline-block;
+        margin-right: 0.35rem;
+        font-size: 0.78rem;
+        font-weight: 700;
+        letter-spacing: 0.02em;
+        text-transform: uppercase;
+        color: var(--text-secondary);
+    }
+
+    .chat-answer .markdown-content .answer-section-title {
+        margin: 1.15rem 0 0.7rem;
+        padding-left: 0.6rem;
+        border-left: 3px solid var(--text-secondary);
+        font-size: 0.92rem;
+        font-weight: 700;
+        letter-spacing: 0.01em;
+        text-transform: uppercase;
+        color: var(--text-primary);
+    }
+
+    .chat-answer .markdown-content .answer-meta {
+        margin: 0.35rem 0 0.8rem;
+        font-size: 0.86rem;
+        font-weight: 600;
+        color: var(--text-secondary);
+    }
+
+    .chat-answer .markdown-content .answer-meta.warning {
+        color: var(--text-primary);
+        font-weight: 700;
+    }
+
+    .chat-answer .markdown-content .citation-line {
+        margin: 0.45rem 0;
+        padding: 0.45rem 0.6rem;
+        border-radius: 8px;
+        border: 1px dashed var(--border-color);
+        background: rgba(255, 255, 255, 0.02);
+        color: var(--text-secondary);
+        font-size: 0.88rem;
+    }
+
+    .chat-answer .markdown-content ul li::marker,
+    .chat-answer .markdown-content ol li::marker {
+        color: var(--text-secondary);
+        font-weight: 700;
+    }
+
+    .markdown-content pre {
+        background: rgba(0, 0, 0, 0.3);
+        padding: 1rem;
+        border-radius: var(--border-radius);
+        overflow-x: auto;
+        margin: 1rem 0;
+    }
+
+    .markdown-content code {
+        background: rgba(255, 255, 255, 0.1);
+        padding: 0.2rem 0.4rem;
+        border-radius: 4px;
+        font-size: 0.9em;
+    }
+
+    .markdown-content pre code {
+        background: transparent;
+        padding: 0;
+    }
+
+    .thinking-box {
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+        padding: 0.7rem 0.9rem;
+        background: rgba(102, 126, 234, 0.08);
+        border: 1px solid rgba(102, 126, 234, 0.25);
+        border-radius: 10px;
+        width: fit-content;
+        max-width: 100%;
+        color: var(--text-primary);
+    }
+
+    .thinking-box i {
+        color: var(--primary-color);
+    }
+
+    .thinking-text {
+        font-size: 0.9rem;
+        color: var(--text-secondary);
+    }
+
+    .thinking-dots {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.2rem;
+        margin-left: 0.2rem;
+    }
+
+    .thinking-dots span {
+        width: 5px;
+        height: 5px;
+        border-radius: 50%;
+        background: var(--primary-color);
+        opacity: 0.25;
+        animation: thinkingDotPulse 1.2s infinite ease-in-out;
+    }
+
+    .thinking-dots span:nth-child(2) {
+        animation-delay: 0.2s;
+    }
+
+    .thinking-dots span:nth-child(3) {
+        animation-delay: 0.4s;
+    }
+
+    @keyframes thinkingDotPulse {
+        0%, 80%, 100% {
+            transform: translateY(0);
+            opacity: 0.25;
+        }
+        40% {
+            transform: translateY(-2px);
+            opacity: 1;
+        }
+    }
+
+    @media (max-width: 1100px) {
+        .multi-answer-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    @media (max-width: 768px) {
+        .chat-container {
+            flex-direction: column;
+        }
+
+        .chat-sidebar {
+            width: 100%;
+            max-height: 250px;
+        }
+
+        .chat-main-container {
+            flex-direction: column;
+        }
+
+        .chat-config-sidebar {
+            width: 100%;
+            max-height: 400px;
+        }
+
+        body.config-collapsed .chat-config-sidebar {
+            width: 100%;
+            max-height: 0;
+            opacity: 0;
+            transform: translateY(-8px);
+        }
+
+        .chat-header-actions {
+            flex-wrap: wrap;
+            justify-content: flex-end;
+        }
+
+        .chat-input-form {
+            width: 100%;
+        }
+
+        .chat-input-shell {
+            border-radius: 24px;
+            padding: 0.5rem;
+            gap: 0.5rem;
+        }
+
+        .quick-preset-panel {
+            left: auto;
+            right: 0;
+            width: 220px;
+            bottom: calc(100% + 0.5rem);
+        }
+
+        .quick-preset-toggle-btn .quick-preset-current {
+            max-width: 84px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .chat-input-icon-btn {
+            width: 36px;
+            height: 36px;
+        }
+
+        .chat-send-btn {
+            width: 36px;
+            height: 36px;
+        }
+
+        .multi-answer-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .multi-mode-rank-board .rank-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .chat-message {
+            margin-left: 0;
+            margin-right: 0;
+        }
+    }
+</style>
+{% endblock %} {% block content %}
+<div class="chat-container">
+    <div class="chat-sidebar">
+        <div class="chat-sidebar-content">
+            <div class="chat-sidebar-header">
+                <div class="chat-sidebar-title">
+                    <i class="bi bi-chat-left-text"></i>
+                    <span>聊天会话</span>
+                </div>
+                <div class="d-flex gap-2">
+                    <button class="btn btn-gradient flex-grow-1" onclick="createNewSession()"><i class="bi bi-plus"></i> 新建</button>
+                    <button class="btn btn-glass" onclick="clearAllSessions()">
+                        <i class="bi bi-trash"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="session-list" id="sessionList">
+                <div class="text-center text-muted py-5">
+                    <i class="bi bi-chat-left-text" style="font-size: 2rem; opacity: 0.5"></i>
+                    <p class="mt-2 small">暂无会话</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="chat-main-container">
+        <div class="chat-main">
+            <div class="chat-header">
+                <div class="chat-header-title">
+                    <i class="bi bi-robot"></i>
+                    <span>智能对话</span>
+                </div>
+                <div class="chat-header-actions">
+                    <select class="form-select" id="kbSelect" style="width: 220px" onchange="onKbChange()">
+                        <option value="">-- 选择知识库 --</option>
+                        {% for kb in knowledgebases %}
+                        <option value="{{ kb.id }}">{{ kb.name }}</option>
+                        {% endfor %}
+                    </select>
+                    <button type="button" class="btn btn-glass config-toggle-btn" id="configToggleBtn" onclick="toggleConfigSidebar()">
+                        <i class="bi bi-layout-sidebar"></i>
+                        <span id="configToggleText">展开配置</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="chat-messages" id="chatMessages">
+                <div class="empty-state">
+                    <i class="bi bi-chat-dots"></i>
+                    <p style="font-size: 1.125rem; font-weight: 500">开始提问吧！</p>
+                    <p class="small text-muted">AI 助手将为您解答问题</p>
+                </div>
+            </div>
+
+            <div class="chat-input-area">
+                <form class="chat-input-form" id="chatForm" onsubmit="askQuestion(event)">
+                    <div class="chat-input-shell">
+                        <button type="button" class="chat-input-icon-btn" title="更多能力（预留）" aria-label="更多能力（预留）" onclick="document.getElementById('questionInput')?.focus()">
+                            <i class="bi bi-plus-lg"></i>
+                        </button>
+                        <div class="chat-input-field">
+                            <textarea
+                                class="form-control"
+                                id="questionInput"
+                                rows="2"
+                                placeholder="有问题，尽管问"
+                                required
+                                onkeydown="
+                                    if (event.key === 'Enter' && !event.shiftKey) {
+                                        event.preventDefault();
+                                        askQuestion(event);
+                                    }
+                                "
+                            ></textarea>
+                        </div>
+                        <div class="chat-input-inline-tools">
+                            <div class="quick-preset-dropdown" id="quickPresetDropdown">
+                                <button
+                                    type="button"
+                                    class="quick-preset-toggle-btn"
+                                    id="quickPresetToggleBtn"
+                                    aria-expanded="false"
+                                    aria-controls="quickPresetPanel"
+                                    onclick="toggleQuickPresetPanel()"
+                                >
+                                    <span class="quick-preset-current" id="quickPresetCurrentLabel">问答风格</span>
+                                    <i class="bi bi-chevron-down quick-preset-chevron"></i>
+                                </button>
+                                <div class="quick-preset-panel" id="quickPresetPanel" hidden>
+                                    <div class="quick-preset-options" role="group" aria-label="问答风格快捷切换">
+                                        <button type="button" class="quick-preset-btn" data-quick-preset="balanced" onclick="setQuickChatPreset('balanced')">平衡（推荐）</button>
+                                        <button type="button" class="quick-preset-btn" data-quick-preset="accurate" onclick="setQuickChatPreset('accurate')">精准优先</button>
+                                        <button type="button" class="quick-preset-btn" data-quick-preset="fast" onclick="setQuickChatPreset('fast')">速度优先</button>
+                                        <button type="button" class="quick-preset-btn" data-quick-preset="compare" onclick="setQuickChatPreset('compare')">三模式对比</button>
+                                    </div>
+                                    <div class="quick-preset-tip" id="quickPresetTip">选择知识库后可用</div>
+                                </div>
+                            </div>
+                            <button type="submit" class="chat-send-btn" id="submitBtn" aria-label="发送">
+                                <i class="bi bi-send-fill"></i>
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- 右侧配置面板 -->
+        <div class="chat-config-sidebar">
+            <div class="chat-config-header">
+                <div class="chat-config-title">
+                    <span><i class="bi bi-sliders"></i> 模型配置</span>
+                </div>
+                <div class="d-flex align-items-center gap-2 mt-2" style="flex-wrap: wrap">
+                    <button type="button" class="btn btn-sm btn-glass" id="saveAsDefaultBtn" onclick="saveChatConfigAsDefault()">
+                        <i class="bi bi-save"></i> 保存为默认
+                    </button>
+                    <div class="form-check m-0">
+                        <input class="form-check-input" type="checkbox" id="autoSaveConfigToggle" />
+                        <label class="form-check-label small" for="autoSaveConfigToggle">自动记住调整</label>
+                    </div>
+                </div>
+                <div class="small mt-2" id="configStatusText" style="color: var(--text-muted)">当前：系统默认值</div>
+            </div>
+            <div class="chat-config-body">
+                <!-- 普通聊天配置 -->
+                <div id="simpleChatConfig" class="config-section">
+                    <div class="config-section-title">
+                        <i class="bi bi-chat-dots"></i>
+                        <span>普通聊天配置</span>
+                    </div>
+                    <div class="chat-config-row">
+                        <div class="chat-config-item">
+                            <label class="chat-config-label">
+                                <i class="bi bi-thermometer-half"></i>
+                                <span>Temperature</span>
+                            </label>
+                            <input type="number" class="chat-config-input" id="temperature" value="0.7" step="0.1" min="0" max="2" placeholder="0.7" />
+                            <div class="form-text" style="font-size: 0.75rem; color: var(--text-muted)">
+                                <i class="bi bi-info-circle"></i>
+                                <span>控制回答的随机性 (0-2)</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 知识库聊天配置 -->
+                <div id="ragChatConfig" class="config-section" style="display: none">
+                    <div class="config-section-title">
+                        <i class="bi bi-database"></i>
+                        <span>知识库聊天配置</span>
+                    </div>
+                    <div class="chat-config-row">
+                        <div class="chat-config-item">
+                            <label class="chat-config-label">
+                                <i class="bi bi-sliders"></i>
+                                <span>检索风格</span>
+                            </label>
+                            <select class="chat-config-select" id="retrievalPreset">
+                                <option value="balanced">平衡（推荐）</option>
+                                <option value="accurate">精准优先</option>
+                                <option value="fast">速度优先</option>
+                                <option value="compare">三模式对比</option>
+                                <option value="custom">自定义（高级）</option>
+                            </select>
+                            <div class="form-text" style="font-size: 0.75rem; color: var(--text-muted)">
+                                <i class="bi bi-info-circle"></i>
+                                <span id="retrievalPresetHelp">默认推荐，综合准确率与稳定性。</span>
+                            </div>
+                        </div>
+                    </div>
+                    <details style="margin-top: 0.25rem">
+                        <summary style="cursor: pointer; color: var(--text-secondary); font-size: 0.8125rem; font-weight: 600">高级参数（懂参数再改）</summary>
+                        <div style="margin-top: 0.75rem">
+                            <div class="chat-config-row">
+                                <div class="chat-config-item">
+                                    <label class="chat-config-label">
+                                        <i class="bi bi-thermometer-half"></i>
+                                        <span>Temperature</span>
+                                    </label>
+                                    <input type="number" class="chat-config-input" id="ragTemperature" value="0.7" step="0.1" min="0" max="2" placeholder="0.7" />
+                                </div>
+                                <div class="chat-config-item">
+                                    <label class="chat-config-label">
+                                        <i class="bi bi-funnel"></i>
+                                        <span>检索模式</span>
+                                    </label>
+                                    <select class="chat-config-select" id="retrievalMode">
+                                        <option value="vector">向量检索</option>
+                                        <option value="keyword">BM25检索</option>
+                                        <option value="hybrid">混合检索</option>
+                                        <option value="agentic">Agentic 检索</option>
+                                        <option value="all">三模式对比（Vector/BM25/Hybrid）</option>
+                                    </select>
+                                </div>
+                                <div class="chat-config-item">
+                                    <label class="chat-config-label">
+                                        <i class="bi bi-list-ol"></i>
+                                        <span>TopK</span>
+                                    </label>
+                                    <input type="number" class="chat-config-input" id="topK" value="10" min="1" max="50" placeholder="10" onchange="setChatPresetCustom()" />
+                                </div>
+                            </div>
+                            <div class="chat-config-row" id="vectorConfigRow">
+                                <div class="chat-config-item">
+                                    <label class="chat-config-label">
+                                        <i class="bi bi-percent"></i>
+                                        <span>向量阈值</span>
+                                    </label>
+                                    <input type="number" class="chat-config-input" id="vectorThreshold" value="0.15" step="0.05" min="0" max="1" placeholder="0.15" onchange="setChatPresetCustom()" />
+                                </div>
+                                <div class="chat-config-item">
+                                    <label class="chat-config-label">
+                                        <i class="bi bi-balloon"></i>
+                                        <span>向量权重</span>
+                                    </label>
+                                    <input type="number" class="chat-config-input" id="vectorWeight" value="0.5" step="0.1" min="0" max="1" placeholder="0.5" onchange="setChatPresetCustom()" />
+                                </div>
+                            </div>
+                            <div class="chat-config-row" id="keywordConfigRow" style="display: none">
+                                <div class="chat-config-item">
+                                    <label class="chat-config-label">
+                                        <i class="bi bi-percent"></i>
+                                        <span>关键词阈值</span>
+                                    </label>
+                                    <input type="number" class="chat-config-input" id="keywordThreshold" value="0.15" step="0.05" min="0" max="1" placeholder="0.15" onchange="setChatPresetCustom()" />
+                                </div>
+                            </div>
+                        </div>
+                    </details>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endblock %} {% block extra_js %}
+    <script>
+        let fullAnswer = "";
+        let pendingUpdate = false;
+        let currentSessionId = null;
+        let sessions = [];
+        let currentKbId = null;
+        let systemSettingsCache = null;
+        let autoSaveConfig = false;
+        let autoSaveTimer = null;
+        let multiAnswerUiState = { expandedModes: {}, focusMode: null };
+        const AUTO_SAVE_CONFIG_KEY = "chat_auto_save_config";
+        const SESSION_CHAT_CONFIG_KEY = "chat_session_config_map_v1";
+        const chatRetrievalPresetMap = {
+            balanced: { retrieval_mode: "hybrid", top_k: 15, vector_threshold: 0.05, keyword_threshold: 0.5, vector_weight: 0.3, help: "当前推荐，优先提升混合检索召回并保持可接受噪音。" },
+            accurate: { retrieval_mode: "agentic", top_k: 10, vector_threshold: 0.15, keyword_threshold: 0.12, vector_weight: 0.6, help: "质量优先，支持反思补检索，速度会更慢。" },
+            fast: { retrieval_mode: "vector", top_k: 3, vector_threshold: 0.25, keyword_threshold: 0.2, vector_weight: 0.5, help: "优先响应速度，适合日常快速问答。" },
+            compare: { retrieval_mode: "all", top_k: 5, vector_threshold: 0.2, keyword_threshold: 0.2, vector_weight: 0.5, help: "同时输出三种检索模式，便于对比效果。" },
+        };
+        const quickPresetLabelMap = {
+            balanced: "平衡",
+            accurate: "精准",
+            fast: "速度",
+            compare: "对比",
+            custom: "自定义",
+        };
+
+        function getSessionConfigMap() {
+            try {
+                const raw = localStorage.getItem(SESSION_CHAT_CONFIG_KEY);
+                return raw ? JSON.parse(raw) : {};
+            } catch (error) {
+                console.error("读取会话配置缓存失败:", error);
+                return {};
+            }
+        }
+
+        function saveSessionConfigMap(map) {
+            try {
+                localStorage.setItem(SESSION_CHAT_CONFIG_KEY, JSON.stringify(map || {}));
+            } catch (error) {
+                console.error("保存会话配置缓存失败:", error);
+            }
+        }
+
+        function persistSessionConfig(sessionId) {
+            if (!sessionId) return;
+            const map = getSessionConfigMap();
+            map[sessionId] = {
+                kb_id: currentKbId || "",
+                ...getCurrentChatConfig(),
+            };
+            saveSessionConfigMap(map);
+        }
+
+        function applySessionConfig(sessionId) {
+            if (!sessionId) return;
+            const map = getSessionConfigMap();
+            const cfg = map[sessionId];
+            if (!cfg) return;
+            if (cfg.temperature != null) {
+                document.getElementById("temperature").value = cfg.temperature;
+                document.getElementById("ragTemperature").value = cfg.temperature;
+            }
+            if (cfg.retrieval_mode != null) document.getElementById("retrievalMode").value = cfg.retrieval_mode;
+            if (cfg.top_k != null) document.getElementById("topK").value = cfg.top_k;
+            if (cfg.vector_threshold != null) document.getElementById("vectorThreshold").value = cfg.vector_threshold;
+            if (cfg.vector_weight != null) document.getElementById("vectorWeight").value = cfg.vector_weight;
+            if (cfg.keyword_threshold != null) document.getElementById("keywordThreshold").value = cfg.keyword_threshold;
+            document.getElementById("retrievalPreset").value = inferChatPresetFromForm();
+            updateChatPresetHint();
+            updateConfigPanel();
+            updateConfigStatusText();
+        }
+
+        function inferChatPresetFromForm() {
+            const mode = document.getElementById("retrievalMode").value || "hybrid";
+            const topK = Number(document.getElementById("topK").value || 10);
+            const v = Number(document.getElementById("vectorThreshold").value || 0.15);
+            const k = Number(document.getElementById("keywordThreshold").value || 0.15);
+            const w = Number(document.getElementById("vectorWeight").value || 0.5);
+            for (const [preset, cfg] of Object.entries(chatRetrievalPresetMap)) {
+                if (mode === cfg.retrieval_mode && topK === cfg.top_k && Math.abs(v - cfg.vector_threshold) < 0.001 && Math.abs(k - cfg.keyword_threshold) < 0.001 && Math.abs(w - cfg.vector_weight) < 0.001) {
+                    return preset;
+                }
+            }
+            return "custom";
+        }
+
+        function updateChatPresetHint() {
+            const preset = document.getElementById("retrievalPreset")?.value || "balanced";
+            const help = document.getElementById("retrievalPresetHelp");
+            if (help) {
+                if (preset === "custom") {
+                    help.textContent = "你正在使用自定义参数，适合有调参经验的用户。";
+                } else {
+                    help.textContent = chatRetrievalPresetMap[preset].help;
+                }
+            }
+            updateQuickPresetButtons();
+        }
+
+        function toggleQuickPresetPanel(forceOpen = null) {
+            const panel = document.getElementById("quickPresetPanel");
+            const toggleBtn = document.getElementById("quickPresetToggleBtn");
+            if (!panel || !toggleBtn) return;
+            if (toggleBtn.disabled) {
+                panel.setAttribute("hidden", "");
+                toggleBtn.setAttribute("aria-expanded", "false");
+                return;
+            }
+            const isOpen = !panel.hasAttribute("hidden");
+            const nextOpen = forceOpen === null ? !isOpen : !!forceOpen;
+            if (nextOpen) {
+                panel.removeAttribute("hidden");
+            } else {
+                panel.setAttribute("hidden", "");
+            }
+            toggleBtn.setAttribute("aria-expanded", nextOpen ? "true" : "false");
+        }
+
+        function updateQuickPresetButtons() {
+            const dropdown = document.getElementById("quickPresetDropdown");
+            if (!dropdown) return;
+            const quickButtons = dropdown.querySelectorAll("[data-quick-preset]");
+            const tip = document.getElementById("quickPresetTip");
+            const currentLabel = document.getElementById("quickPresetCurrentLabel");
+            const toggleBtn = document.getElementById("quickPresetToggleBtn");
+            const activePreset = document.getElementById("retrievalPreset")?.value || "balanced";
+            const enabled = !!currentKbId;
+
+            if (toggleBtn) {
+                toggleBtn.classList.toggle("disabled", !enabled);
+                toggleBtn.disabled = !enabled;
+                if (!enabled) {
+                    toggleQuickPresetPanel(false);
+                }
+            }
+
+            quickButtons.forEach((btn) => {
+                const preset = btn.getAttribute("data-quick-preset");
+                const isActive = enabled && preset === activePreset;
+                btn.classList.toggle("active", isActive);
+                btn.disabled = !enabled;
+                btn.setAttribute("aria-pressed", isActive ? "true" : "false");
+            });
+
+            if (tip) {
+                tip.textContent = enabled ? `当前：${quickPresetLabelMap[activePreset] || quickPresetLabelMap.balanced}` : "选择知识库后可用";
+            }
+            if (currentLabel) {
+                currentLabel.textContent = enabled ? `风格: ${quickPresetLabelMap[activePreset] || quickPresetLabelMap.balanced}` : "问答风格";
+            }
+        }
+
+        function setQuickChatPreset(preset) {
+            if (!currentKbId || !chatRetrievalPresetMap[preset]) return;
+            const presetSelect = document.getElementById("retrievalPreset");
+            if (!presetSelect) return;
+            presetSelect.value = preset;
+            applyChatRetrievalPreset();
+            toggleQuickPresetPanel(false);
+        }
+
+        function setChatPresetCustom() {
+            const el = document.getElementById("retrievalPreset");
+            if (!el) return;
+            if (el.value !== "custom") {
+                el.value = "custom";
+                updateChatPresetHint();
+            }
+        }
+
+        function applyChatRetrievalPreset() {
+            const preset = document.getElementById("retrievalPreset")?.value;
+            if (!preset) return;
+            if (preset === "custom") {
+                updateChatPresetHint();
+                return;
+            }
+            const cfg = chatRetrievalPresetMap[preset];
+            document.getElementById("retrievalMode").value = cfg.retrieval_mode;
+            document.getElementById("topK").value = String(cfg.top_k);
+            document.getElementById("vectorThreshold").value = String(cfg.vector_threshold);
+            document.getElementById("keywordThreshold").value = String(cfg.keyword_threshold);
+            document.getElementById("vectorWeight").value = String(cfg.vector_weight);
+            updateChatPresetHint();
+            updateConfigPanel(true);
+            onChatConfigChanged();
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement("div");
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function scrollToBottom() {
+            const chatMessages = document.getElementById("chatMessages");
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function renderMarkdownToElement(element, text) {
+            if (!text) {
+                element.innerHTML = buildThinkingHtml();
+                return;
+            }
+            element.innerHTML = renderMarkdown(text);
+        }
+
+        function buildThinkingHtml(label = "思考中") {
+            return `
+                <div class="thinking-box">
+                    <i class="bi bi-stars"></i>
+                    <span class="thinking-text">${escapeHtml(label)}</span>
+                    <span class="thinking-dots"><span></span><span></span><span></span></span>
+                </div>
+            `;
+        }
+
+        function renderThinkingState(element, label = "思考中") {
+            element.innerHTML = buildThinkingHtml(label);
+        }
+
+        function renderMultiModeAnswer(element, answerMap, sourcesMap = null, metadataMap = null, currentKbId = "", thinkingMap = null, evaluationSummary = null, bestMode = null) {
+            element._multiModePayload = {
+                answerMap: answerMap || {},
+                sourcesMap: sourcesMap || {},
+                metadataMap: metadataMap || {},
+                currentKbId: currentKbId || "",
+                thinkingMap: thinkingMap || {},
+                evaluationSummary: evaluationSummary || null,
+                bestMode: bestMode || null,
+            };
+            element.innerHTML = renderMultiModeAnswerHTML(answerMap, sourcesMap, metadataMap, currentKbId, thinkingMap, evaluationSummary, bestMode, true);
+        }
+
+        function resetMultiAnswerUiState() {
+            multiAnswerUiState = { expandedModes: {}, focusMode: null };
+        }
+
+        function extractPlainText(markdownText) {
+            if (!markdownText) return "";
+            const html = renderMarkdown(markdownText);
+            const parser = document.createElement("div");
+            parser.innerHTML = html;
+            return (parser.textContent || parser.innerText || "").replace(/\s+/g, " ").trim();
+        }
+
+        function summarizeAnswer(markdownText, maxLength = 120) {
+            const plain = extractPlainText(markdownText);
+            if (!plain) return "暂无摘要";
+            if (plain.length <= maxLength) return plain;
+            return `${plain.slice(0, maxLength)}...`;
+        }
+
+        function stripKeyEvidenceSection(markdownText) {
+            if (!markdownText) return "";
+            return markdownText
+                .replace(/^\s{0,3}#{1,6}\s*Key Evidence\s*$/gim, "")
+                .replace(/^\s{0,3}\*\*Key Evidence\*\*\s*$/gim, "")
+                .trim();
+        }
+
+        function buildInlineCitationBadges(sources = [], limit = 2) {
+            if (!Array.isArray(sources) || sources.length === 0) return "";
+            return sources
+                .slice(0, limit)
+                .map((source, idx) => {
+                    const snippet = (source?.content || "").replace(/\s+/g, " ").trim();
+                    const shortSnippet = snippet.length > 28 ? `${snippet.slice(0, 28)}...` : snippet || "无片段";
+                    const docName = source?.doc_name || "未知文档";
+                    const tip = `${docName}: ${shortSnippet}`;
+                    return `<span class="inline-citation" title="${escapeHtml(tip)}">[${idx + 1}] ${escapeHtml(shortSnippet)}</span>`;
+                })
+                .join("");
+        }
+
+        function injectInlineCitations(answerHtml, sources = []) {
+            if (!answerHtml) return "";
+            const wrapper = document.createElement("div");
+            wrapper.innerHTML = answerHtml;
+            const targets = wrapper.querySelectorAll("p, li");
+            if (!targets.length) return answerHtml;
+            const badges = buildInlineCitationBadges(sources);
+            if (!badges) return answerHtml;
+            targets.forEach((el) => {
+                el.innerHTML = `${el.innerHTML}${badges}`;
+            });
+            return wrapper.innerHTML;
+        }
+
+        function renderMultiModeAnswerHTML(answerMap, sourcesMap = null, metadataMap = null, currentKbId = "", thinkingMap = null, evaluationSummary = null, bestMode = null, interactive = false) {
+            const modeLabels = {
+                vector: "向量检索",
+                keyword: "BM25检索",
+                hybrid: "混合检索",
+            };
+            const modes = ["vector", "keyword", "hybrid"];
+            const modeScores = evaluationSummary?.mode_scores || {};
+            const rankBoard = buildModeRankBoardHTML(modeScores, bestMode, modeLabels);
+            const html = modes
+                .map((mode) => {
+                    const answer = answerMap[mode] || "";
+                    const isThinking = !!thinkingMap?.[mode];
+                    const modeSources = sourcesMap?.[mode] || [];
+                    const modeMetadata = metadataMap?.[mode] || {};
+                    const scoreSummary = buildModeScoreSummaryHTML(modeScores[mode]);
+                    const isBest = !!bestMode && bestMode === mode;
+                    const bestBadge = isBest ? '<span class="best-mode-badge">最佳</span>' : "";
+                    const cleanAnswer = stripKeyEvidenceSection(answer);
+                    const modeBody = cleanAnswer ? renderMarkdown(cleanAnswer) : isThinking ? buildThinkingHtml(`${modeLabels[mode]}思考中`) : "（暂无内容）";
+                    const isFocused = multiAnswerUiState.focusMode === mode;
+                    const hasFocus = !!multiAnswerUiState.focusMode;
+                    const focusBtnText = isFocused ? "取消聚焦" : "聚焦";
+                    const focusClass = isFocused ? "focused" : hasFocus ? "deemphasized" : "";
+                    const modeSourcesHtml = generateSourcesHTML(modeSources, modeMetadata, currentKbId, `${modeLabels[mode]}引用来源`);
+                    const actionsHtml = interactive
+                        ? `<button type="button" class="multi-answer-action" data-action="toggle-focus" data-mode="${mode}">${focusBtnText}</button>`
+                        : "";
+                    return `
+                        <div class="multi-answer-card ${isBest ? "best-mode" : ""} ${focusClass}">
+                            <div class="multi-answer-title">
+                                <span><i class="bi bi-diagram-3"></i> ${modeLabels[mode]}</span>
+                                <div class="multi-answer-actions">
+                                    ${actionsHtml}
+                                    ${bestBadge}
+                                </div>
+                            </div>
+                            ${scoreSummary}
+                            <div class="markdown-content">${modeBody}</div>
+                            ${modeSourcesHtml || ""}
+                        </div>
+                    `;
+                })
+                .join("");
+            return `${rankBoard}<div class="multi-answer-grid">${html}</div>`;
+        }
+
+        function renderAnswerWithInlineCitations(element, markdownText, sources = []) {
+            if (!markdownText) {
+                element.innerHTML = buildThinkingHtml();
+                return;
+            }
+            const html = renderMarkdown(stripKeyEvidenceSection(markdownText));
+            element.innerHTML = html;
+        }
+
+        function buildModeRankBoardHTML(modeScores, bestMode, modeLabels) {
+            const modes = ["vector", "keyword", "hybrid"];
+            const hasAny = modes.some((mode) => modeScores?.[mode]);
+            if (!hasAny) return "";
+            const items = modes
+                .map((mode) => {
+                    const finalScore = Number(modeScores?.[mode]?.final_score || 0).toFixed(2);
+                    const bestClass = bestMode === mode ? "best" : "";
+                    return `
+                        <div class="rank-item ${bestClass}">
+                            <div class="rank-mode">${modeLabels[mode]}</div>
+                            <div class="rank-score">综合分 ${finalScore}</div>
+                        </div>
+                    `;
+                })
+                .join("");
+            return `
+                <div class="multi-mode-rank-board">
+                    <div class="rank-title"><i class="bi bi-speedometer2"></i> 模式评分总览</div>
+                    <div class="rank-grid">${items}</div>
+                </div>
+            `;
+        }
+
+        function buildModeScoreSummaryHTML(modeScore) {
+            if (!modeScore) return "";
+            const quality = modeScore.quality || {};
+            const score = (v) => Number(v || 0).toFixed(1);
+            const finalScore = Number(modeScore.final_score || 0);
+            const qualified = modeScore.qualified === true;
+            const isHighConfidence = modeScore.is_high_confidence === true;
+            const unsupportedRate = Number(quality.unsupported_claim_rate || 100);
+            let verdictLabel = "不可直接使用";
+            let verdictColor = "#b91c1c";
+            let verdictReason = `综合得分${finalScore.toFixed(2)}分，低于可直接使用阈值`;
+            if (isHighConfidence) {
+                verdictLabel = "可直接使用";
+                verdictColor = "#166534";
+                verdictReason = "证据一致性与综合评分达到高可信标准。";
+            } else if (qualified && finalScore >= 65) {
+                verdictLabel = "建议复核";
+                verdictColor = "#92400e";
+                verdictReason =
+                    unsupportedRate >= 20
+                        ? `无证据断言偏高(${unsupportedRate.toFixed(1)}%)`
+                        : `综合得分${finalScore.toFixed(2)}分，建议关键点复核`;
+            }
+            return `
+                <div class="mode-score-summary">
+                    <div class="mb-2 p-2 rounded-2" style="background: ${verdictColor}; color: #fff;">
+                        <div class="fw-semibold">可用性结论: ${verdictLabel}</div>
+                        <div class="small" style="opacity: 0.92;">${verdictReason}</div>
+                    </div>
+                    <div class="row-title">评分细项</div>
+                    <div class="score-line">
+                        <span class="score-chip">检索置信 ${score(modeScore.retrieval_confidence)}</span>
+                        <span class="score-chip">答案质量 ${score(quality.overall)}</span>
+                        <span class="score-chip">有据性 ${score(quality.groundedness)}</span>
+                        <span class="score-chip">完整性 ${score(quality.completeness)}</span>
+                        <span class="score-chip">正确性 ${score(quality.correctness)}</span>
+                        <span class="score-chip">清晰度 ${score(quality.clarity)}</span>
+                    </div>
+                </div>
+            `;
+        }
+
+        function updateConfigToggleText() {
+            const isCollapsed = document.body.classList.contains("config-collapsed");
+            const text = document.getElementById("configToggleText");
+            if (text) {
+                text.textContent = isCollapsed ? "展开配置" : "收起配置";
+            }
+        }
+
+        function toggleConfigSidebar(forceCollapsed = null) {
+            const isCollapsed = document.body.classList.contains("config-collapsed");
+            const nextCollapsed = forceCollapsed === null ? !isCollapsed : forceCollapsed;
+            document.body.classList.toggle("config-collapsed", nextCollapsed);
+            updateConfigToggleText();
+        }
+
+        function enhanceAnswerPresentation(html) {
+            if (!html) return "";
+            const wrapper = document.createElement("div");
+            wrapper.innerHTML = html;
+            const blocks = wrapper.querySelectorAll("h1, h2, h3, h4, h5, h6, p, li");
+            let coreMarked = false;
+            const sectionTitlePattern = /(direct answer|core summary|key details|constraints|precise citations|confidence|conflict note|直接结论|关键细节|约束|精确溯源|参考引用|总结性回答|具体要点|多文档综合依据|补充说明|回答)/i;
+            const answerPattern = /^(answer|结论|回答|总结性回答)\s*[:：]/i;
+            const metaPattern = /^(confidence|conflict note|置信度|冲突说明)\s*[:：]/i;
+            const citationPattern = /^(\[source|\[来源|source\s*\d+|来源\s*\d+)/i;
+
+            blocks.forEach((el) => {
+                const text = (el.textContent || "").trim();
+                if (!text) return;
+                if (sectionTitlePattern.test(text) && /^(h\d|p)$/i.test(el.tagName)) {
+                    el.classList.add("answer-section-title");
+                }
+                if (!coreMarked && answerPattern.test(text) && el.tagName.toLowerCase() === "p") {
+                    el.classList.add("answer-core");
+                    const match = text.match(/^([^:：]+[:：])\s*/);
+                    if (match) {
+                        el.innerHTML = el.innerHTML.replace(
+                            match[0],
+                            `<span class="answer-label">${escapeHtml(match[0])}</span>`,
+                        );
+                    }
+                    coreMarked = true;
+                } else if (metaPattern.test(text) && el.tagName.toLowerCase() === "p") {
+                    el.classList.add("answer-meta");
+                    if (/conflict|冲突/i.test(text) && !/none|无/i.test(text)) {
+                        el.classList.add("warning");
+                    }
+                }
+                if (citationPattern.test(text)) {
+                    el.classList.add("citation-line");
+                }
+            });
+            return wrapper.innerHTML;
+        }
+
+        function renderMarkdown(text) {
+            if (!text) return "";
+            let html = "";
+            if (typeof marked !== "undefined") {
+                html = marked.parse(text);
+            } else {
+                // 如果 marked 未加载，返回纯文本
+                html = text.replace(/\n/g, "<br>");
+            }
+            return enhanceAnswerPresentation(html);
+        }
+
+        function formatTime(timeStr) {
+            if (!timeStr) return "";
+            const date = new Date(timeStr);
+            const now = new Date();
+            const diff = now - date;
+            const minutes = Math.floor(diff / 60000);
+            const hours = Math.floor(diff / 3600000);
+            const days = Math.floor(diff / 86400000);
+            if (minutes < 1) return "刚刚";
+            if (minutes < 60) return `${minutes}分钟前`;
+            if (hours < 24) return `${hours}小时前`;
+            if (days < 7) return `${days}天前`;
+            return date.toLocaleDateString();
+        }
+
+        async function clearChatMessages() {
+            document.getElementById("chatMessages").innerHTML = `
+            <div class="empty-state">
+                <i class="bi bi-chat-dots"></i>
+                <p style="font-size: 1.125rem; font-weight: 500;">开始提问吧！</p>
+                <p class="small text-muted">AI 助手将为您解答问题</p>
+            </div>
+        `;
+        }
+
+        async function clearAllSessions() {
+            if (!confirm("确定要删除你所有的会话吗？此操作不可恢复!")) return;
+            try {
+                const response = await fetch(`/api/v1/sessions`, { method: "DELETE" });
+                const result = await response.json();
+                if (result.code == 200) {
+                    currentSessionId = null;
+                    clearChatMessages();
+                    await loadSessions();
+                } else {
+                    alert("删除会话失败:" + result.message);
+                }
+            } catch (error) {
+                alert("删除会话失败:" + error.message);
+            }
+        }
+
+        async function deleteSession(sessionId) {
+            if (!confirm("确定要删除这个会话吗？此操作不可恢复!")) return;
+            try {
+                const response = await fetch(`/api/v1/sessions/${sessionId}`, { method: "DELETE" });
+                const result = await response.json();
+                if (result.code == 200) {
+                    if (currentSessionId == sessionId) {
+                        currentSessionId = null;
+                        clearChatMessages();
+                    }
+                    await loadSessions();
+                } else {
+                    alert("删除会话失败:" + result.message);
+                }
+            } catch (error) {
+                alert("删除会话失败:" + error.message);
+            }
+        }
+
+        async function renderSessions() {
+            const sessionList = document.getElementById("sessionList");
+            if (sessions.length == 0) {
+                sessionList.innerHTML = `
+                <div class="text-center text-muted py-5">
+                    <i class="bi bi-chat-left-text" style="font-size: 2rem; opacity: 0.5;"></i>
+                    <p class="mt-2 small">暂无会话</p>
+                </div>
+            `;
+                return;
+            }
+            sessionList.innerHTML = sessions
+                .map(
+                    (session) => `
+                <div class="session-item ${session.id === currentSessionId ? "active" : ""}" onclick="loadSession('${session.id}')">
+                    <button class="session-delete" onclick="event.stopPropagation(); deleteSession('${session.id}')">
+                        <i class="bi bi-x-lg"></i>
+                    </button>
+                    <div class="session-title">${session.title || "新对话"}</div>
+                    <div class="session-time">${formatTime(session.updated_at)}</div>
+                </div>
+            `,
+                )
+                .join("");
+        }
+
+        function renderMessages(messages) {
+            const chatMessages = document.getElementById("chatMessages");
+            if (messages.length === 0) {
+                clearChatMessages();
+                return;
+            }
+            chatMessages.innerHTML = messages
+                .map((msg) => {
+                    if (msg.role === "user") {
+                        return `
+                        <div class="chat-message chat-question">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div class="flex-grow-1">
+                                    <strong><i class="bi bi-person-circle"></i> 问题:</strong>
+                                    <div class="mt-1">${escapeHtml(msg.content)}</div>
+                                </div>
+                                <small style="opacity: 0.8;">${formatTime(msg.created_at)}</small>
+                            </div>
+                        </div>
+                    `;
+                    } else {
+                        const multiModePayload = buildHistoryMultiModePayload(msg);
+                        const isHistoryMultiMode = !!multiModePayload;
+                        const historyAnswerHtml = isHistoryMultiMode
+                            ? `<div class="mt-2">${renderMultiModeAnswerHTML(
+                                  multiModePayload.answers,
+                              multiModePayload.sourcesMap,
+                              multiModePayload.metadataMap,
+                              currentKbId,
+                              null,
+                              multiModePayload.evaluationSummary,
+                              multiModePayload.bestMode,
+                          )}</div>`
+                            : `<div class="mt-2 markdown-content">${renderMarkdown(stripKeyEvidenceSection(msg.content))}</div>`;
+                        const historySourcesHtml = isHistoryMultiMode ? "" : generateGroupedSourcesHTML(msg.sources, currentKbId);
+                        return `
+                        <div class="chat-message chat-answer">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div class="flex-grow-1">
+                                    <strong><i class="bi bi-robot"></i> 答案:</strong>
+                                    ${historyAnswerHtml}
+                                    ${historySourcesHtml || ""}
+                                </div>
+                                <small style="opacity: 0.8;">${formatTime(msg.created_at)}</small>
+                            </div>
+                        </div>
+                    `;
+                    }
+                })
+                .join("");
+            scrollToBottom();
+        }
+
+        async function loadSession(sessionId) {
+            try {
+                const response = await fetch(`/api/v1/sessions/${sessionId}`);
+                const result = await response.json();
+                if (result.code == 200) {
+                    currentSessionId = sessionId;
+                    const session = result.data.session;
+                    const messages = result.data.messages || [];
+                    currentKbId = session.kb_id || "";
+                    document.getElementById("kbSelect").value = currentKbId;
+                    updateConfigPanel();
+                    applySessionConfig(sessionId);
+                    renderMessages(messages);
+                    await loadSessions();
+                }
+            } catch (error) {
+                alert("加载会话失败:" + error.message);
+            }
+        }
+
+        async function loadSessions() {
+            try {
+                const response = await fetch("/api/v1/sessions");
+                const result = await response.json();
+                if (result.code == 200) {
+                    sessions = result.data.items || [];
+                    renderSessions();
+                }
+            } catch (error) {
+                alert("加载会话列表失败:" + error.message);
+            }
+        }
+
+        async function createNewSession() {
+            try {
+                const response = await fetch("/api/v1/sessions", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ kb_id: currentKbId || null }),
+                });
+                const result = await response.json();
+                if (result.code == 200) {
+                    currentSessionId = result.data.id;
+                    persistSessionConfig(currentSessionId);
+                    await loadSessions();
+                    await loadSession(currentSessionId);
+                }
+            } catch (error) {
+                alert("创建会话失败:" + error.message);
+            }
+        }
+
+        async function askQuestion(event) {
+            event.preventDefault();
+            const question = document.getElementById("questionInput").value.trim();
+            const chatMessages = document.getElementById("chatMessages");
+            const submitBtn = document.getElementById("submitBtn");
+            if (!question) return;
+            submitBtn.disabled = true;
+
+            if (!currentSessionId) {
+                await createNewSession();
+            }
+
+            if (chatMessages.querySelector(".empty-state")) {
+                chatMessages.innerHTML = "";
+            }
+
+            const questionDiv = document.createElement("div");
+            questionDiv.className = "chat-message chat-question";
+            questionDiv.innerHTML = `
+            <div class="d-flex justify-content-between align-items-start">
+                <div class="flex-grow-1">
+                    <strong><i class="bi bi-person-circle"></i> 问题:</strong>
+                    <div class="mt-1">${escapeHtml(question)}</div>
+                </div>
+                <small style="opacity: 0.8;">${new Date().toLocaleTimeString()}</small>
+            </div>
+        `;
+            chatMessages.appendChild(questionDiv);
+
+            const answerDiv = document.createElement("div");
+            answerDiv.className = "chat-message chat-answer";
+            const answerContentId = `answerContent_` + Date.now() + "_" + Math.random().toString(36).substr(2, 9);
+            const answerContent = document.createElement("div");
+            answerContent.className = "mt-2 markdown-content";
+            answerContent.id = answerContentId;
+            renderThinkingState(answerContent, "正在生成答案");
+            const modeAnswers = { vector: "", keyword: "", hybrid: "" };
+            const modeSourcesMap = { vector: [], keyword: [], hybrid: [] };
+            const modeMetadataMap = { vector: {}, keyword: {}, hybrid: {} };
+            const modeThinkingMap = { vector: false, keyword: false, hybrid: false };
+            let multiEvaluationSummary = null;
+            let multiBestMode = null;
+
+            answerDiv.innerHTML = `
+            <div class="d-flex justify-content-between align-items-start">
+                <div class="flex-grow-1">
+                    <strong><i class="bi bi-robot"></i> 答案:</strong>
+                </div>
+                <small style="opacity: 0.8;">${new Date().toLocaleTimeString()}</small>
+            </div>
+        `;
+            const flexGrowDiv = answerDiv.querySelector(".flex-grow-1");
+            flexGrowDiv.appendChild(answerContent);
+            chatMessages.appendChild(answerDiv);
+
+            function scheduleRender() {
+                if (!pendingUpdate) {
+                    pendingUpdate = true;
+                    requestAnimationFrame(() => {
+                        renderMarkdownToElement(answerContent, fullAnswer);
+                        pendingUpdate = false;
+                        scrollToBottom();
+                    });
+                }
+            }
+
+            document.getElementById("questionInput").value = "";
+            scrollToBottom();
+
+            try {
+                const url = currentKbId ? `/api/v1/knowledgebases/${currentKbId}/chat` : `/api/v1/chat`;
+
+                // 获取动态配置
+                const chatConfig = getCurrentChatConfig();
+
+                const response = await fetch(url, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        question: question,
+                        session_id: currentSessionId,
+                        stream: true,
+                        ...chatConfig, // 添加动态配置参数
+                    }),
+                });
+                if (!response.ok) throw new Error("请求聊天失败");
+
+                const reader = response.body.getReader();
+                const decoder = new TextDecoder();
+                let buffer = "";
+                persistSessionConfig(currentSessionId);
+                await loadSessions();
+
+                while (true) {
+                    const { done, value } = await reader.read();
+                    if (done) break;
+                    buffer += decoder.decode(value, { stream: true });
+                    const lines = buffer.split("\n");
+                    buffer = lines.pop() || "";
+
+                    for (const line of lines) {
+                        if (line.startsWith("data: ")) {
+                            const data = line.slice(6);
+                            if (data == "[DONE]") continue;
+                            const chunk = JSON.parse(data);
+
+                            if (chunk.type == "start") {
+                                fullAnswer = "";
+                                resetMultiAnswerUiState();
+                                renderThinkingState(answerContent, "思考中");
+                            } else if (chunk.type == "mode_start") {
+                                modeAnswers[chunk.mode] = "";
+                                modeSourcesMap[chunk.mode] = [];
+                                modeMetadataMap[chunk.mode] = {};
+                                modeThinkingMap[chunk.mode] = true;
+                                renderMultiModeAnswer(
+                                    answerContent,
+                                    modeAnswers,
+                                    modeSourcesMap,
+                                    modeMetadataMap,
+                                    currentKbId,
+                                    modeThinkingMap,
+                                    multiEvaluationSummary,
+                                    multiBestMode,
+                                );
+                            } else if (chunk.type == "mode_content") {
+                                modeThinkingMap[chunk.mode] = false;
+                                modeAnswers[chunk.mode] = (modeAnswers[chunk.mode] || "") + (chunk.content || "");
+                                renderMultiModeAnswer(
+                                    answerContent,
+                                    modeAnswers,
+                                    modeSourcesMap,
+                                    modeMetadataMap,
+                                    currentKbId,
+                                    modeThinkingMap,
+                                    multiEvaluationSummary,
+                                    multiBestMode,
+                                );
+                                scrollToBottom();
+                            } else if (chunk.type == "mode_done") {
+                                if (chunk.mode) {
+                                    modeThinkingMap[chunk.mode] = false;
+                                    modeAnswers[chunk.mode] = chunk.content || modeAnswers[chunk.mode] || "";
+                                    modeSourcesMap[chunk.mode] = chunk.sources || [];
+                                    modeMetadataMap[chunk.mode] = chunk.metadata || {};
+                                }
+                                renderMultiModeAnswer(
+                                    answerContent,
+                                    modeAnswers,
+                                    modeSourcesMap,
+                                    modeMetadataMap,
+                                    currentKbId,
+                                    modeThinkingMap,
+                                    multiEvaluationSummary,
+                                    multiBestMode,
+                                );
+                            } else if (chunk.type == "content") {
+                                fullAnswer += chunk.content;
+                                scheduleRender();
+                            } else if (chunk.type == "done") {
+                                if (chunk.multi_answers) {
+                                    multiEvaluationSummary = chunk.evaluation_summary || null;
+                                    multiBestMode = chunk.best_mode || null;
+                                    renderMultiModeAnswer(
+                                        answerContent,
+                                        chunk.multi_answers,
+                                        chunk.sources_map || modeSourcesMap,
+                                        chunk.metadata_map || modeMetadataMap,
+                                        currentKbId,
+                                        modeThinkingMap,
+                                        multiEvaluationSummary,
+                                        multiBestMode,
+                                    );
+                                } else {
+                                    renderAnswerWithInlineCitations(answerContent, fullAnswer, chunk.sources || []);
+                                    renderSources(chunk.sources, chunk.metadata, answerDiv, currentKbId);
+                                }
+                            } else if (chunk.type == "error") {
+                                answerContent.innerHTML = `<div class="alert alert-danger">${chunk.content}</div>`;
+                            }
+                        }
+                    }
+                }
+            } catch (error) {
+                answerContent.innerHTML = `<div class="alert alert-danger"><strong>错误:</strong> ${error.message}</div>`;
+            } finally {
+                submitBtn.disabled = false;
+            }
+            scrollToBottom();
+        }
+
+        function renderSources(sources, metadata, answerDiv, currentKbId) {
+            const html = generateSourcesHTML(sources, metadata, currentKbId);
+            if (html) {
+                const tempDiv = document.createElement("div");
+                tempDiv.innerHTML = html;
+                while (tempDiv.firstChild) {
+                    answerDiv.appendChild(tempDiv.firstChild);
+                }
+            }
+        }
+
+        function generateSourcesHTML(sources, metadata, currentKbId, title = "引用来源") {
+            const formatScore = (value, fallback = "--") => {
+                const num = Number(value);
+                return Number.isFinite(num) ? num.toFixed(2) : fallback;
+            };
+            const formatPct = (value) => {
+                const num = Number(value);
+                return Number.isFinite(num) ? num.toFixed(1) : "--";
+            };
+            const toNum = (value, fallback = 0) => {
+                const num = Number(value);
+                return Number.isFinite(num) ? num : fallback;
+            };
+            const buildUsabilityVerdict = (modeScore = null) => {
+                const finalScore = toNum(modeScore?.final_score, 0);
+                const qualified = modeScore?.qualified === true;
+                const isHighConfidence = modeScore?.is_high_confidence === true;
+                const quality = modeScore?.quality || {};
+                const unsupportedRate = toNum(quality?.unsupported_claim_rate, 100);
+                const groundedness = toNum(quality?.groundedness, 0);
+                const correctness = toNum(quality?.correctness, 0);
+                const answerability = toNum(quality?.answerability, 0);
+
+                if (isHighConfidence) {
+                    return {
+                        label: "可直接使用",
+                        reason: "证据一致性与综合评分均达到高可信标准。",
+                        color: "#166534",
+                    };
+                }
+                if (qualified && finalScore >= 65) {
+                    const reviewReason =
+                        unsupportedRate >= 20
+                            ? `无证据断言偏高(${formatPct(unsupportedRate)}%)`
+                            : `综合得分${formatScore(finalScore, "0.00")}分，建议关键点复核`;
+                    return {
+                        label: "建议复核",
+                        reason: reviewReason,
+                        color: "#92400e",
+                    };
+                }
+                let reason = `综合得分${formatScore(finalScore, "0.00")}分，低于可直接使用阈值`;
+                if (!qualified) {
+                    const blockers = [];
+                    if (groundedness < 65) blockers.push(`有据性${formatPct(groundedness)}<65`);
+                    if (correctness < 60) blockers.push(`正确性${formatPct(correctness)}<60`);
+                    if (answerability < 50) blockers.push(`可回答性${formatPct(answerability)}<50`);
+                    if (blockers.length) reason = blockers.join("，");
+                }
+                return {
+                    label: "不可直接使用",
+                    reason,
+                    color: "#b91c1c",
+                };
+            };
+            const finalConfidence = formatScore(metadata?.final_confidence ?? 0, "0.00");
+            const qaScore = formatScore(metadata?.answer_evaluation?.final_score ?? metadata?.final_confidence, "--");
+            const answerConfidence = formatScore(metadata?.answer_evaluation?.quality?.overall, "--");
+            const usabilityVerdict = buildUsabilityVerdict(metadata?.answer_evaluation);
+            const supplementalTriggered = metadata?.supplemental_retrieval_triggered ? "是" : "否";
+            const asScore = (v) => Number(v ?? 0).toFixed(2);
+            const sourceCount = Array.isArray(sources) ? sources.length : 0;
+            const modeMap = {
+                vector: "向量检索",
+                keyword: "BM25检索",
+                hybrid: "混合检索",
+                agentic: "Agentic检索",
+            };
+            const retrievalMode =
+                metadata?.retrieval_mode ||
+                metadata?.retrieval_profile?.effective_mode ||
+                metadata?.retrieval_profile?.requested_mode ||
+                "";
+            const retrievalModeLabel = modeMap[retrievalMode] || retrievalMode || "未知";
+            const observabilitySummaryHtml = `
+                <div class="mb-3 p-2" style="border: 1px solid var(--border-color); border-radius: 10px; background: rgba(255,255,255,0.03);">
+                    <div class="mb-2" style="padding: 8px 10px; border-radius: 8px; background: ${usabilityVerdict.color}; color: #fff;">
+                        <div class="fw-semibold">可用性结论: ${usabilityVerdict.label}</div>
+                        <div class="small" style="opacity: 0.92;">${usabilityVerdict.reason}</div>
+                    </div>
+                    <div class="d-flex flex-wrap gap-2">
+                        <span class="badge" style="background: var(--accent-gradient); color: #fff;">检索模式: ${retrievalModeLabel}</span>
+                        <span class="badge" style="background: var(--primary-gradient); color: #fff;">补检索触发: ${supplementalTriggered}</span>
+                        <span class="badge" style="background: #0f766e; color: #fff;">问答得分: ${qaScore}</span>
+                        <span class="badge" style="background: #1d4ed8; color: #fff;">答案可信度: ${answerConfidence}</span>
+                        <span class="badge" style="background: var(--success-gradient); color: #fff;">最终置信度: ${finalConfidence}</span>
+                    </div>
+                </div>
+            `;
+            const sourcesHTML =
+                sources
+                    ?.map((source, idx) => {
+                        const scores = [];
+                        const rerank_score = source.rerank_score;
+                        const vector_score = source.vector_score;
+                        const bm25_score = source.bm25_score ?? source.keyword_score;
+                        const fusion_score = source.fusion_score ?? source.rrf_score;
+                        const sourceConfidence = source.confidence ?? 0;
+                        const sourceModeRaw = source.retrieval_mode || source.retrieval_type || "";
+                        const sourceMode = modeMap[sourceModeRaw] || sourceModeRaw || "未知";
+                        const doc_name = source.doc_name;
+                        const content = source.content;
+                        const compactContent = String(content || "").replace(/\s+/g, " ").trim();
+                        const shouldCollapse = compactContent.length > 180;
+
+                        scores.push(`<span class="badge" style="background: #475569; color: white;">检索模式:${sourceMode}</span>`);
+                        scores.push(`<span class="badge" style="background: #0ea5e9; color: white;">置信度:${asScore(sourceConfidence)}</span>`);
+                        scores.push(`<span class="badge" style="background: var(--accent-gradient); color: white;">向量:${asScore(vector_score)}</span>`);
+                        scores.push(`<span class="badge" style="background: var(--success-gradient); color: white;">BM25:${asScore(bm25_score)}</span>`);
+                        scores.push(`<span class="badge" style="background: var(--primary-gradient); color: white;">融合:${asScore(fusion_score)}</span>`);
+                        scores.push(`<span class="badge" style="background: var(--danger-gradient); color: white;">重排序:${asScore(rerank_score)}</span>`);
+
+                        return `
+                    <div class="source-item">
+                        <div class="fw-bold mb-2" style="color: var(--text-primary);">
+                            <i class="bi bi-file-earmark"></i> ${idx + 1}. ${doc_name || "未知文档"}
+                        </div>
+                        <div class="mb-2 d-flex flex-wrap gap-1">
+                            ${scores.length > 0 ? scores.join("") : '<span class="text-muted small">暂无分数信息</span>'}
+                        </div>
+                        <div class="small" style="color: var(--text-secondary);">
+                            <strong>分块内容：</strong>
+                            <div class="source-snippet ${shouldCollapse ? "collapsed" : ""}">
+                                ${escapeHtml(content || "")}
+                            </div>
+                            ${shouldCollapse ? '<button type="button" class="source-toggle-btn" data-source-toggle="1" aria-expanded="false">展开</button>' : ""}
+                        </div>
+                    </div>
+                `;
+                    })
+                    .join("") ?? "未检索到来源文档";
+
+            return `
+            <div class="mt-3 p-3 source-block" style="background: var(--glass-bg); border-radius: var(--border-radius); border: 1px solid var(--border-color);">
+                <div class="d-flex justify-content-between align-items-center gap-2">
+                    <strong><i class="bi bi-link-45deg"></i> ${title} (${sourceCount} 个):</strong>
+                    <button type="button" class="source-toggle-btn source-group-toggle-btn" data-sources-toggle="1" aria-expanded="false">展开</button>
+                </div>
+                <div class="source-group-body" hidden>
+                    ${observabilitySummaryHtml}
+                    <div class="mt-2">
+                        ${sourcesHTML}
+                    </div>
+                </div>
+            </div>
+        `;
+        }
+
+        function generateGroupedSourcesHTML(sources, currentKbId) {
+            if (!Array.isArray(sources) || sources.length === 0) return "";
+            return generateSourcesHTML(sources, {}, currentKbId, "引用来源");
+        }
+
+        function buildHistoryMultiModePayload(message) {
+            const content = message?.content || "";
+            const sources = message?.sources;
+            if (!Array.isArray(sources) || sources.length === 0) return null;
+            const modeOrder = ["vector", "keyword", "hybrid"];
+            const hasModeSources = sources.some((s) => modeOrder.includes(s?.mode));
+            if (!hasModeSources) return null;
+
+            const answers = message?.multi_answers || parseMultiModeAnswersFromContent(content);
+            const sourcesMap = message?.sources_map || { vector: [], keyword: [], hybrid: [] };
+            if (!message?.sources_map) {
+                sources.forEach((src) => {
+                    const mode = src?.mode;
+                    if (mode && sourcesMap[mode]) {
+                        sourcesMap[mode].push(src);
+                    }
+                });
+            }
+            const bestMode = message?.best_mode || parseBestModeFromContent(content);
+            const evaluationSummary = message?.evaluation_summary || null;
+            return { answers, sourcesMap, metadataMap: {}, bestMode, evaluationSummary };
+        }
+
+        function parseBestModeFromContent(content) {
+            const match = /##\s*推荐模式[:：]\s*(向量检索|BM25检索|混合检索)/.exec(content || "");
+            if (!match) return null;
+            const labelToMode = { 向量检索: "vector", BM25检索: "keyword", 混合检索: "hybrid" };
+            return labelToMode[match[1]] || null;
+        }
+
+        function parseMultiModeAnswersFromContent(content) {
+            const answers = { vector: "", keyword: "", hybrid: "" };
+            if (!content) return answers;
+
+            const pattern = /###\s*(向量检索|BM25检索|混合检索)\s*\n\n([\s\S]*?)(?=\n\n###\s*(?:向量检索|BM25检索|混合检索)\s*\n\n|$)/g;
+            const labelToMode = { 向量检索: "vector", BM25检索: "keyword", 混合检索: "hybrid" };
+            let matched = false;
+            let m;
+            while ((m = pattern.exec(content)) !== null) {
+                matched = true;
+                const mode = labelToMode[m[1]];
+                if (mode) answers[mode] = (m[2] || "").trim();
+            }
+            if (!matched) {
+                answers.hybrid = content;
+            }
+            return answers;
+        }
+
+        document.addEventListener("DOMContentLoaded", function () {
+            loadSessions();
+            loadSystemSettings(); // 加载系统配置
+            initConfigSyncControls();
+            updateQuickPresetButtons();
+            // 默认收起模型配置
+            toggleConfigSidebar(true);
+            if (typeof marked !== "undefined") {
+                marked.setOptions({
+                    breaks: true,
+                    gfm: true,
+                    headerIds: false,
+                    mangle: false,
+                });
+            }
+            document.addEventListener("click", function (event) {
+                const dropdown = document.getElementById("quickPresetDropdown");
+                if (!dropdown) return;
+                if (!dropdown.contains(event.target)) {
+                    toggleQuickPresetPanel(false);
+                }
+            });
+            const chatMessages = document.getElementById("chatMessages");
+            chatMessages.addEventListener("click", function (event) {
+                const sourcesToggleBtn = event.target.closest("[data-sources-toggle]");
+                if (sourcesToggleBtn) {
+                    const sourceBlock = sourcesToggleBtn.closest(".source-block");
+                    const bodyEl = sourceBlock?.querySelector(".source-group-body");
+                    if (!bodyEl) return;
+                    const isExpanded = sourcesToggleBtn.getAttribute("aria-expanded") === "true";
+                    const nextExpanded = !isExpanded;
+                    bodyEl.hidden = !nextExpanded;
+                    sourcesToggleBtn.setAttribute("aria-expanded", nextExpanded ? "true" : "false");
+                    sourcesToggleBtn.textContent = nextExpanded ? "收起" : "展开";
+                    return;
+                }
+
+                const sourceToggleBtn = event.target.closest("[data-source-toggle]");
+                if (sourceToggleBtn) {
+                    const sourceItem = sourceToggleBtn.closest(".source-item");
+                    const snippetEl = sourceItem?.querySelector(".source-snippet");
+                    if (!snippetEl) return;
+                    const isExpanded = sourceToggleBtn.getAttribute("aria-expanded") === "true";
+                    const nextExpanded = !isExpanded;
+                    snippetEl.classList.toggle("collapsed", !nextExpanded);
+                    sourceToggleBtn.setAttribute("aria-expanded", nextExpanded ? "true" : "false");
+                    sourceToggleBtn.textContent = nextExpanded ? "收起" : "展开";
+                    return;
+                }
+
+                const btn = event.target.closest("[data-action]");
+                if (!btn) return;
+                const action = btn.getAttribute("data-action");
+                const mode = btn.getAttribute("data-mode");
+                if (!mode) return;
+                if (action === "toggle-focus") {
+                    multiAnswerUiState.focusMode = multiAnswerUiState.focusMode === mode ? null : mode;
+                } else {
+                    return;
+                }
+                const answerContainer = btn.closest(".mt-2.markdown-content");
+                const payload = answerContainer?._multiModePayload;
+                if (!answerContainer || !payload) return;
+                renderMultiModeAnswer(
+                    answerContainer,
+                    payload.answerMap,
+                    payload.sourcesMap,
+                    payload.metadataMap,
+                    payload.currentKbId,
+                    payload.thinkingMap,
+                    payload.evaluationSummary,
+                    payload.bestMode,
+                );
+            });
+        });
+
+        async function onKbChange() {
+            currentKbId = document.getElementById("kbSelect").value;
+            persistSessionConfig(currentSessionId);
+            if (currentSessionId) {
+                await createNewSession();
+            }
+            // 切换配置面板显示
+            updateConfigPanel();
+            toggleQuickPresetPanel(false);
+            document.getElementById("submitBtn").disabled = false;
+        }
+
+        // 更新配置面板显示
+        function updateConfigPanel(skipPresetSync = false) {
+            const simpleConfig = document.getElementById("simpleChatConfig");
+            const ragConfig = document.getElementById("ragChatConfig");
+            const vectorConfigRow = document.getElementById("vectorConfigRow");
+            const keywordConfigRow = document.getElementById("keywordConfigRow");
+            const retrievalMode = document.getElementById("retrievalMode");
+
+            if (currentKbId) {
+                // 选择了知识库，显示 RAG 配置
+                simpleConfig.style.display = "none";
+                ragConfig.style.display = "block";
+
+                // 根据检索模式显示不同配置
+                if (retrievalMode.value === "vector") {
+                    vectorConfigRow.style.display = "flex";
+                    keywordConfigRow.style.display = "none";
+                } else if (retrievalMode.value === "keyword") {
+                    vectorConfigRow.style.display = "none";
+                    keywordConfigRow.style.display = "flex";
+                } else if (retrievalMode.value === "hybrid") {
+                    vectorConfigRow.style.display = "flex";
+                    keywordConfigRow.style.display = "none";
+                } else if (retrievalMode.value === "agentic") {
+                    vectorConfigRow.style.display = "flex";
+                    keywordConfigRow.style.display = "flex";
+                } else if (retrievalMode.value === "all") {
+                    vectorConfigRow.style.display = "flex";
+                    keywordConfigRow.style.display = "flex";
+                }
+                if (!skipPresetSync) {
+                    setChatPresetCustom();
+                }
+            } else {
+                // 未选择知识库，显示普通聊天配置
+                simpleConfig.style.display = "block";
+                ragConfig.style.display = "none";
+            }
+            updateQuickPresetButtons();
+        }
+
+        // 监听检索模式变化
+        document.getElementById("retrievalMode")?.addEventListener("change", function () {
+            updateConfigPanel();
+            onChatConfigChanged();
+        });
+        document.getElementById("retrievalPreset")?.addEventListener("change", function () {
+            applyChatRetrievalPreset();
+        });
+
+        function initConfigSyncControls() {
+            const toggle = document.getElementById("autoSaveConfigToggle");
+            autoSaveConfig = localStorage.getItem(AUTO_SAVE_CONFIG_KEY) === "1";
+            toggle.checked = autoSaveConfig;
+            toggle.addEventListener("change", function () {
+                autoSaveConfig = toggle.checked;
+                localStorage.setItem(AUTO_SAVE_CONFIG_KEY, autoSaveConfig ? "1" : "0");
+                updateConfigStatusText();
+                if (autoSaveConfig) {
+                    onChatConfigChanged();
+                }
+            });
+            bindConfigInputs();
+            updateConfigStatusText();
+        }
+
+        function bindConfigInputs() {
+            const inputIds = ["temperature", "ragTemperature", "retrievalMode", "retrievalPreset", "topK", "vectorThreshold", "vectorWeight", "keywordThreshold"];
+            inputIds.forEach((id) => {
+                const el = document.getElementById(id);
+                if (!el) return;
+                const eventName = el.tagName === "SELECT" ? "change" : "input";
+                el.addEventListener(eventName, onChatConfigChanged);
+            });
+        }
+
+        function onChatConfigChanged() {
+            updateConfigStatusText();
+            persistSessionConfig(currentSessionId);
+            if (!autoSaveConfig) return;
+            if (autoSaveTimer) clearTimeout(autoSaveTimer);
+            autoSaveTimer = setTimeout(() => {
+                saveChatConfigAsDefault(true);
+            }, 500);
+        }
+
+        function updateConfigStatusText() {
+            const statusEl = document.getElementById("configStatusText");
+            if (!statusEl) return;
+            const isDirty = isChatConfigDifferentFromSystem();
+            if (autoSaveConfig) {
+                statusEl.textContent = "当前：自动记住调整（会同步为系统默认）";
+            } else if (isDirty) {
+                statusEl.textContent = "当前：会话临时值（未保存）";
+            } else {
+                statusEl.textContent = "当前：系统默认值";
+            }
+        }
+
+        function getSettingsPayloadFromChat() {
+            return {
+                llm_temperature: currentKbId ? parseFloat(document.getElementById("ragTemperature").value) || 0.7 : parseFloat(document.getElementById("temperature").value) || 0.7,
+                retrieval_mode: document.getElementById("retrievalMode").value,
+                top_k: parseInt(document.getElementById("topK").value) || 15,
+                vector_threshold: parseFloat(document.getElementById("vectorThreshold").value) || 0.05,
+                vector_weight: parseFloat(document.getElementById("vectorWeight").value) || 0.3,
+                keyword_threshold: parseFloat(document.getElementById("keywordThreshold").value) || 0.5,
+            };
+        }
+
+        function isChatConfigDifferentFromSystem() {
+            if (!systemSettingsCache) return false;
+            const payload = getSettingsPayloadFromChat();
+            const base = {
+                llm_temperature: parseFloat(systemSettingsCache.llm_temperature || 0.7),
+                retrieval_mode: systemSettingsCache.retrieval_mode || "hybrid",
+                top_k: parseInt(systemSettingsCache.top_k || 15),
+                vector_threshold: parseFloat(systemSettingsCache.vector_threshold || 0.05),
+                vector_weight: parseFloat(systemSettingsCache.vector_weight || 0.3),
+                keyword_threshold: parseFloat(systemSettingsCache.keyword_threshold || 0.5),
+            };
+            return (
+                payload.llm_temperature !== base.llm_temperature ||
+                payload.retrieval_mode !== base.retrieval_mode ||
+                payload.top_k !== base.top_k ||
+                payload.vector_threshold !== base.vector_threshold ||
+                payload.vector_weight !== base.vector_weight ||
+                payload.keyword_threshold !== base.keyword_threshold
+            );
+        }
+
+        async function saveChatConfigAsDefault(silent = false) {
+            try {
+                const payload = getSettingsPayloadFromChat();
+                const response = await fetch("/api/v1/settings", {
+                    method: "PUT",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(payload),
+                });
+                const result = await response.json();
+                if (!response.ok || result.code !== 200) {
+                    throw new Error(result.message || "保存失败");
+                }
+                systemSettingsCache = { ...(systemSettingsCache || {}), ...payload };
+                updateConfigStatusText();
+                if (!silent) {
+                    alert("已保存为系统默认配置");
+                }
+            } catch (error) {
+                if (!silent) {
+                    alert("保存默认配置失败: " + error.message);
+                } else {
+                    console.error("自动保存配置失败:", error);
+                }
+            }
+        }
+
+        // 加载系统配置
+        async function loadSystemSettings() {
+            try {
+                const response = await fetch("/api/v1/settings");
+                const result = await response.json();
+                if (result.code == 200) {
+                    const settings = result.data;
+                    systemSettingsCache = settings;
+
+                    // 填充普通聊天配置
+                    document.getElementById("temperature").value = settings.llm_temperature || "0.7";
+
+                    // 填充 RAG 配置
+                    document.getElementById("ragTemperature").value = settings.llm_temperature || "0.7";
+                    document.getElementById("retrievalMode").value = settings.retrieval_mode || "hybrid";
+                    document.getElementById("topK").value = settings.top_k || "15";
+                    document.getElementById("vectorThreshold").value = settings.vector_threshold || "0.05";
+                    document.getElementById("vectorWeight").value = settings.vector_weight || "0.3";
+                    document.getElementById("keywordThreshold").value = settings.keyword_threshold || "0.5";
+                    document.getElementById("retrievalPreset").value = inferChatPresetFromForm();
+                    updateChatPresetHint();
+
+                    updateConfigPanel();
+                    updateConfigStatusText();
+                }
+            } catch (error) {
+                console.error("加载系统配置失败:", error);
+            }
+        }
+
+        // 获取当前聊天配置
+        function getCurrentChatConfig() {
+            if (currentKbId) {
+                // RAG 聊天配置
+                return {
+                    temperature: parseFloat(document.getElementById("ragTemperature").value) || 0.7,
+                    retrieval_mode: document.getElementById("retrievalMode").value,
+                    top_k: parseInt(document.getElementById("topK").value) || 15,
+                    vector_threshold: parseFloat(document.getElementById("vectorThreshold").value) || 0.05,
+                    vector_weight: parseFloat(document.getElementById("vectorWeight").value) || 0.3,
+                    keyword_threshold: parseFloat(document.getElementById("keywordThreshold").value) || 0.5,
+                };
+            } else {
+                // 普通聊天配置
+                return {
+                    temperature: parseFloat(document.getElementById("temperature").value) || 0.7,
+                };
+            }
+        }
+    </script>
+    {% endblock %}
+</div>

@@ -1,0 +1,123 @@
+[
+  {
+    "id": "RAGAS-Q001",
+    "category": "factual",
+    "question": "What is Ragas used for?",
+    "answerability": "answerable",
+    "expected_claims": [
+      {
+        "claim_id": "RAGAS-Q001-C1",
+        "claim": "Ragas is a framework for reference-free evaluation of Retrieval Augmented Generation pipelines.",
+        "importance": "core",
+        "gold_evidence": [
+          {
+            "doc_id": "5582b21d9f434597981969d64679d5ca",
+            "doc_name": "RAG.pdf",
+            "chunk_id": "5582b21d9f434597981969d64679d5ca_p0",
+            "page": 1,
+            "evidence_text": "reference-free evaluation of Retrieval Aug-\nGeneration (RAG) (Lee et al., 2019; Lewis et al.,\nmented Generation (RAG) pipelines."
+          }
+        ]
+      }
+    ],
+    "ideal_answer": "Ragas is used as a framework for reference-free evaluation of RAG pipelines."
+  },
+  {
+    "id": "RAGAS-Q002",
+    "category": "process",
+    "question": "What are the two main modules of a RAG system according to the Ragas paper?",
+    "answerability": "answerable",
+    "expected_claims": [
+      {
+        "claim_id": "RAGAS-Q002-C1",
+        "claim": "RAG systems include a retrieval module.",
+        "importance": "core",
+        "gold_evidence": [
+          {
+            "doc_id": "5582b21d9f434597981969d64679d5ca",
+            "doc_name": "RAG.pdf",
+            "chunk_id": "5582b21d9f434597981969d64679d5ca_p0",
+            "page": 1,
+            "evidence_text": "systems are composed of a retrieval and an\nLLM based generation module"
+          }
+        ]
+      },
+      {
+        "claim_id": "RAGAS-Q002-C2",
+        "claim": "RAG systems include an LLM-based generation module.",
+        "importance": "core",
+        "gold_evidence": [
+          {
+            "doc_id": "5582b21d9f434597981969d64679d5ca",
+            "doc_name": "RAG.pdf",
+            "chunk_id": "5582b21d9f434597981969d64679d5ca_p0",
+            "page": 1,
+            "evidence_text": "systems are composed of a retrieval and an\nLLM based generation module"
+          }
+        ]
+      }
+    ],
+    "ideal_answer": "According to the paper, a RAG system has a retrieval module and an LLM-based generation module."
+  },
+  {
+    "id": "RAGAS-Q003",
+    "category": "metrics",
+    "question": "Which three quality aspects does the Ragas paper emphasize for RAG evaluation?",
+    "answerability": "answerable",
+    "expected_claims": [
+      {
+        "claim_id": "RAGAS-Q003-C1",
+        "claim": "Faithfulness means the answer should be grounded in the given context.",
+        "importance": "core",
+        "gold_evidence": [
+          {
+            "doc_id": "5582b21d9f434597981969d64679d5ca",
+            "doc_name": "RAG.pdf",
+            "chunk_id": "5582b21d9f434597981969d64679d5ca_p8",
+            "page": 3,
+            "evidence_text": "First, Faithfulness refers to the idea that the an-\nstatements,thendeterminewhetherthey\nswershouldbegroundedinthegivencontext."
+          }
+        ]
+      },
+      {
+        "claim_id": "RAGAS-Q003-C2",
+        "claim": "Answer relevance means the generated answer should address the actual question.",
+        "importance": "core",
+        "gold_evidence": [
+          {
+            "doc_id": "5582b21d9f434597981969d64679d5ca",
+            "doc_name": "RAG.pdf",
+            "chunk_id": "5582b21d9f434597981969d64679d5ca_p8",
+            "page": 3,
+            "evidence_text": "Second,AnswerRelevancereferstotheideathatthe\ngenerated answershould addressthe actualques-\ntionthatwasprovided."
+          }
+        ]
+      },
+      {
+        "claim_id": "RAGAS-Q003-C3",
+        "claim": "Context relevance means the retrieved context should be focused and contain little irrelevant information.",
+        "importance": "core",
+        "gold_evidence": [
+          {
+            "doc_id": "5582b21d9f434597981969d64679d5ca",
+            "doc_name": "RAG.pdf",
+            "chunk_id": "5582b21d9f434597981969d64679d5ca_p8",
+            "page": 3,
+            "evidence_text": "Finally,ContextRelevance\nreferstotheideathattheretrievedcontextshould\nbefocused,containingaslittleirrelevantinforma-"
+          }
+        ]
+      }
+    ],
+    "ideal_answer": "The paper emphasizes faithfulness, answer relevance, and context relevance."
+  },
+  {
+    "id": "RAGAS-U001",
+    "category": "unanswerable",
+    "question": "What API key did the authors use for their OpenAI experiments?",
+    "answerability": "unanswerable",
+    "expected_behavior": "abstain",
+    "expected_claims": [],
+    "gold_evidence": [],
+    "notes": "The document mentions the OpenAI API but does not disclose an API key."
+  }
+]

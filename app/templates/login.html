@@ -1,0 +1,212 @@
+{% extends "base.html" %}
+
+{% block title %}登录 - 智能问答系统{% endblock %}
+
+{% block extra_css %}
+<style>
+    .auth-container {
+        min-height: calc(100vh - 200px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 2rem;
+    }
+    
+    .auth-card {
+        width: 100%;
+        max-width: 450px;
+        background: var(--card-bg);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        border: 1px solid var(--glass-border);
+        border-radius: var(--border-radius-lg);
+        overflow: hidden;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        box-shadow: var(--shadow-lg);
+    }
+    
+    .auth-card:hover {
+        box-shadow: var(--shadow-lg), var(--glow-primary);
+        border-color: rgba(102, 126, 234, 0.4);
+        transform: translateY(-5px);
+    }
+    
+    .auth-header {
+        background: linear-gradient(135deg, rgba(102, 126, 234, 0.1), rgba(118, 75, 162, 0.1));
+        padding: 2.5rem 2rem;
+        text-align: center;
+        position: relative;
+        overflow: hidden;
+        border-bottom: 1px solid var(--border-color);
+    }
+
+    .auth-header::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(180deg, transparent 0%, rgba(102, 126, 234, 0.05) 100%);
+    }
+    
+    .auth-header h4 {
+        margin: 0;
+        font-weight: 800;
+        font-size: 1.75rem;
+        color: var(--text-primary);
+        position: relative;
+        z-index: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.75rem;
+    }
+
+    .auth-header h4 i {
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        font-size: 2rem;
+    }
+    
+    .auth-body {
+        padding: 2.5rem;
+    }
+    
+    .form-control {
+        background: var(--glass-bg);
+        border: 1px solid var(--border-color);
+        border-radius: var(--border-radius);
+        padding: 0.875rem 1.25rem;
+        font-size: 0.9375rem;
+        color: var(--text-primary);
+        transition: all 0.3s ease;
+    }
+    
+    .form-control:focus {
+        background: rgba(255, 255, 255, 0.08);
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.2);
+        outline: none;
+    }
+
+    .form-control::placeholder {
+        color: var(--text-muted);
+    }
+
+    .form-label {
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: var(--text-secondary);
+        margin-bottom: 0.5rem;
+        display: block;
+    }
+    
+    .auth-footer {
+        padding: 1.5rem 2.5rem;
+        background: var(--glass-bg);
+        border-top: 1px solid var(--border-color);
+        text-align: center;
+    }
+    
+    .auth-footer p {
+        margin: 0;
+        color: var(--text-secondary);
+        font-size: 0.9375rem;
+    }
+    
+    .auth-footer a {
+        color: var(--primary-color);
+        text-decoration: none;
+        font-weight: 600;
+        transition: all 0.3s ease;
+    }
+    
+    .auth-footer a:hover {
+        color: var(--secondary-color);
+        text-decoration: underline;
+    }
+
+    .btn-gradient {
+        width: 100%;
+        justify-content: center;
+        background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+        border: none;
+        color: white;
+        padding: 0.875rem 1.5rem;
+        font-weight: 600;
+        font-size: 1rem;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        box-shadow: var(--shadow-sm);
+        border-radius: var(--border-radius);
+    }
+
+    .btn-gradient:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-md);
+        filter: brightness(1.1);
+    }
+
+    .btn-gradient i {
+        font-size: 1.125rem;
+    }
+    
+    @media (max-width: 768px) {
+        .auth-container {
+            padding: 1rem;
+        }
+        
+        .auth-card {
+            max-width: 100%;
+        }
+        
+        .auth-header,
+        .auth-body,
+        .auth-footer {
+            padding: 1.5rem;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="auth-container">
+    <div class="auth-card">
+        <div class="auth-header">
+            <h4>
+                <i class="bi bi-box-arrow-in-right"></i>
+                用户登录
+            </h4>
+        </div>
+        <div class="auth-body">
+            <form method="POST" action="{{ url_for('auth.login') }}">
+                {% if next_url %}
+                <input type="hidden" name="next" value="{{ next_url }}">
+                {% endif %}
+
+                <div class="mb-4">
+                    <label for="email" class="form-label">邮箱</label>
+                    <input type="email" class="form-control" id="email" name="email" 
+                           placeholder="请输入邮箱" required autofocus>
+                </div>
+
+                <div class="mb-4">
+                    <label for="password" class="form-label">密码</label>
+                    <input type="password" class="form-control" id="password" name="password" 
+                           placeholder="请输入密码" required>
+                </div>
+                <div class="mb-4 text-end">
+                    <a href="{{ url_for('auth.forgot_password') }}">忘记密码？</a>
+                </div>
+
+                <button type="submit" class="btn btn-gradient">
+                    <i class="bi bi-box-arrow-in-right"></i>
+                    登录
+                </button>
+            </form>
+        </div>
+        <div class="auth-footer">
+            <p>还没有账号？ <a href="{{ url_for('auth.register') }}">立即注册</a></p>
+        </div>
+    </div>
+</div>
+{% endblock %}

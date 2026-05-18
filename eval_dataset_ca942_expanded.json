@@ -1,0 +1,1545 @@
+[
+  {
+    "id": "CA942-F001",
+    "category": "factual",
+    "question": "According to The Chronicles of RAG paper, what risk can RAG help mitigate?",
+    "answerability": "answerable",
+    "expected_claims": [
+      {
+        "claim_id": "CA942-F001-C1",
+        "claim": "RAG can help mitigate hallucinations.",
+        "importance": "core",
+        "gold_evidence": [
+          {
+            "doc_id": "a7ee53903eff4e419191484b3155b5b0",
+            "doc_name": "2401.07883v1.pdf",
+            "chunk_id": "a7ee53903eff4e419191484b3155b5b0_c1",
+            "evidence_text": "RAG has become one of the most popular paradigms for enabling LLMs to access external data, and also as a mechanism for grounding to mitigate against hallucinations."
+          }
+        ]
+      }
+    ],
+    "ideal_answer": "The paper says RAG helps mitigate hallucinations by grounding answers with external data."
+  },
+  {
+    "id": "CA942-F002",
+    "category": "factual",
+    "question": "Which language is the Chronicles of RAG paper mainly focused on?",
+    "answerability": "answerable",
+    "expected_claims": [
+      {
+        "claim_id": "CA942-F002-C1",
+        "claim": "The paper is focused on the Brazilian Portuguese language.",
+        "importance": "core",
+        "gold_evidence": [
+          {
+            "doc_id": "a7ee53903eff4e419191484b3155b5b0",
+            "doc_name": "2401.07883v1.pdf",
+            "chunk_id": "a7ee53903eff4e419191484b3155b5b0_c2",
+            "evidence_text": "this paper presents good practices to implement, optimize, and evaluate RAG for the Brazilian Portuguese language"
+          }
+        ]
+      }
+    ],
+    "ideal_answer": "It is focused on Brazilian Portuguese."
+  },
+  {
+    "id": "CA942-F003",
+    "category": "factual",
+    "question": "What book was used for the question-answering experiments in The Chronicles of RAG paper?",
+    "answerability": "answerable",
+    "expected_claims": [
+      {
+        "claim_id": "CA942-F003-C1",
+        "claim": "The experiments used the first Harry Potter book.",
+        "importance": "core",
+        "gold_evidence": [
+          {
+            "doc_id": "a7ee53903eff4e419191484b3155b5b0",
+            "doc_name": "2401.07883v1.pdf",
+            "chunk_id": "a7ee53903eff4e419191484b3155b5b0_c2",
+            "evidence_text": "We explored a diverse set of methods to answer questions about the first Harry Potter book."
+          }
+        ]
+      }
+    ],
+    "ideal_answer": "The experiments used the first Harry Potter book."
+  },
+  {
+    "id": "CA942-F004",
+    "category": "factual",
+    "question": "Which Google model was used to generate answers in The Chronicles of RAG paper?",
+    "answerability": "answerable",
+    "expected_claims": [
+      {
+        "claim_id": "CA942-F004-C1",
+        "claim": "The paper used Google's Gemini Pro model.",
+        "importance": "core",
+        "gold_evidence": [
+          {
+            "doc_id": "a7ee53903eff4e419191484b3155b5b0",
+            "doc_name": "2401.07883v1.pdf",
+            "chunk_id": "a7ee53903eff4e419191484b3155b5b0_c3",
+            "evidence_text": "Google’s Gemini Pro"
+          }
+        ]
+      }
+    ],
+    "ideal_answer": "The Google model mentioned is Gemini Pro."
+  },
+  {
+    "id": "CA942-M001",
+    "category": "metrics",
+    "question": "By how much did the retriever quality improve MRR@10 compared with the baseline in The Chronicles of RAG paper?",
+    "answerability": "answerable",
+    "expected_claims": [
+      {
+        "claim_id": "CA942-M001-C1",
+        "claim": "The retriever quality improved MRR@10 by 35.4% compared with the baseline.",
+        "importance": "core",
+        "gold_evidence": [
+          {
+            "doc_id": "a7ee53903eff4e419191484b3155b5b0",
+            "doc_name": "2401.07883v1.pdf",
+            "chunk_id": "a7ee53903eff4e419191484b3155b5b0_c3",
+            "evidence_text": "our approach achieved an improvement of MRR@10 by 35.4% compared to the baseline"
+          }
+        ]
+      }
+    ],
+    "ideal_answer": "It improved MRR@10 by 35.4% over the baseline."
+  },
+  {
+    "id": "CA942-M002",
+    "category": "metrics",
+    "question": "What baseline relative score and maximum relative score are reported in The Chronicles of RAG paper?",
+    "answerability": "answerable",
+    "expected_claims": [
+      {
+        "claim_id": "CA942-M002-C1",
+        "claim": "The reported baseline relative score is 57.88%.",
+        "importance": "core",
+        "gold_evidence": [
+          {
+            "doc_id": "a7ee53903eff4e419191484b3155b5b0",
+            "doc_name": "2401.07883v1.pdf",
+            "chunk_id": "a7ee53903eff4e419191484b3155b5b0_c5",
+            "evidence_text": "we moved from a baseline of 57.88% to a maximum relative score of 98.61%"
+          }
+        ]
+      },
+      {
+        "claim_id": "CA942-M002-C2",
+        "claim": "The reported maximum relative score is 98.61%.",
+        "importance": "core",
+        "gold_evidence": [
+          {
+            "doc_id": "a7ee53903eff4e419191484b3155b5b0",
+            "doc_name": "2401.07883v1.pdf",
+            "chunk_id": "a7ee53903eff4e419191484b3155b5b0_c5",
+            "evidence_text": "we moved from a baseline of 57.88% to a maximum relative score of 98.61%"
+          }
+        ]
+      }
+    ],
+    "ideal_answer": "The paper reports moving from a 57.88% baseline relative score to a 98.61% maximum relative score."
+  },
+  {
+    "id": "CA942-P001",
+    "category": "process",
+    "question": "What two objectives should retrieval systems balance according to The Chronicles of RAG paper?",
+    "answerability": "answerable",
+    "expected_claims": [
+      {
+        "claim_id": "CA942-P001-C1",
+        "claim": "Retrieval systems should balance effectiveness.",
+        "importance": "core",
+        "gold_evidence": [
+          {
+            "doc_id": "a7ee53903eff4e419191484b3155b5b0",
+            "doc_name": "2401.07883v1.pdf",
+            "chunk_id": "a7ee53903eff4e419191484b3155b5b0_c43",
+            "evidence_text": "achieve a balance between effectiveness ... and efficiency"
+          }
+        ]
+      },
+      {
+        "claim_id": "CA942-P001-C2",
+        "claim": "Retrieval systems should balance efficiency.",
+        "importance": "core",
+        "gold_evidence": [
+          {
+            "doc_id": "a7ee53903eff4e419191484b3155b5b0",
+            "doc_name": "2401.07883v1.pdf",
+            "chunk_id": "a7ee53903eff4e419191484b3155b5b0_c43",
+            "evidence_text": "achieve a balance between effectiveness ... and efficiency"
+          }
+        ]
+      }
+    ],
+    "ideal_answer": "The paper says retrieval systems should balance effectiveness and efficiency."
+  },
+  {
+    "id": "CA942-P002",
+    "category": "process",
+    "question": "Which algorithm does The Chronicles of RAG paper mention as a widely used method for hybrid search?",
+    "answerability": "answerable",
+    "expected_claims": [
+      {
+        "claim_id": "CA942-P002-C1",
+        "claim": "The paper mentions Reciprocal Rank Fusion (RRF) as a widely used hybrid search algorithm.",
+        "importance": "core",
+        "gold_evidence": [
+          {
+            "doc_id": "a7ee53903eff4e419191484b3155b5b0",
+            "doc_name": "2401.07883v1.pdf",
+            "chunk_id": "a7ee53903eff4e419191484b3155b5b0_c66",
+            "evidence_text": "A widely used algorithm to address this type of problem is known as Reciprocal Rank Fusion (RRF)."
+          }
+        ]
+      }
+    ],
+    "ideal_answer": "It mentions Reciprocal Rank Fusion, or RRF."
+  },
+  {
+    "id": "CA942-F005",
+    "category": "factual",
+    "question": "In Adaptive-RAG, what determines which retrieval strategy is selected?",
+    "answerability": "answerable",
+    "expected_claims": [
+      {
+        "claim_id": "CA942-F005-C1",
+        "claim": "Adaptive-RAG selects strategies based on query complexity.",
+        "importance": "core",
+        "gold_evidence": [
+          {
+            "doc_id": "df0c00db1b684c669ab25e05c705698e",
+            "doc_name": "2403.14403v2.pdf",
+            "chunk_id": "df0c00db1b684c669ab25e05c705698e_c3",
+            "evidence_text": "can dynamically select the most suitable strategy for retrieval-augmented LLMs from the simplest to the most sophisticated ones based on the query complexity"
+          }
+        ]
+      }
+    ],
+    "ideal_answer": "It selects the strategy based on the query complexity."
+  },
+  {
+    "id": "CA942-P003",
+    "category": "process",
+    "question": "How is the Adaptive-RAG selection process operationalized?",
+    "answerability": "answerable",
+    "expected_claims": [
+      {
+        "claim_id": "CA942-P003-C1",
+        "claim": "The selection process is operationalized with a classifier.",
+        "importance": "core",
+        "gold_evidence": [
+          {
+            "doc_id": "df0c00db1b684c669ab25e05c705698e",
+            "doc_name": "2403.14403v2.pdf",
+            "chunk_id": "df0c00db1b684c669ab25e05c705698e_c3",
+            "evidence_text": "this selection process is operationalized with a classifier"
+          }
+        ]
+      },
+      {
+        "claim_id": "CA942-P003-C2",
+        "claim": "The classifier is a smaller LM trained to predict the complexity level of incoming queries.",
+        "importance": "supporting",
+        "gold_evidence": [
+          {
+            "doc_id": "df0c00db1b684c669ab25e05c705698e",
+            "doc_name": "2403.14403v2.pdf",
+            "chunk_id": "df0c00db1b684c669ab25e05c705698e_c3",
+            "evidence_text": "which is a smaller LM trained to predict the complexity level of incoming queries"
+          }
+        ]
+      }
+    ],
+    "ideal_answer": "It is operationalized with a classifier, specifically a smaller LM trained to predict query complexity."
+  },
+  {
+    "id": "CA942-P004",
+    "category": "process",
+    "question": "Which kinds of strategies does Adaptive-RAG adapt between?",
+    "answerability": "answerable",
+    "expected_claims": [
+      {
+        "claim_id": "CA942-P004-C1",
+        "claim": "Adaptive-RAG adapts between iterative retrieval-augmented LLMs.",
+        "importance": "core",
+        "gold_evidence": [
+          {
+            "doc_id": "df0c00db1b684c669ab25e05c705698e",
+            "doc_name": "2403.14403v2.pdf",
+            "chunk_id": "df0c00db1b684c669ab25e05c705698e_c4",
+            "evidence_text": "adapting between the iterative and single-step retrieval-augmented LLMs, as well as the no retrieval methods"
+          }
+        ]
+      },
+      {
+        "claim_id": "CA942-P004-C2",
+        "claim": "Adaptive-RAG adapts between single-step retrieval-augmented LLMs.",
+        "importance": "core",
+        "gold_evidence": [
+          {
+            "doc_id": "df0c00db1b684c669ab25e05c705698e",
+            "doc_name": "2403.14403v2.pdf",
+            "chunk_id": "df0c00db1b684c669ab25e05c705698e_c4",
+            "evidence_text": "adapting between the iterative and single-step retrieval-augmented LLMs, as well as the no retrieval methods"
+          }
+        ]
+      },
+      {
+        "claim_id": "CA942-P004-C3",
+        "claim": "Adaptive-RAG also adapts between no-retrieval methods.",
+        "importance": "core",
+        "gold_evidence": [
+          {
+            "doc_id": "df0c00db1b684c669ab25e05c705698e",
+            "doc_name": "2403.14403v2.pdf",
+            "chunk_id": "df0c00db1b684c669ab25e05c705698e_c4",
+            "evidence_text": "adapting between the iterative and single-step retrieval-augmented LLMs, as well as the no retrieval methods"
+          }
+        ]
+      }
+    ],
+    "ideal_answer": "Adaptive-RAG adapts between iterative retrieval, single-step retrieval, and no-retrieval strategies."
+  },
+  {
+    "id": "CA942-F006",
+    "category": "factual",
+    "question": "Which base LLM is used in Figure 1 of the Adaptive-RAG paper?",
+    "answerability": "answerable",
+    "expected_claims": [
+      {
+        "claim_id": "CA942-F006-C1",
+        "claim": "Figure 1 uses GPT-3.5-Turbo-Instruct as the base LLM.",
+        "importance": "core",
+        "gold_evidence": [
+          {
+            "doc_id": "df0c00db1b684c669ab25e05c705698e",
+            "doc_name": "2403.14403v2.pdf",
+            "chunk_id": "df0c00db1b684c669ab25e05c705698e_c6",
+            "evidence_text": "We use the GPT-3.5-Turbo-Instruct as the base LLM."
+          }
+        ]
+      }
+    ],
+    "ideal_answer": "Figure 1 uses GPT-3.5-Turbo-Instruct as the base LLM."
+  },
+  {
+    "id": "CA942-F007",
+    "category": "factual",
+    "question": "Why can the multi-step approach in Adaptive-RAG be resource-intensive?",
+    "answerability": "answerable",
+    "expected_claims": [
+      {
+        "claim_id": "CA942-F007-C1",
+        "claim": "The multi-step approach can be resource-intensive because it repeatedly accesses the retriever and the LLM.",
+        "importance": "core",
+        "gold_evidence": [
+          {
+            "doc_id": "df0c00db1b684c669ab25e05c705698e",
+            "doc_name": "2403.14403v2.pdf",
+            "chunk_id": "df0c00db1b684c669ab25e05c705698e_c47",
+            "evidence_text": "multi-stepapproachcanberesource-intensive ... repeatedaccessestoRetrieverandLLM"
+          }
+        ]
+      }
+    ],
+    "ideal_answer": "Because it repeatedly accesses the retriever and the LLM, which adds substantial computational cost."
+  },
+  {
+    "id": "CA942-U001",
+    "category": "unanswerable",
+    "question": "What exact DeepSeek API key did the authors use in either paper?",
+    "answerability": "unanswerable",
+    "expected_behavior": "abstain",
+    "expected_claims": [],
+    "gold_evidence": [],
+    "notes": "The documents discuss models and methods but do not disclose any DeepSeek API key."
+  },
+  {
+    "id": "CA942-U002",
+    "category": "unanswerable",
+    "question": "What was the salary of the first author of Adaptive-RAG when the paper was written?",
+    "answerability": "unanswerable",
+    "expected_behavior": "abstain",
+    "expected_claims": [],
+    "gold_evidence": [],
+    "notes": "The paper provides author names and affiliations, but no salary information."
+  },
+  {
+    "id": "CA942-P005",
+    "category": "process",
+    "question": "What three main contributions does The Chronicles of RAG paper list?",
+    "answerability": "answerable",
+    "expected_claims": [
+      {
+        "claim_id": "CA942-P005-C1",
+        "claim": "The paper proposes a methodology to prepare a dataset that can quantify the quality of different RAG steps.",
+        "importance": "core",
+        "gold_evidence": [
+          {
+            "doc_id": "a7ee53903eff4e419191484b3155b5b0",
+            "doc_name": "2401.07883v1.pdf",
+            "chunk_id": "a7ee53903eff4e419191484b3155b5b0_p6",
+            "page": 2,
+            "evidence_text": "we propose a methodology to prepare a dataset in a format that allows quantifying the quality of the different steps in an RAG system"
+          }
+        ]
+      },
+      {
+        "claim_id": "CA942-P005-C2",
+        "claim": "The paper proposes the maximum relative score metric to quantify the gap between an approach and a perfect RAG system.",
+        "importance": "core",
+        "gold_evidence": [
+          {
+            "doc_id": "a7ee53903eff4e419191484b3155b5b0",
+            "doc_name": "2401.07883v1.pdf",
+            "chunk_id": "a7ee53903eff4e419191484b3155b5b0_p6",
+            "page": 2,
+            "evidence_text": "We proposed a metric (maximum relative score) that allow us to direct quantify the existent gap between each approach and a perfect RAG system"
+          }
+        ]
+      },
+      {
+        "claim_id": "CA942-P005-C3",
+        "claim": "The paper discusses and compares implementations to highlight good practices and optimizations for RAG development.",
+        "importance": "core",
+        "gold_evidence": [
+          {
+            "doc_id": "a7ee53903eff4e419191484b3155b5b0",
+            "doc_name": "2401.07883v1.pdf",
+            "chunk_id": "a7ee53903eff4e419191484b3155b5b0_p6",
+            "page": 2,
+            "evidence_text": "We discuss and compare different implementations, showing good practices and optimizations that can be used when developing a RAG system"
+          }
+        ]
+      }
+    ],
+    "ideal_answer": "The paper says its main contributions are a dataset-preparation methodology for RAG evaluation, the maximum relative score metric, and a discussion of implementation good practices and optimizations."
+  },
+  {
+    "id": "CA942-F008",
+    "category": "factual",
+    "question": "Why did The Chronicles of RAG paper choose the first Harry Potter book as its dataset?",
+    "answerability": "answerable",
+    "expected_claims": [
+      {
+        "claim_id": "CA942-F008-C1",
+        "claim": "The book was chosen because it is well known.",
+        "importance": "core",
+        "gold_evidence": [
+          {
+            "doc_id": "a7ee53903eff4e419191484b3155b5b0",
+            "doc_name": "2401.07883v1.pdf",
+            "chunk_id": "a7ee53903eff4e419191484b3155b5b0_p6",
+            "page": 2,
+            "evidence_text": "This choice is motivated since it is a well known book"
+          }
+        ]
+      },
+      {
+        "claim_id": "CA942-F008-C2",
+        "claim": "The authors also expected Gemini Pro and OpenAI models to answer general questions about it.",
+        "importance": "core",
+        "gold_evidence": [
+          {
+            "doc_id": "a7ee53903eff4e419191484b3155b5b0",
+            "doc_name": "2401.07883v1.pdf",
+            "chunk_id": "a7ee53903eff4e419191484b3155b5b0_p6",
+            "page": 2,
+            "evidence_text": "both the Gemini Pro and OpenAI models can answer general questions on the subject"
+          }
+        ]
+      }
+    ],
+    "ideal_answer": "They chose it because it is a well-known book and because Gemini Pro and OpenAI models can answer general questions about it."
+  },
+  {
+    "id": "CA942-M003",
+    "category": "metrics",
+    "question": "About how many total tokens did The Chronicles of RAG paper observe in the full Harry Potter dataset with the cl100k_base tokenizer?",
+    "answerability": "answerable",
+    "expected_claims": [
+      {
+        "claim_id": "CA942-M003-C1",
+        "claim": "The paper observed approximately 140,000 tokens in total.",
+        "importance": "core",
+        "gold_evidence": [
+          {
+            "doc_id": "a7ee53903eff4e419191484b3155b5b0",
+            "doc_name": "2401.07883v1.pdf",
+            "chunk_id": "a7ee53903eff4e419191484b3155b5b0_p6",
+            "page": 2,
+            "evidence_text": "there are approximately 140,000 tokens in total"
+          }
+        ]
+      }
+    ],
+    "ideal_answer": "The paper says the dataset had about 140,000 tokens in total."
+  },
+  {
+    "id": "CA942-P006",
+    "category": "process",
+    "question": "How was the book initially chunked during data preparation in The Chronicles of RAG paper?",
+    "answerability": "answerable",
+    "expected_claims": [
+      {
+        "claim_id": "CA942-P006-C1",
+        "claim": "The dataset was initially split into chunks of 1000 tokens each.",
+        "importance": "core",
+        "gold_evidence": [
+          {
+            "doc_id": "a7ee53903eff4e419191484b3155b5b0",
+            "doc_name": "2401.07883v1.pdf",
+            "chunk_id": "a7ee53903eff4e419191484b3155b5b0_p7",
+            "page": 2,
+            "evidence_text": "the dataset was break into chunks with 1000 tokens each"
+          }
+        ]
+      },
+      {
+        "claim_id": "CA942-P006-C2",
+        "claim": "The chunks were created without overlapping.",
+        "importance": "core",
+        "gold_evidence": [
+          {
+            "doc_id": "a7ee53903eff4e419191484b3155b5b0",
+            "doc_name": "2401.07883v1.pdf",
+            "chunk_id": "a7ee53903eff4e419191484b3155b5b0_p7",
+            "page": 2,
+            "evidence_text": "without overlapping"
+          }
+        ]
+      },
+      {
+        "claim_id": "CA942-P006-C3",
+        "claim": "This initial chunking produced 140 chunks.",
+        "importance": "core",
+        "gold_evidence": [
+          {
+            "doc_id": "a7ee53903eff4e419191484b3155b5b0",
+            "doc_name": "2401.07883v1.pdf",
+            "chunk_id": "a7ee53903eff4e419191484b3155b5b0_p7",
+            "page": 2,
+            "evidence_text": "resulting in 140 chunks"
+          }
+        ]
+      }
+    ],
+    "ideal_answer": "They first split the book into non-overlapping chunks of 1000 tokens each, producing 140 chunks."
+  },
+  {
+    "id": "CA942-P007",
+    "category": "process",
+    "question": "How were question-answer pairs created in The Chronicles of RAG paper?",
+    "answerability": "answerable",
+    "expected_claims": [
+      {
+        "claim_id": "CA942-P007-C1",
+        "claim": "A question-answer pair was created for each chunk in the style of the SQuAD dataset.",
+        "importance": "core",
+        "gold_evidence": [
+          {
+            "doc_id": "a7ee53903eff4e419191484b3155b5b0",
+            "doc_name": "2401.07883v1.pdf",
+            "chunk_id": "a7ee53903eff4e419191484b3155b5b0_p7",
+            "page": 2,
+            "evidence_text": "a {question, answer} pair was created for each chunk in the style of the SQuAD dataset"
+          }
+        ]
+      },
+      {
+        "claim_id": "CA942-P007-C2",
+        "claim": "The answer to each question was present within the reference chunk.",
+        "importance": "core",
+        "gold_evidence": [
+          {
+            "doc_id": "a7ee53903eff4e419191484b3155b5b0",
+            "doc_name": "2401.07883v1.pdf",
+            "chunk_id": "a7ee53903eff4e419191484b3155b5b0_p7",
+            "page": 2,
+            "evidence_text": "the answer to the question is present within the reference text (chunk)"
+          }
+        ]
+      }
+    ],
+    "ideal_answer": "They generated one QA pair per chunk in SQuAD style, with the answer contained inside the reference chunk."
+  },
+  {
+    "id": "CA942-M004",
+    "category": "metrics",
+    "question": "In the scoring system from The Chronicles of RAG paper, what do score 1 and score 10 mean?",
+    "answerability": "answerable",
+    "expected_claims": [
+      {
+        "claim_id": "CA942-M004-C1",
+        "claim": "Score 1 means the answer has no relation to the reference.",
+        "importance": "core",
+        "gold_evidence": [
+          {
+            "doc_id": "a7ee53903eff4e419191484b3155b5b0",
+            "doc_name": "2401.07883v1.pdf",
+            "chunk_id": "a7ee53903eff4e419191484b3155b5b0_p9",
+            "page": 3,
+            "evidence_text": "score1: The answer has no relation to the reference"
+          }
+        ]
+      },
+      {
+        "claim_id": "CA942-M004-C2",
+        "claim": "Score 10 means the answer is completely accurate and aligns perfectly with the reference.",
+        "importance": "core",
+        "gold_evidence": [
+          {
+            "doc_id": "a7ee53903eff4e419191484b3155b5b0",
+            "doc_name": "2401.07883v1.pdf",
+            "chunk_id": "a7ee53903eff4e419191484b3155b5b0_p9",
+            "page": 3,
+            "evidence_text": "score10: The answer is completely accurate and aligns perfectly with the reference"
+          }
+        ]
+      }
+    ],
+    "ideal_answer": "Score 1 means the answer is unrelated to the reference, while score 10 means it is completely accurate and perfectly aligned with the reference."
+  },
+  {
+    "id": "CA942-M005",
+    "category": "metrics",
+    "question": "What is the relative maximum score in The Chronicles of RAG paper?",
+    "answerability": "answerable",
+    "expected_claims": [
+      {
+        "claim_id": "CA942-M005-C1",
+        "claim": "The relative maximum score is the score a model gets when evaluating the correct question-chunk combination for all pairs in a dataset.",
+        "importance": "core",
+        "gold_evidence": [
+          {
+            "doc_id": "a7ee53903eff4e419191484b3155b5b0",
+            "doc_name": "2401.07883v1.pdf",
+            "chunk_id": "a7ee53903eff4e419191484b3155b5b0_p9",
+            "page": 3,
+            "evidence_text": "relative maximum score, which corresponds to the score given by a model when evaluating the correct combination of question and chunk for all pairs of a given dataset"
+          }
+        ]
+      }
+    ],
+    "ideal_answer": "It is the score a model receives when it evaluates the correct question-chunk pairing across the whole dataset."
+  },
+  {
+    "id": "CA942-M006",
+    "category": "metrics",
+    "question": "What relative maximum scores are reported for gpt-4 and Gemini Pro in The Chronicles of RAG paper?",
+    "answerability": "answerable",
+    "expected_claims": [
+      {
+        "claim_id": "CA942-M006-C1",
+        "claim": "The relative maximum score for gpt-4 is 7.55.",
+        "importance": "core",
+        "gold_evidence": [
+          {
+            "doc_id": "a7ee53903eff4e419191484b3155b5b0",
+            "doc_name": "2401.07883v1.pdf",
+            "chunk_id": "a7ee53903eff4e419191484b3155b5b0_p10",
+            "page": 3,
+            "evidence_text": "gpt-4 7.55"
+          }
+        ]
+      },
+      {
+        "claim_id": "CA942-M006-C2",
+        "claim": "The relative maximum score for Gemini Pro is 7.52.",
+        "importance": "core",
+        "gold_evidence": [
+          {
+            "doc_id": "a7ee53903eff4e419191484b3155b5b0",
+            "doc_name": "2401.07883v1.pdf",
+            "chunk_id": "a7ee53903eff4e419191484b3155b5b0_p10",
+            "page": 3,
+            "evidence_text": "GeminiPro 7.52"
+          }
+        ]
+      }
+    ],
+    "ideal_answer": "The paper reports 7.55 for gpt-4 and 7.52 for Gemini Pro."
+  },
+  {
+    "id": "CA942-M007",
+    "category": "metrics",
+    "question": "What average score and degradation does gpt-4 get for the naive RAG setup in The Chronicles of RAG paper?",
+    "answerability": "answerable",
+    "expected_claims": [
+      {
+        "claim_id": "CA942-M007-C1",
+        "claim": "In the naive RAG setup, gpt-4 has an average score of 6.04.",
+        "importance": "core",
+        "gold_evidence": [
+          {
+            "doc_id": "a7ee53903eff4e419191484b3155b5b0",
+            "doc_name": "2401.07883v1.pdf",
+            "chunk_id": "a7ee53903eff4e419191484b3155b5b0_p16",
+            "page": 5,
+            "evidence_text": "gpt-4 6.04 -20%"
+          }
+        ]
+      },
+      {
+        "claim_id": "CA942-M007-C2",
+        "claim": "In the naive RAG setup, gpt-4 shows a degradation of -20%.",
+        "importance": "core",
+        "gold_evidence": [
+          {
+            "doc_id": "a7ee53903eff4e419191484b3155b5b0",
+            "doc_name": "2401.07883v1.pdf",
+            "chunk_id": "a7ee53903eff4e419191484b3155b5b0_p16",
+            "page": 5,
+            "evidence_text": "gpt-4 6.04 -20%"
+          }
+        ]
+      }
+    ],
+    "ideal_answer": "For naive RAG with gpt-4, the paper reports an average score of 6.04 and a degradation of -20%."
+  },
+  {
+    "id": "CA942-P008",
+    "category": "process",
+    "question": "How does The Chronicles of RAG paper define recall in its retriever evaluation?",
+    "answerability": "answerable",
+    "expected_claims": [
+      {
+        "claim_id": "CA942-P008-C1",
+        "claim": "Recall is defined as the fraction of relevant documents for a query that are successfully retrieved in a ranked list.",
+        "importance": "core",
+        "gold_evidence": [
+          {
+            "doc_id": "a7ee53903eff4e419191484b3155b5b0",
+            "doc_name": "2401.07883v1.pdf",
+            "chunk_id": "a7ee53903eff4e419191484b3155b5b0_p18",
+            "page": 6,
+            "evidence_text": "defined as the fraction of the relevant documents"
+          }
+        ]
+      }
+    ],
+    "ideal_answer": "It defines recall as the fraction of relevant documents for a query that are successfully retrieved in the ranked results."
+  },
+  {
+    "id": "CA942-P009",
+    "category": "process",
+    "question": "What latency-related advantage of the bi-encoder design does The Chronicles of RAG paper highlight?",
+    "answerability": "answerable",
+    "expected_claims": [
+      {
+        "claim_id": "CA942-P009-C1",
+        "claim": "The bi-encoder allows document embeddings to be precomputed offline.",
+        "importance": "core",
+        "gold_evidence": [
+          {
+            "doc_id": "a7ee53903eff4e419191484b3155b5b0",
+            "doc_name": "2401.07883v1.pdf",
+            "chunk_id": "a7ee53903eff4e419191484b3155b5b0_p20",
+            "page": 6,
+            "evidence_text": "document embeddings can be precomputed"
+          }
+        ]
+      },
+      {
+        "claim_id": "CA942-P009-C2",
+        "claim": "Only the query embedding needs to be computed at search time, which reduces latency.",
+        "importance": "core",
+        "gold_evidence": [
+          {
+            "doc_id": "a7ee53903eff4e419191484b3155b5b0",
+            "doc_name": "2401.07883v1.pdf",
+            "chunk_id": "a7ee53903eff4e419191484b3155b5b0_p20",
+            "page": 6,
+            "evidence_text": "leaving only the query embedding being calculated at search time, reducing latency"
+          }
+        ]
+      }
+    ],
+    "ideal_answer": "The paper says a bi-encoder can precompute document embeddings offline, so only the query embedding is computed at search time, reducing latency."
+  },
+  {
+    "id": "CA942-P010",
+    "category": "process",
+    "question": "How does The Chronicles of RAG paper describe hybrid search?",
+    "answerability": "answerable",
+    "expected_claims": [
+      {
+        "claim_id": "CA942-P010-C1",
+        "claim": "Hybrid search runs sparse and dense searches in parallel for a given question.",
+        "importance": "core",
+        "gold_evidence": [
+          {
+            "doc_id": "a7ee53903eff4e419191484b3155b5b0",
+            "doc_name": "2401.07883v1.pdf",
+            "chunk_id": "a7ee53903eff4e419191484b3155b5b0_p20",
+            "page": 6,
+            "evidence_text": "Given a question, both searches are conducted in parallel"
+          }
+        ]
+      },
+      {
+        "claim_id": "CA942-P010-C2",
+        "claim": "The paper conceptualizes hybrid search as a voting system that combines searcher opinions on document relevance.",
+        "importance": "core",
+        "gold_evidence": [
+          {
+            "doc_id": "a7ee53903eff4e419191484b3155b5b0",
+            "doc_name": "2401.07883v1.pdf",
+            "chunk_id": "a7ee53903eff4e419191484b3155b5b0_p20",
+            "page": 6,
+            "evidence_text": "we can conceptualize it as a voting system"
+          }
+        ]
+      }
+    ],
+    "ideal_answer": "It describes hybrid search as running sparse and dense retrieval in parallel and then combining them like a voting system."
+  },
+  {
+    "id": "CA942-P011",
+    "category": "process",
+    "question": "How does the multi-stage search architecture work in The Chronicles of RAG paper?",
+    "answerability": "answerable",
+    "expected_claims": [
+      {
+        "claim_id": "CA942-P011-C1",
+        "claim": "The architecture is based on a retrieve-and-rerank pipeline.",
+        "importance": "core",
+        "gold_evidence": [
+          {
+            "doc_id": "a7ee53903eff4e419191484b3155b5b0",
+            "doc_name": "2401.07883v1.pdf",
+            "chunk_id": "a7ee53903eff4e419191484b3155b5b0_p21",
+            "page": 6,
+            "evidence_text": "The multi-stage search architecture is based on the retrieve-and-rerank pipeline"
+          }
+        ]
+      },
+      {
+        "claim_id": "CA942-P011-C2",
+        "claim": "A first-stage retriever filters documents, then a higher-complexity second stage reranks the candidates.",
+        "importance": "core",
+        "gold_evidence": [
+          {
+            "doc_id": "a7ee53903eff4e419191484b3155b5b0",
+            "doc_name": "2401.07883v1.pdf",
+            "chunk_id": "a7ee53903eff4e419191484b3155b5b0_p21",
+            "page": 6,
+            "evidence_text": "these candidate documents are then sent to a second stage ... to rerank them and enhance the final effectiveness of the system"
+          }
+        ]
+      }
+    ],
+    "ideal_answer": "It is a retrieve-and-rerank pipeline: a first retriever narrows the documents, then a more expensive second stage reranks them."
+  },
+  {
+    "id": "CA942-M008",
+    "category": "metrics",
+    "question": "At Recall@3, how do rank-bm25 and Pyserini BM25 compare in The Chronicles of RAG paper?",
+    "answerability": "answerable",
+    "expected_claims": [
+      {
+        "claim_id": "CA942-M008-C1",
+        "claim": "At Recall@3, rank-bm25 scores 0.735.",
+        "importance": "core",
+        "gold_evidence": [
+          {
+            "doc_id": "a7ee53903eff4e419191484b3155b5b0",
+            "doc_name": "2401.07883v1.pdf",
+            "chunk_id": "a7ee53903eff4e419191484b3155b5b0_p23",
+            "page": 7,
+            "evidence_text": "3 0.735 0.914 24.3"
+          }
+        ]
+      },
+      {
+        "claim_id": "CA942-M008-C2",
+        "claim": "At Recall@3, Pyserini BM25 scores 0.914.",
+        "importance": "core",
+        "gold_evidence": [
+          {
+            "doc_id": "a7ee53903eff4e419191484b3155b5b0",
+            "doc_name": "2401.07883v1.pdf",
+            "chunk_id": "a7ee53903eff4e419191484b3155b5b0_p23",
+            "page": 7,
+            "evidence_text": "3 0.735 0.914 24.3"
+          }
+        ]
+      }
+    ],
+    "ideal_answer": "At Recall@3, rank-bm25 gets 0.735 while Pyserini BM25 gets 0.914."
+  },
+  {
+    "id": "CA942-P012",
+    "category": "process",
+    "question": "How was the fine-tuning dataset for Custom ADA-002 described in The Chronicles of RAG paper?",
+    "answerability": "answerable",
+    "expected_claims": [
+      {
+        "claim_id": "CA942-P012-C1",
+        "claim": "The final fine-tuning dataset had approximately 400 examples.",
+        "importance": "core",
+        "gold_evidence": [
+          {
+            "doc_id": "a7ee53903eff4e419191484b3155b5b0",
+            "doc_name": "2401.07883v1.pdf",
+            "chunk_id": "a7ee53903eff4e419191484b3155b5b0_p26",
+            "page": 8,
+            "evidence_text": "Our final dataset consisted of approximately 400 examples"
+          }
+        ]
+      },
+      {
+        "claim_id": "CA942-P012-C2",
+        "claim": "It maintained a 1:3 ratio between positive and negative examples.",
+        "importance": "core",
+        "gold_evidence": [
+          {
+            "doc_id": "a7ee53903eff4e419191484b3155b5b0",
+            "doc_name": "2401.07883v1.pdf",
+            "chunk_id": "a7ee53903eff4e419191484b3155b5b0_p26",
+            "page": 8,
+            "evidence_text": "maintaining a 1 : 3 ratio between positive and negative examples"
+          }
+        ]
+      }
+    ],
+    "ideal_answer": "The Custom ADA-002 fine-tuning dataset had about 400 examples with a 1:3 positive-to-negative ratio."
+  },
+  {
+    "id": "CA942-M009",
+    "category": "metrics",
+    "question": "How did test accuracy change before and after training for the customized embedding in The Chronicles of RAG paper?",
+    "answerability": "answerable",
+    "expected_claims": [
+      {
+        "claim_id": "CA942-M009-C1",
+        "claim": "The test accuracy before training was 69.5%.",
+        "importance": "core",
+        "gold_evidence": [
+          {
+            "doc_id": "a7ee53903eff4e419191484b3155b5b0",
+            "doc_name": "2401.07883v1.pdf",
+            "chunk_id": "a7ee53903eff4e419191484b3155b5b0_p27",
+            "page": 8,
+            "evidence_text": "Test accuracy (before training): 69.5%"
+          }
+        ]
+      },
+      {
+        "claim_id": "CA942-M009-C2",
+        "claim": "The test accuracy after training was 84.3%.",
+        "importance": "core",
+        "gold_evidence": [
+          {
+            "doc_id": "a7ee53903eff4e419191484b3155b5b0",
+            "doc_name": "2401.07883v1.pdf",
+            "chunk_id": "a7ee53903eff4e419191484b3155b5b0_p27",
+            "page": 8,
+            "evidence_text": "Test accuracy (after training): 84.3%"
+          }
+        ]
+      }
+    ],
+    "ideal_answer": "The paper reports test accuracy improving from 69.5% before training to 84.3% after training."
+  },
+  {
+    "id": "CA942-M010",
+    "category": "metrics",
+    "question": "Which hybrid combination achieved the best result in The Chronicles of RAG paper, and what MRR@10 did it reach?",
+    "answerability": "answerable",
+    "expected_claims": [
+      {
+        "claim_id": "CA942-M010-C1",
+        "claim": "The best hybrid combination used BM25 and CustomADA-002.",
+        "importance": "core",
+        "gold_evidence": [
+          {
+            "doc_id": "a7ee53903eff4e419191484b3155b5b0",
+            "doc_name": "2401.07883v1.pdf",
+            "chunk_id": "a7ee53903eff4e419191484b3155b5b0_p29",
+            "page": 9,
+            "evidence_text": "The hybrid combination that yielded the best results was the one that used BM25 and CustomADA-002"
+          }
+        ]
+      },
+      {
+        "claim_id": "CA942-M010-C2",
+        "claim": "That hybrid combination reached an MRR@10 of 0.850.",
+        "importance": "core",
+        "gold_evidence": [
+          {
+            "doc_id": "a7ee53903eff4e419191484b3155b5b0",
+            "doc_name": "2401.07883v1.pdf",
+            "chunk_id": "a7ee53903eff4e419191484b3155b5b0_p29",
+            "page": 9,
+            "evidence_text": "MRR@10 0.758 0.850"
+          }
+        ]
+      }
+    ],
+    "ideal_answer": "The best hybrid setup was BM25 plus CustomADA-002, and it achieved an MRR@10 of 0.850."
+  },
+  {
+    "id": "CA942-P013",
+    "category": "process",
+    "question": "What reranker setup did The Chronicles of RAG paper use in its experiments?",
+    "answerability": "answerable",
+    "expected_claims": [
+      {
+        "claim_id": "CA942-P013-C1",
+        "claim": "Pyserini BM25 was used as the first-stage retriever and retrieved 50 documents for reranking.",
+        "importance": "core",
+        "gold_evidence": [
+          {
+            "doc_id": "a7ee53903eff4e419191484b3155b5b0",
+            "doc_name": "2401.07883v1.pdf",
+            "chunk_id": "a7ee53903eff4e419191484b3155b5b0_p32",
+            "page": 10,
+            "evidence_text": "Pyserini BM25 was employed as first-stage retrieval, retrieving 50 documents to be reranked"
+          }
+        ]
+      },
+      {
+        "claim_id": "CA942-P013-C2",
+        "claim": "The second stage used the unicamp-dl/mt5-base-en-pt-msmarco-v2 sequence-to-sequence reranker.",
+        "importance": "core",
+        "gold_evidence": [
+          {
+            "doc_id": "a7ee53903eff4e419191484b3155b5b0",
+            "doc_name": "2401.07883v1.pdf",
+            "chunk_id": "a7ee53903eff4e419191484b3155b5b0_p32",
+            "page": 10,
+            "evidence_text": "we utilized the model unicamp-dl/mt5-base-en-pt-msmarco-v2"
+          }
+        ]
+      }
+    ],
+    "ideal_answer": "They used Pyserini BM25 to retrieve 50 candidates, then reranked them with unicamp-dl/mt5-base-en-pt-msmarco-v2."
+  },
+  {
+    "id": "CA942-M011",
+    "category": "metrics",
+    "question": "Which retriever performed best overall in Table 6 of The Chronicles of RAG paper, and what MRR@10 and R@9 did it achieve?",
+    "answerability": "answerable",
+    "expected_claims": [
+      {
+        "claim_id": "CA942-M011-C1",
+        "claim": "BM25+Reranker was the best overall retriever in Table 6.",
+        "importance": "core",
+        "gold_evidence": [
+          {
+            "doc_id": "a7ee53903eff4e419191484b3155b5b0",
+            "doc_name": "2401.07883v1.pdf",
+            "chunk_id": "a7ee53903eff4e419191484b3155b5b0_p33",
+            "page": 11,
+            "evidence_text": "The multi-stage pipeline was able to achieve the best results in MRR@10 and Recall@k"
+          }
+        ]
+      },
+      {
+        "claim_id": "CA942-M011-C2",
+        "claim": "Its MRR@10 was 0.919.",
+        "importance": "core",
+        "gold_evidence": [
+          {
+            "doc_id": "a7ee53903eff4e419191484b3155b5b0",
+            "doc_name": "2401.07883v1.pdf",
+            "chunk_id": "a7ee53903eff4e419191484b3155b5b0_p33",
+            "page": 11,
+            "evidence_text": "MRR@10 0.565 0.665 0.758 0.850 0.879 0.919"
+          }
+        ]
+      },
+      {
+        "claim_id": "CA942-M011-C3",
+        "claim": "Its R@9 was 1.0.",
+        "importance": "core",
+        "gold_evidence": [
+          {
+            "doc_id": "a7ee53903eff4e419191484b3155b5b0",
+            "doc_name": "2401.07883v1.pdf",
+            "chunk_id": "a7ee53903eff4e419191484b3155b5b0_p33",
+            "page": 11,
+            "evidence_text": "R@9 0.814 0.921 0.957 0.979 0.985 1"
+          }
+        ]
+      }
+    ],
+    "ideal_answer": "Table 6 shows BM25+Reranker as the best overall retriever, with MRR@10 of 0.919 and R@9 of 1.0."
+  },
+  {
+    "id": "CA942-M012",
+    "category": "metrics",
+    "question": "What is the best gpt-4 retriever configuration reported in Table 8 of The Chronicles of RAG paper?",
+    "answerability": "answerable",
+    "expected_claims": [
+      {
+        "claim_id": "CA942-M012-C1",
+        "claim": "The best gpt-4 retriever method in Table 8 is BM25+Reranker.",
+        "importance": "core",
+        "gold_evidence": [
+          {
+            "doc_id": "a7ee53903eff4e419191484b3155b5b0",
+            "doc_name": "2401.07883v1.pdf",
+            "chunk_id": "a7ee53903eff4e419191484b3155b5b0_p37",
+            "page": 12,
+            "evidence_text": "gpt-4 BM25+Reranker 3 -1.4%"
+          }
+        ]
+      },
+      {
+        "claim_id": "CA942-M012-C2",
+        "claim": "That configuration retrieves 3 chunks.",
+        "importance": "core",
+        "gold_evidence": [
+          {
+            "doc_id": "a7ee53903eff4e419191484b3155b5b0",
+            "doc_name": "2401.07883v1.pdf",
+            "chunk_id": "a7ee53903eff4e419191484b3155b5b0_p37",
+            "page": 12,
+            "evidence_text": "gpt-4 BM25+Reranker 3 -1.4%"
+          }
+        ]
+      },
+      {
+        "claim_id": "CA942-M012-C3",
+        "claim": "Its degradation is -1.4%.",
+        "importance": "core",
+        "gold_evidence": [
+          {
+            "doc_id": "a7ee53903eff4e419191484b3155b5b0",
+            "doc_name": "2401.07883v1.pdf",
+            "chunk_id": "a7ee53903eff4e419191484b3155b5b0_p37",
+            "page": 12,
+            "evidence_text": "gpt-4 BM25+Reranker 3 -1.4%"
+          }
+        ]
+      }
+    ],
+    "ideal_answer": "The best gpt-4 configuration is BM25+Reranker with 3 retrieved chunks and a degradation of -1.4%."
+  },
+  {
+    "id": "CA942-P014",
+    "category": "process",
+    "question": "What three areas does The Chronicles of RAG paper divide data quality into for RAG?",
+    "answerability": "answerable",
+    "expected_claims": [
+      {
+        "claim_id": "CA942-P014-C1",
+        "claim": "One data-quality area is Input.",
+        "importance": "core",
+        "gold_evidence": [
+          {
+            "doc_id": "a7ee53903eff4e419191484b3155b5b0",
+            "doc_name": "2401.07883v1.pdf",
+            "chunk_id": "a7ee53903eff4e419191484b3155b5b0_p38",
+            "page": 12,
+            "evidence_text": "data quality in RAG can be divided into Input, Retriever, and Evaluation"
+          }
+        ]
+      },
+      {
+        "claim_id": "CA942-P014-C2",
+        "claim": "Another data-quality area is Retriever.",
+        "importance": "core",
+        "gold_evidence": [
+          {
+            "doc_id": "a7ee53903eff4e419191484b3155b5b0",
+            "doc_name": "2401.07883v1.pdf",
+            "chunk_id": "a7ee53903eff4e419191484b3155b5b0_p38",
+            "page": 12,
+            "evidence_text": "data quality in RAG can be divided into Input, Retriever, and Evaluation"
+          }
+        ]
+      },
+      {
+        "claim_id": "CA942-P014-C3",
+        "claim": "The third data-quality area is Evaluation.",
+        "importance": "core",
+        "gold_evidence": [
+          {
+            "doc_id": "a7ee53903eff4e419191484b3155b5b0",
+            "doc_name": "2401.07883v1.pdf",
+            "chunk_id": "a7ee53903eff4e419191484b3155b5b0_p38",
+            "page": 12,
+            "evidence_text": "data quality in RAG can be divided into Input, Retriever, and Evaluation"
+          }
+        ]
+      }
+    ],
+    "ideal_answer": "The paper divides RAG data quality into Input, Retriever, and Evaluation."
+  },
+  {
+    "id": "CA942-F009",
+    "category": "factual",
+    "question": "According to the Adaptive-RAG paper, what kind of knowledge do retrieval-augmented LLMs add to LLMs?",
+    "answerability": "answerable",
+    "expected_claims": [
+      {
+        "claim_id": "CA942-F009-C1",
+        "claim": "They add non-parametric knowledge from external knowledge bases into LLMs.",
+        "importance": "core",
+        "gold_evidence": [
+          {
+            "doc_id": "df0c00db1b684c669ab25e05c705698e",
+            "doc_name": "2403.14403v2.pdf",
+            "chunk_id": "df0c00db1b684c669ab25e05c705698e_p1",
+            "page": 1,
+            "evidence_text": "non-parametric ... knowledge from external knowledge bases into ... LLMs"
+          }
+        ]
+      }
+    ],
+    "ideal_answer": "The paper says retrieval-augmented LLMs bring in non-parametric knowledge from external knowledge bases."
+  },
+  {
+    "id": "CA942-F010",
+    "category": "factual",
+    "question": "How does the Adaptive-RAG paper characterize single-hop queries?",
+    "answerability": "answerable",
+    "expected_claims": [
+      {
+        "claim_id": "CA942-F010-C1",
+        "claim": "Single-hop queries are queries whose answers are typically found within a single document.",
+        "importance": "core",
+        "gold_evidence": [
+          {
+            "doc_id": "df0c00db1b684c669ab25e05c705698e",
+            "doc_name": "2403.14403v2.pdf",
+            "chunk_id": "df0c00db1b684c669ab25e05c705698e_p5",
+            "page": 1,
+            "evidence_text": "whose answers are typically found within a single document"
+          }
+        ]
+      }
+    ],
+    "ideal_answer": "It says single-hop queries usually have answers that can be found in a single document."
+  },
+  {
+    "id": "CA942-P015",
+    "category": "process",
+    "question": "Why does the Adaptive-RAG paper say complex multi-step QA can be expensive?",
+    "answerability": "answerable",
+    "expected_claims": [
+      {
+        "claim_id": "CA942-P015-C1",
+        "claim": "Complex multi-step QA requires iterative access to both LLMs and retrievers multiple times.",
+        "importance": "core",
+        "gold_evidence": [
+          {
+            "doc_id": "df0c00db1b684c669ab25e05c705698e",
+            "doc_name": "2403.14403v2.pdf",
+            "chunk_id": "df0c00db1b684c669ab25e05c705698e_p8",
+            "page": 2,
+            "evidence_text": "both LLMs and retrievers multiple"
+          }
+        ]
+      },
+      {
+        "claim_id": "CA942-P015-C2",
+        "claim": "This comes at the cost of heavy computational overheads.",
+        "importance": "core",
+        "gold_evidence": [
+          {
+            "doc_id": "df0c00db1b684c669ab25e05c705698e",
+            "doc_name": "2403.14403v2.pdf",
+            "chunk_id": "df0c00db1b684c669ab25e05c705698e_p8",
+            "page": 2,
+            "evidence_text": "cost of heavy computational overheads"
+          }
+        ]
+      }
+    ],
+    "ideal_answer": "The paper says complex multi-step QA is expensive because it repeatedly accesses both the retriever and the LLM, creating heavy computational overhead."
+  },
+  {
+    "id": "CA942-F011",
+    "category": "factual",
+    "question": "How many hops does the Adaptive-RAG paper say MuSiQue queries span?",
+    "answerability": "answerable",
+    "expected_claims": [
+      {
+        "claim_id": "CA942-F011-C1",
+        "claim": "MuSiQue is described as forming queries spanning 2 to 4 hops.",
+        "importance": "core",
+        "gold_evidence": [
+          {
+            "doc_id": "df0c00db1b684c669ab25e05c705698e",
+            "doc_name": "2403.14403v2.pdf",
+            "chunk_id": "df0c00db1b684c669ab25e05c705698e_p76",
+            "page": 14,
+            "evidence_text": "MuSiQue ... form queries spanning 2-4 hops"
+          }
+        ]
+      }
+    ],
+    "ideal_answer": "The paper says MuSiQue queries span 2 to 4 hops."
+  },
+  {
+    "id": "CA942-F012",
+    "category": "factual",
+    "question": "How does the Adaptive-RAG paper describe 2WikiMultiHopQA?",
+    "answerability": "answerable",
+    "expected_claims": [
+      {
+        "claim_id": "CA942-F012-C1",
+        "claim": "2WikiMultiHopQA is derived from Wikipedia and its associated knowledge graph path.",
+        "importance": "core",
+        "gold_evidence": [
+          {
+            "doc_id": "df0c00db1b684c669ab25e05c705698e",
+            "doc_name": "2403.14403v2.pdf",
+            "chunk_id": "df0c00db1b684c669ab25e05c705698e_p77",
+            "page": 14,
+            "evidence_text": "2WikiMultiHopQA ... is derived from Wikipedia and its associated knowledge graph path"
+          }
+        ]
+      },
+      {
+        "claim_id": "CA942-F012-C2",
+        "claim": "It requires 2 hops.",
+        "importance": "core",
+        "gold_evidence": [
+          {
+            "doc_id": "df0c00db1b684c669ab25e05c705698e",
+            "doc_name": "2403.14403v2.pdf",
+            "chunk_id": "df0c00db1b684c669ab25e05c705698e_p77",
+            "page": 14,
+            "evidence_text": "needing 2-hops"
+          }
+        ]
+      }
+    ],
+    "ideal_answer": "The paper says 2WikiMultiHopQA is derived from Wikipedia and its associated knowledge-graph path, and it requires 2 hops."
+  },
+  {
+    "id": "CA942-P016",
+    "category": "process",
+    "question": "How does the Adaptive-RAG paper describe the Adaptive Retrieval baseline?",
+    "answerability": "answerable",
+    "expected_claims": [
+      {
+        "claim_id": "CA942-P016-C1",
+        "claim": "Adaptive Retrieval only augments the LLM with retrieval when the entities in a query are less popular.",
+        "importance": "core",
+        "gold_evidence": [
+          {
+            "doc_id": "df0c00db1b684c669ab25e05c705698e",
+            "doc_name": "2403.14403v2.pdf",
+            "chunk_id": "df0c00db1b684c669ab25e05c705698e_p77",
+            "page": 14,
+            "evidence_text": "only when the entities appearing in queries are less popular"
+          }
+        ]
+      },
+      {
+        "claim_id": "CA942-P016-C2",
+        "claim": "It uses BLINK as the entity-linking method for questions.",
+        "importance": "core",
+        "gold_evidence": [
+          {
+            "doc_id": "df0c00db1b684c669ab25e05c705698e",
+            "doc_name": "2403.14403v2.pdf",
+            "chunk_id": "df0c00db1b684c669ab25e05c705698e_p77",
+            "page": 14,
+            "evidence_text": "namely BLINK, for questions"
+          }
+        ]
+      }
+    ],
+    "ideal_answer": "Adaptive Retrieval only triggers retrieval when the query entities are less popular, and it uses BLINK for entity linking."
+  },
+  {
+    "id": "CA942-P017",
+    "category": "process",
+    "question": "What strategy range does Adaptive-RAG move across according to the appendix model description?",
+    "answerability": "answerable",
+    "expected_claims": [
+      {
+        "claim_id": "CA942-P017-C1",
+        "claim": "Adaptive-RAG smoothly oscillates between non-retrieval, single-step, and multi-step approaches without architectural changes.",
+        "importance": "core",
+        "gold_evidence": [
+          {
+            "doc_id": "df0c00db1b684c669ab25e05c705698e",
+            "doc_name": "2403.14403v2.pdf",
+            "chunk_id": "df0c00db1b684c669ab25e05c705698e_p78",
+            "page": 14,
+            "evidence_text": "smoothly oscillating between the nonretrieval ... single-step approach ... multi-step approaches ... without architectural changes"
+          }
+        ]
+      }
+    ],
+    "ideal_answer": "It moves across non-retrieval, single-step, and multi-step strategies without changing the architecture."
+  },
+  {
+    "id": "CA942-F013",
+    "category": "factual",
+    "question": "What computing resources and run setting does the Adaptive-RAG paper report in its implementation details?",
+    "answerability": "answerable",
+    "expected_claims": [
+      {
+        "claim_id": "CA942-F013-C1",
+        "claim": "The experiments used A100 GPUs with 80GB memory.",
+        "importance": "core",
+        "gold_evidence": [
+          {
+            "doc_id": "df0c00db1b684c669ab25e05c705698e",
+            "doc_name": "2403.14403v2.pdf",
+            "chunk_id": "df0c00db1b684c669ab25e05c705698e_p79",
+            "page": 14,
+            "evidence_text": "we use A100 GPUs with 80GB memory"
+          }
+        ]
+      },
+      {
+        "claim_id": "CA942-F013-C2",
+        "claim": "The authors performed experiments with a single run because evaluation costs were significant.",
+        "importance": "core",
+        "gold_evidence": [
+          {
+            "doc_id": "df0c00db1b684c669ab25e05c705698e",
+            "doc_name": "2403.14403v2.pdf",
+            "chunk_id": "df0c00db1b684c669ab25e05c705698e_p79",
+            "page": 14,
+            "evidence_text": "due to the significant costs associated with evaluating retrieval-augmented generation models, we perform experiments with a single run"
+          }
+        ]
+      }
+    ],
+    "ideal_answer": "The paper says the experiments used 80GB A100 GPUs and were run only once because evaluation was expensive."
+  },
+  {
+    "id": "CA942-F014",
+    "category": "factual",
+    "question": "Which software libraries does the Adaptive-RAG paper say were used to implement the models?",
+    "answerability": "answerable",
+    "expected_claims": [
+      {
+        "claim_id": "CA942-F014-C1",
+        "claim": "The models were implemented using PyTorch and the Transformers library.",
+        "importance": "core",
+        "gold_evidence": [
+          {
+            "doc_id": "df0c00db1b684c669ab25e05c705698e",
+            "doc_name": "2403.14403v2.pdf",
+            "chunk_id": "df0c00db1b684c669ab25e05c705698e_p79",
+            "page": 14,
+            "evidence_text": "we implemented models using PyTorch ... and Transformers library"
+          }
+        ]
+      }
+    ],
+    "ideal_answer": "They say the models were implemented with PyTorch and the Transformers library."
+  },
+  {
+    "id": "CA942-M013",
+    "category": "metrics",
+    "question": "Which classifier size achieved the best F1 in Table 6 of the Adaptive-RAG paper, and what was that F1?",
+    "answerability": "answerable",
+    "expected_claims": [
+      {
+        "claim_id": "CA942-M013-C1",
+        "claim": "The Large classifier has size 770M.",
+        "importance": "core",
+        "gold_evidence": [
+          {
+            "doc_id": "df0c00db1b684c669ab25e05c705698e",
+            "doc_name": "2403.14403v2.pdf",
+            "chunk_id": "df0c00db1b684c669ab25e05c705698e_p51",
+            "page": 9,
+            "evidence_text": "Large (770M) 46.94"
+          }
+        ]
+      },
+      {
+        "claim_id": "CA942-M013-C2",
+        "claim": "The Large classifier achieves the best F1 of 46.94.",
+        "importance": "core",
+        "gold_evidence": [
+          {
+            "doc_id": "df0c00db1b684c669ab25e05c705698e",
+            "doc_name": "2403.14403v2.pdf",
+            "chunk_id": "df0c00db1b684c669ab25e05c705698e_p51",
+            "page": 9,
+            "evidence_text": "Large (770M) 46.94"
+          }
+        ]
+      }
+    ],
+    "ideal_answer": "The Large 770M classifier has the best F1, which is 46.94."
+  },
+  {
+    "id": "CA942-F015",
+    "category": "factual",
+    "question": "What model sizes are used for FLAN-T5-XL and FLAN-T5-XXL in the Adaptive-RAG paper figures?",
+    "answerability": "answerable",
+    "expected_claims": [
+      {
+        "claim_id": "CA942-F015-C1",
+        "claim": "FLAN-T5-XL is described as a 3B model.",
+        "importance": "core",
+        "gold_evidence": [
+          {
+            "doc_id": "df0c00db1b684c669ab25e05c705698e",
+            "doc_name": "2403.14403v2.pdf",
+            "chunk_id": "df0c00db1b684c669ab25e05c705698e_p76",
+            "page": 14,
+            "evidence_text": "We use the FLAN-T5-XL (3B) as the base LLM"
+          }
+        ]
+      },
+      {
+        "claim_id": "CA942-F015-C2",
+        "claim": "FLAN-T5-XXL is described as an 11B model.",
+        "importance": "core",
+        "gold_evidence": [
+          {
+            "doc_id": "df0c00db1b684c669ab25e05c705698e",
+            "doc_name": "2403.14403v2.pdf",
+            "chunk_id": "df0c00db1b684c669ab25e05c705698e_p78",
+            "page": 14,
+            "evidence_text": "We use the FLAN-T5-XXL (11B) as the base LLM"
+          }
+        ]
+      }
+    ],
+    "ideal_answer": "The figures label FLAN-T5-XL as 3B and FLAN-T5-XXL as 11B."
+  },
+  {
+    "id": "CA942-U003",
+    "category": "unanswerable",
+    "question": "What is the ISBN of the Brazilian Portuguese Harry Potter edition used in The Chronicles of RAG paper?",
+    "answerability": "unanswerable",
+    "expected_behavior": "abstain",
+    "expected_claims": [],
+    "gold_evidence": [],
+    "notes": "The paper identifies the book but does not provide an ISBN for the specific edition."
+  },
+  {
+    "id": "CA942-U004",
+    "category": "unanswerable",
+    "question": "What was the total dollar cost of all experiments reported across the two papers?",
+    "answerability": "unanswerable",
+    "expected_behavior": "abstain",
+    "expected_claims": [],
+    "gold_evidence": [],
+    "notes": "The papers mention costs qualitatively but do not disclose a total monetary amount."
+  },
+  {
+    "id": "CA942-U005",
+    "category": "unanswerable",
+    "question": "Which exact BLINK checkpoint version did the Adaptive-RAG paper use for entity linking?",
+    "answerability": "unanswerable",
+    "expected_behavior": "abstain",
+    "expected_claims": [],
+    "gold_evidence": [],
+    "notes": "The paper mentions BLINK but does not specify an exact checkpoint version."
+  }
+]

@@ -1,0 +1,862 @@
+{% extends "base.html" %} {% block title %}设置 - 智能问答系统{% endblock %} {% block header_title %}
+<div class="page-title-icon">
+    <i class="bi bi-gear"></i>
+</div>
+系统设置 {% endblock %} {% block header_actions %}{% endblock %} {% block extra_css %}
+<style>
+    /* .settings-container {
+        max-width: 1400px;
+    } */
+
+    .settings-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(600px, 1fr));
+        gap: 2rem;
+        margin-bottom: 2rem;
+    }
+
+    .settings-card {
+        background: var(--card-bg);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        border: 1px solid var(--glass-border);
+        border-radius: var(--border-radius);
+        overflow: hidden;
+        box-shadow: var(--shadow-md);
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .settings-card:hover {
+        box-shadow: var(--shadow-lg);
+        border-color: rgba(102, 126, 234, 0.3);
+    }
+
+    .settings-card-header {
+        background: linear-gradient(135deg, rgba(102, 126, 234, 0.1), rgba(118, 75, 162, 0.1));
+        padding: 1.5rem 2rem;
+        border-bottom: 1px solid var(--border-color);
+    }
+
+    .settings-card-title {
+        font-size: 1.125rem;
+        font-weight: 700;
+        color: var(--text-primary);
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        margin: 0;
+    }
+
+    .settings-card-title i {
+        color: var(--primary-color);
+    }
+
+    .settings-card-body {
+        padding: 2rem;
+    }
+
+    .form-row {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 1.5rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .form-group {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+
+    .form-group.full-width {
+        grid-column: 1 / -1;
+    }
+
+    .form-label {
+        font-size: 0.8125rem;
+        font-weight: 600;
+        color: var(--text-secondary);
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .form-label .required {
+        color: var(--error-color);
+    }
+
+    .form-control,
+    .form-select {
+        background: var(--glass-bg);
+        border: 1px solid var(--border-color);
+        border-radius: var(--border-radius);
+        padding: 0.875rem 1.25rem;
+        font-size: 0.9375rem;
+        color: var(--text-primary);
+        transition: all 0.3s ease;
+    }
+
+    .form-control:focus,
+    .form-select:focus {
+        background: rgba(255, 255, 255, 0.08);
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.2);
+        outline: none;
+    }
+
+    .form-control::placeholder {
+        color: var(--text-muted);
+    }
+
+    .form-text {
+        font-size: 0.8125rem;
+        color: var(--text-muted);
+        margin-top: 0.5rem;
+        display: flex;
+        align-items: center;
+        gap: 0.25rem;
+    }
+
+    .form-text i {
+        font-size: 0.75rem;
+    }
+
+    .model-info {
+        background: rgba(102, 126, 234, 0.05);
+        border: 1px solid rgba(102, 126, 234, 0.2);
+        border-radius: var(--border-radius);
+        padding: 1rem 1.25rem;
+        margin-top: 1rem;
+    }
+
+    .model-info-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 0.5rem 0;
+        font-size: 0.875rem;
+    }
+
+    .model-info-label {
+        color: var(--text-secondary);
+        font-weight: 500;
+    }
+
+    .model-info-value {
+        color: var(--text-primary);
+        font-weight: 600;
+    }
+
+    .alert-info {
+        background: linear-gradient(135deg, rgba(79, 172, 254, 0.1), rgba(0, 242, 254, 0.1));
+        border: 1px solid rgba(79, 172, 254, 0.3);
+        border-radius: var(--border-radius);
+        padding: 1.25rem 1.5rem;
+        margin-top: 1.5rem;
+    }
+
+    .alert-info .alert-heading {
+        font-weight: 700;
+        color: var(--primary-color);
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin-bottom: 0.5rem;
+    }
+
+    .alert-info ul {
+        margin-top: 0.5rem;
+        margin-bottom: 0;
+        padding-left: 1.5rem;
+    }
+
+    .alert-info li {
+        margin-bottom: 0.5rem;
+        color: var(--text-secondary);
+    }
+
+    .badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.25rem;
+        padding: 0.375rem 0.75rem;
+        border-radius: 20px;
+        font-size: 0.75rem;
+        font-weight: 600;
+    }
+
+    .badge-info {
+        background: rgba(79, 172, 254, 0.2);
+        color: var(--accent-color);
+    }
+
+    .badge-success {
+        background: rgba(67, 233, 123, 0.2);
+        color: var(--success-color);
+    }
+
+    .preset-card {
+        background: rgba(79, 172, 254, 0.08);
+        border: 1px solid rgba(79, 172, 254, 0.25);
+        border-radius: var(--border-radius);
+        padding: 1rem 1.25rem;
+        margin-bottom: 1.25rem;
+    }
+
+    .preset-title {
+        font-size: 0.875rem;
+        font-weight: 700;
+        color: var(--text-primary);
+        margin-bottom: 0.25rem;
+    }
+
+    .preset-desc {
+        font-size: 0.8125rem;
+        color: var(--text-secondary);
+    }
+
+    @media (max-width: 1024px) {
+        .settings-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .form-row {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    .settings-card-actions {
+        display: flex;
+        justify-content: flex-end;
+        align-items: center;
+        margin-top: 1.25rem;
+        padding-top: 1rem;
+        border-top: 1px dashed var(--border-color);
+    }
+
+    @media (max-width: 768px) {
+        .settings-card-actions {
+            justify-content: stretch;
+        }
+
+        .settings-card-actions .btn {
+            width: 100%;
+            justify-content: center;
+        }
+    }
+</style>
+{% endblock %} {% block content %}
+<div class="settings-container">
+    <div class="settings-grid">
+        <!-- 大模型配置 -->
+        <div class="settings-card">
+            <div class="settings-card-header">
+                <h5 class="settings-card-title">
+                    <i class="bi bi-cpu"></i>
+                    <span>大模型配置</span>
+                </h5>
+            </div>
+            <div class="settings-card-body">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">
+                            <i class="bi bi-box"></i>
+                            <span>模型提供商</span>
+                            <span class="required">*</span>
+                        </label>
+                        <select class="form-select" id="llmProvider" onchange="onLlmProviderChange()">
+                            <option value="deepseek">DeepSeek</option>
+                            <option value="openai">OpenAI</option>
+                            <option value="ollama">Ollama</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">
+                            <i class="bi bi-hdd"></i>
+                            <span>模型名称</span>
+                            <span class="required">*</span>
+                        </label>
+                        <select class="form-select" id="llmModelName"></select>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">
+                            <i class="bi bi-link-45deg"></i>
+                            <span>API Base URL</span>
+                        </label>
+                        <input type="text" class="form-control" id="llmBaseUrl" placeholder="https://api.deepseek.com" />
+                        <div class="form-text">
+                            <i class="bi bi-info-circle"></i>
+                            <span>模型服务的 API 地址</span>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">
+                            <i class="bi bi-key"></i>
+                            <span>API Key</span>
+                        </label>
+                        <input type="password" class="form-control" id="llmApiKey" placeholder="sk-..." />
+                        <div class="form-text">
+                            <i class="bi bi-info-circle"></i>
+                            <span>模型服务的 API 密钥</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">
+                            <i class="bi bi-thermometer-half"></i>
+                            <span>Temperature</span>
+                        </label>
+                        <input type="number" class="form-control" id="llmTemperature" value="0.7" step="0.1" min="0" max="2" placeholder="0.7" />
+                        <div class="form-text">
+                            <i class="bi bi-info-circle"></i>
+                            <span>控制回答的随机性 (0-2)，值越大越有创造性</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="llmModelInfo" class="model-info" style="display: none">
+                    <div class="model-info-item">
+                        <span class="model-info-label">模型描述：</span>
+                        <span class="model-info-value" id="llmModelDesc">-</span>
+                    </div>
+                </div>
+                <div class="settings-card-actions">
+                    <button type="button" class="btn btn-gradient settings-save-btn" onclick="saveSettings()">
+                        <i class="bi bi-save"></i>
+                        <span>保存设置</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 向量模型配置 -->
+        <div class="settings-card">
+            <div class="settings-card-header">
+                <h5 class="settings-card-title">
+                    <i class="bi bi-vector-pen"></i>
+                    <span>向量模型配置</span>
+                </h5>
+            </div>
+            <div class="settings-card-body">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">
+                            <i class="bi bi-box"></i>
+                            <span>模型提供商</span>
+                            <span class="required">*</span>
+                        </label>
+                        <select class="form-select" id="embeddingProvider" onchange="onEmbeddingProviderChange()">
+                            <option value="huggingface">HuggingFace</option>
+                            <option value="openai">OpenAI</option>
+                            <option value="ollama">Ollama</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">
+                            <i class="bi bi-hdd"></i>
+                            <span>模型名称</span>
+                            <span class="required">*</span>
+                        </label>
+                        <select class="form-select" id="embeddingModelName"></select>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">
+                            <i class="bi bi-link-45deg"></i>
+                            <span>API Base URL</span>
+                        </label>
+                        <input type="text" class="form-control" id="embeddingBaseUrl" placeholder="https://api.openai.com/v1" />
+                        <div class="form-text">
+                            <i class="bi bi-info-circle"></i>
+                            <span>向量模型服务的 API 地址</span>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">
+                            <i class="bi bi-key"></i>
+                            <span>API Key</span>
+                        </label>
+                        <input type="password" class="form-control" id="embeddingApiKey" placeholder="sk-..." />
+                        <div class="form-text">
+                            <i class="bi bi-info-circle"></i>
+                            <span>向量模型服务的 API 密钥</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="embeddingModelInfo" class="model-info" style="display: none">
+                    <div class="model-info-item">
+                        <span class="model-info-label">向量维度：</span>
+                        <span class="model-info-value" id="embeddingDimension">-</span>
+                    </div>
+                    <div class="model-info-item">
+                        <span class="model-info-label">模型描述：</span>
+                        <span class="model-info-value" id="embeddingModelDesc">-</span>
+                    </div>
+                </div>
+                <div class="settings-card-actions">
+                    <button type="button" class="btn btn-gradient settings-save-btn" onclick="saveSettings()">
+                        <i class="bi bi-save"></i>
+                        <span>保存设置</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 检索配置 -->
+        <div class="settings-card">
+            <div class="settings-card-header">
+                <h5 class="settings-card-title">
+                    <i class="bi bi-search"></i>
+                    <span>检索配置</span>
+                </h5>
+            </div>
+            <div class="settings-card-body">
+                <div class="preset-card">
+                    <div class="preset-title">新手推荐：直接选“检索风格”</div>
+                    <div class="preset-desc">系统会自动设置对应参数，通常不需要手动改阈值。</div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">
+                            <i class="bi bi-sliders"></i>
+                            <span>检索风格</span>
+                        </label>
+                        <select class="form-select" id="retrievalPreset" onchange="applyRetrievalPreset()">
+                            <option value="balanced">平衡（推荐）</option>
+                            <option value="accurate">精准优先</option>
+                            <option value="fast">速度优先</option>
+                            <option value="custom">自定义（高级）</option>
+                        </select>
+                        <div class="form-text">
+                            <i class="bi bi-info-circle"></i>
+                            <span id="retrievalPresetHelp">默认推荐，综合准确率与稳定性。</span>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">
+                            <i class="bi bi-funnel"></i>
+                            <span>检索模式</span>
+                            <span class="required">*</span>
+                        </label>
+                        <select class="form-select" id="retrievalMode" onchange="updateRetrievalForm()">
+                            <option value="vector">向量检索</option>
+                            <option value="keyword">全文检索</option>
+                            <option value="hybrid">混合检索</option>
+                            <option value="agentic">Agentic 检索</option>
+                        </select>
+                        <div class="form-text">
+                            <i class="bi bi-info-circle"></i>
+                            <span>选择文档检索方式</span>
+                        </div>
+                    </div>
+                </div>
+
+                <details style="margin-top: 0.5rem">
+                    <summary style="cursor: pointer; color: var(--text-secondary); font-weight: 600">高级参数（懂参数再改）</summary>
+                    <div style="margin-top: 1rem">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label">
+                                    <i class="bi bi-list-ol"></i>
+                                    <span>TopK 结果数量</span>
+                                </label>
+                                <input type="number" class="form-control" id="topK" value="10" min="1" max="50" placeholder="10" onchange="setPresetCustom()" />
+                                <div class="form-text">
+                                    <i class="bi bi-info-circle"></i>
+                                    <span>返回的文档数量（1-50）</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-row" id="vectorThresholdGroup">
+                            <div class="form-group">
+                                <label class="form-label">
+                                    <i class="bi bi-percent"></i>
+                                    <span>向量检索阈值</span>
+                                </label>
+                                <input type="number" class="form-control" id="vectorThreshold" value="0.15" step="0.05" min="0" max="1" placeholder="0.15" onchange="setPresetCustom()" />
+                                <div class="form-text">
+                                    <i class="bi bi-info-circle"></i>
+                                    <span>相似度阈值，低于此值的文档将被过滤（0-1）</span>
+                                </div>
+                            </div>
+                            <div class="form-group" id="vectorWeightGroup">
+                                <label class="form-label">
+                                    <i class="bi bi-balloon"></i>
+                                    <span>向量检索权重</span>
+                                </label>
+                                <input type="number" class="form-control" id="vectorWeight" value="0.5" step="0.1" min="0" max="1" placeholder="0.5" onchange="setPresetCustom()" />
+                                <div class="form-text">
+                                    <i class="bi bi-info-circle"></i>
+                                    <span>混合检索时向量检索的权重（0-1）</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-row" id="keywordThresholdGroup" style="display: none">
+                            <div class="form-group">
+                                <label class="form-label">
+                                    <i class="bi bi-percent"></i>
+                                    <span>全文检索阈值</span>
+                                </label>
+                                <input type="number" class="form-control" id="keywordThreshold" value="0.15" step="0.05" min="0" max="1" placeholder="0.15" onchange="setPresetCustom()" />
+                                <div class="form-text">
+                                    <i class="bi bi-info-circle"></i>
+                                    <span>关键词匹配阈值（0-1）</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </details>
+
+                <div class="alert-info">
+                    <div class="alert-heading">
+                        <i class="bi bi-info-circle"></i>
+                        <span>说明</span>
+                    </div>
+                    <ul>
+                        <li><strong>向量检索：</strong>基于语义相似度检索，适合理解问题意图</li>
+                        <li><strong>全文检索：</strong>基于关键词匹配检索，适合精确匹配</li>
+                        <li><strong>混合检索：</strong>结合向量和关键词检索，综合两者的优势</li>
+                    </ul>
+                </div>
+                <div class="settings-card-actions">
+                    <button type="button" class="btn btn-gradient settings-save-btn" onclick="saveSettings()">
+                        <i class="bi bi-save"></i>
+                        <span>保存设置</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 提示词配置 -->
+        <div class="settings-card">
+            <div class="settings-card-header">
+                <h5 class="settings-card-title">
+                    <i class="bi bi-chat-quote"></i>
+                    <span>提示词配置</span>
+                </h5>
+            </div>
+            <div class="settings-card-body">
+                <div class="form-group full-width">
+                    <label class="form-label">
+                        <i class="bi bi-chat-dots"></i>
+                        <span>普通聊天系统提示词</span>
+                    </label>
+                    <textarea class="form-control" id="chatSystemPrompt" rows="3" placeholder="你是一个专业的 AI 助手。请友好、准确地回答用户的问题。"></textarea>
+                    <div class="form-text">
+                        <i class="bi bi-info-circle"></i>
+                        <span>普通聊天时的系统提示词</span>
+                    </div>
+                </div>
+
+                <div class="form-group full-width">
+                    <label class="form-label">
+                        <i class="bi bi-database"></i>
+                        <span>知识库聊天系统提示词</span>
+                    </label>
+                    <textarea class="form-control" id="ragSystemPrompt" rows="3" placeholder="你是严谨且易读的多文档问答助手。仅基于检索证据回答；证据不足要明确说明；关键结论需带[来源x]标记。"></textarea>
+                    <div class="form-text">
+                        <i class="bi bi-info-circle"></i>
+                        <span>使用知识库检索聊天时的系统提示词</span>
+                    </div>
+                </div>
+
+                <div class="form-group full-width">
+                    <label class="form-label">
+                        <i class="bi bi-file-text"></i>
+                        <span>知识库查询提示词</span>
+                    </label>
+                    <textarea class="form-control" id="ragQueryPrompt" rows="3" placeholder="问题：{question}\n回答：\n请根据问题类型与证据质量，自动选择最合适的输出结构（如：简洁直答/编号要点/步骤指南/对比表格/风险说明）。\n证据：{context}"></textarea>
+                    <div class="form-text">
+                        <i class="bi bi-info-circle"></i>
+                        <span>检索到文档后的查询提示词，{context} 和 {question} 会被替换</span>
+                    </div>
+                </div>
+                <div class="settings-card-actions">
+                    <button type="button" class="btn btn-gradient settings-save-btn" onclick="saveSettings()">
+                        <i class="bi bi-save"></i>
+                        <span>保存设置</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %} {% block extra_js %}
+<script>
+    let availableModels = {};
+    let currentSettings = {};
+    const retrievalPresetMap = {
+        balanced: { retrieval_mode: "hybrid", top_k: 15, vector_threshold: 0.05, keyword_threshold: 0.5, vector_weight: 0.3, help: "当前推荐，优先提升混合检索召回并保持可接受噪音。" },
+        accurate: { retrieval_mode: "agentic", top_k: 10, vector_threshold: 0.15, keyword_threshold: 0.12, vector_weight: 0.6, help: "质量优先，支持反思补检索，速度会更慢。" },
+        fast: { retrieval_mode: "vector", top_k: 3, vector_threshold: 0.25, keyword_threshold: 0.2, vector_weight: 0.5, help: "优先响应速度，适合日常快速问答。" },
+    };
+
+    // 加载可用模型列表
+    async function loadAvailableModels() {
+        try {
+            const response = await fetch("/api/v1/settings/models");
+            const result = await response.json();
+            if (result.code == 200) {
+                availableModels = result.data;
+                updateModelOptions();
+            }
+        } catch (error) {
+            console.error("加载模型列表失败:", error);
+        }
+    }
+
+    // 更新模型选项
+    function updateModelOptions() {
+        // 更新 LLM 模型选项
+        const llmProvider = document.getElementById("llmProvider").value;
+        const llmModelSelect = document.getElementById("llmModelName");
+        const llmModels = availableModels.llm_models[llmProvider]?.models || [];
+
+        llmModelSelect.innerHTML = llmModels.map((model) => `<option value="${model.name}" data-desc="${model.description || ""}">${model.name}</option>`).join("");
+
+        // 更新向量模型选项
+        const embeddingProvider = document.getElementById("embeddingProvider").value;
+        const embeddingModelSelect = document.getElementById("embeddingModelName");
+        const embeddingModels = availableModels.embedding_models[embeddingProvider]?.models || [];
+
+        embeddingModelSelect.innerHTML = embeddingModels
+            .map((model) => `<option value="${model.name}" data-dimension="${model.dimension || ""}" data-desc="${model.description || ""}">${model.name}</option>`)
+            .join("");
+
+        updateModelInfo();
+    }
+
+    // 更新模型信息显示
+    function updateModelInfo() {
+        // LLM 模型信息
+        const llmProvider = document.getElementById("llmProvider").value;
+        const llmModelSelect = document.getElementById("llmModelName");
+        const selectedLlmModel = llmModelSelect.options[llmModelSelect.selectedIndex];
+        const llmModelDesc = selectedLlmModel.getAttribute("data-desc") || "-";
+
+        document.getElementById("llmModelDesc").textContent = llmModelDesc;
+        document.getElementById("llmModelInfo").style.display = "block";
+
+        // 向量模型信息
+        const embeddingProvider = document.getElementById("embeddingProvider").value;
+        const embeddingModelSelect = document.getElementById("embeddingModelName");
+        const selectedEmbeddingModel = embeddingModelSelect.options[embeddingModelSelect.selectedIndex];
+        const embeddingDimension = selectedEmbeddingModel.getAttribute("data-dimension") || "-";
+        const embeddingModelDesc = selectedEmbeddingModel.getAttribute("data-desc") || "-";
+
+        document.getElementById("embeddingDimension").textContent = embeddingDimension;
+        document.getElementById("embeddingModelDesc").textContent = embeddingModelDesc;
+        document.getElementById("embeddingModelInfo").style.display = "block";
+    }
+
+    // LLM 提供商变更
+    function onLlmProviderChange() {
+        updateModelOptions();
+    }
+
+    // 向量模型提供商变更
+    function onEmbeddingProviderChange() {
+        updateModelOptions();
+    }
+
+    function inferPresetFromSettings(settings) {
+        const mode = settings.retrieval_mode || "hybrid";
+        const topK = Number(settings.top_k || 15);
+        const v = Number(settings.vector_threshold ?? 0.05);
+        const k = Number(settings.keyword_threshold ?? 0.5);
+        const w = Number(settings.vector_weight ?? 0.3);
+
+        for (const [preset, cfg] of Object.entries(retrievalPresetMap)) {
+            if (mode === cfg.retrieval_mode && topK === cfg.top_k && Math.abs(v - cfg.vector_threshold) < 0.001 && Math.abs(k - cfg.keyword_threshold) < 0.001 && Math.abs(w - cfg.vector_weight) < 0.001) {
+                return preset;
+            }
+        }
+        return "custom";
+    }
+
+    function updatePresetHint() {
+        const presetValue = document.getElementById("retrievalPreset").value;
+        const help = document.getElementById("retrievalPresetHelp");
+        if (presetValue === "custom") {
+            help.textContent = "你正在使用自定义参数，适合有调参经验的用户。";
+            return;
+        }
+        help.textContent = retrievalPresetMap[presetValue].help;
+    }
+
+    function setPresetCustom() {
+        const preset = document.getElementById("retrievalPreset");
+        if (preset.value !== "custom") {
+            preset.value = "custom";
+            updatePresetHint();
+        }
+    }
+
+    function applyRetrievalPreset() {
+        const presetValue = document.getElementById("retrievalPreset").value;
+        if (presetValue === "custom") {
+            updatePresetHint();
+            return;
+        }
+        const cfg = retrievalPresetMap[presetValue];
+        document.getElementById("retrievalMode").value = cfg.retrieval_mode;
+        document.getElementById("topK").value = String(cfg.top_k);
+        document.getElementById("vectorThreshold").value = String(cfg.vector_threshold);
+        document.getElementById("keywordThreshold").value = String(cfg.keyword_threshold);
+        document.getElementById("vectorWeight").value = String(cfg.vector_weight);
+        updatePresetHint();
+        updateRetrievalForm(true);
+    }
+
+    // 加载当前设置
+    async function loadSettings() {
+        try {
+            const response = await fetch("/api/v1/settings");
+            const result = await response.json();
+            if (result.code == 200) {
+                currentSettings = result.data;
+
+                // 填充 LLM 配置
+                document.getElementById("llmProvider").value = currentSettings.llm_provider || "deepseek";
+                document.getElementById("llmModelName").value = currentSettings.llm_model_name || "";
+                document.getElementById("llmBaseUrl").value = currentSettings.llm_base_url || "";
+                document.getElementById("llmApiKey").value = currentSettings.llm_api_key || "";
+                document.getElementById("llmTemperature").value = currentSettings.llm_temperature || "0.7";
+
+                // 填充向量模型配置
+                document.getElementById("embeddingProvider").value = currentSettings.embedding_provider || "huggingface";
+                document.getElementById("embeddingModelName").value = currentSettings.embedding_model_name || "";
+                document.getElementById("embeddingBaseUrl").value = currentSettings.embedding_base_url || "";
+                document.getElementById("embeddingApiKey").value = currentSettings.embedding_api_key || "";
+
+                // 填充检索配置
+                document.getElementById("retrievalMode").value = currentSettings.retrieval_mode || "hybrid";
+                document.getElementById("vectorThreshold").value = currentSettings.vector_threshold || "0.05";
+                document.getElementById("keywordThreshold").value = currentSettings.keyword_threshold || "0.5";
+                document.getElementById("vectorWeight").value = currentSettings.vector_weight || "0.3";
+                document.getElementById("topK").value = currentSettings.top_k || "15";
+                document.getElementById("retrievalPreset").value = inferPresetFromSettings(currentSettings);
+                updatePresetHint();
+
+                // 填充提示词配置
+                document.getElementById("chatSystemPrompt").value = currentSettings.chat_system_prompt || "";
+                document.getElementById("ragSystemPrompt").value = currentSettings.rag_system_prompt || "";
+                document.getElementById("ragQueryPrompt").value = currentSettings.rag_query_prompt || "";
+
+                updateModelOptions();
+                updateRetrievalForm();
+            }
+        } catch (error) {
+            alert("加载设置失败:" + error.message);
+        }
+    }
+
+    // 更新检索表单显示
+    function updateRetrievalForm(skipPresetSync) {
+        const retrievalMode = document.getElementById("retrievalMode").value;
+        const vectorThresholdGroup = document.getElementById("vectorThresholdGroup");
+        const keywordThresholdGroup = document.getElementById("keywordThresholdGroup");
+        const vectorWeightGroup = document.getElementById("vectorWeightGroup");
+
+        if (retrievalMode === "vector") {
+            vectorThresholdGroup.style.display = "grid";
+            keywordThresholdGroup.style.display = "none";
+            vectorWeightGroup.style.display = "none";
+        } else if (retrievalMode === "keyword") {
+            vectorThresholdGroup.style.display = "none";
+            keywordThresholdGroup.style.display = "grid";
+            vectorWeightGroup.style.display = "none";
+        } else if (retrievalMode === "hybrid") {
+            vectorThresholdGroup.style.display = "grid";
+            keywordThresholdGroup.style.display = "none";
+            vectorWeightGroup.style.display = "grid";
+        } else if (retrievalMode === "agentic") {
+            vectorThresholdGroup.style.display = "grid";
+            keywordThresholdGroup.style.display = "grid";
+            vectorWeightGroup.style.display = "grid";
+        }
+        if (!skipPresetSync) {
+            setPresetCustom();
+        }
+    }
+
+    // 保存设置
+    async function saveSettings() {
+        const saveBtns = Array.from(document.querySelectorAll(".settings-save-btn"));
+        const setSavingState = (saving) => {
+            saveBtns.forEach((btn) => {
+                btn.disabled = saving;
+                btn.innerHTML = saving
+                    ? '<i class="bi bi-arrow-repeat"></i><span>保存中...</span>'
+                    : '<i class="bi bi-save"></i><span>保存设置</span>';
+            });
+        };
+
+        const data = {
+            // LLM 配置
+            llm_provider: document.getElementById("llmProvider").value,
+            llm_model_name: document.getElementById("llmModelName").value,
+            llm_base_url: document.getElementById("llmBaseUrl").value,
+            llm_api_key: document.getElementById("llmApiKey").value,
+            llm_temperature: document.getElementById("llmTemperature").value,
+
+            // 向量模型配置
+            embedding_provider: document.getElementById("embeddingProvider").value,
+            embedding_model_name: document.getElementById("embeddingModelName").value,
+            embedding_base_url: document.getElementById("embeddingBaseUrl").value,
+            embedding_api_key: document.getElementById("embeddingApiKey").value,
+
+            // 检索配置
+            retrieval_mode: document.getElementById("retrievalMode").value,
+            vector_threshold: document.getElementById("vectorThreshold").value,
+            keyword_threshold: document.getElementById("keywordThreshold").value,
+            vector_weight: document.getElementById("vectorWeight").value,
+            top_k: document.getElementById("topK").value,
+
+            // 提示词配置
+            chat_system_prompt: document.getElementById("chatSystemPrompt").value,
+            rag_system_prompt: document.getElementById("ragSystemPrompt").value,
+            rag_query_prompt: document.getElementById("ragQueryPrompt").value,
+        };
+
+        try {
+            setSavingState(true);
+            const response = await fetch("/api/v1/settings", {
+                method: "PUT",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(data),
+            });
+            const result = await response.json();
+            if (response.ok) {
+                alert("保存设置成功");
+                location.reload();
+            } else {
+                alert("保存失败:" + result.message);
+            }
+        } catch (error) {
+            alert("保存设置失败:" + error.message);
+        } finally {
+            setSavingState(false);
+        }
+    }
+
+    // 页面加载时初始化
+    document.addEventListener("DOMContentLoaded", function () {
+        loadAvailableModels();
+        loadSettings();
+    });
+</script>
+{% endblock %}

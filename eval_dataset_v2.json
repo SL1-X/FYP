@@ -1,0 +1,689 @@
+[
+  {
+    "id": "RAGAS-F001",
+    "category": "factual",
+    "question": "What is Ragas used for?",
+    "answerability": "answerable",
+    "expected_claims": [
+      {
+        "claim_id": "RAGAS-F001-C1",
+        "claim": "Ragas is a framework for reference-free evaluation of Retrieval Augmented Generation pipelines.",
+        "importance": "core",
+        "gold_evidence": [
+          {
+            "doc_id": "5582b21d9f434597981969d64679d5ca",
+            "doc_name": "RAG.pdf",
+            "chunk_id": "5582b21d9f434597981969d64679d5ca_c0",
+            "page": 1,
+            "evidence_text": "We introduce Ragas (Retrieval Augmented\n2022;Mallenetal.,2023). Thestandardsolution\nGeneration Assessment), a framework for\nto these issues is to rely on Retrieval Augmented\nreference-free evaluation of Retrieval Aug-\nGeneration (RAG)"
+          }
+        ]
+      }
+    ],
+    "ideal_answer": "Ragas is a framework for reference-free evaluation of Retrieval Augmented Generation pipelines."
+  },
+  {
+    "id": "RAGAS-F002",
+    "category": "factual",
+    "question": "Which two modules compose a RAG system according to the paper?",
+    "answerability": "answerable",
+    "expected_claims": [
+      {
+        "claim_id": "RAGAS-F002-C1",
+        "claim": "A RAG system includes a retrieval module.",
+        "importance": "core",
+        "gold_evidence": [
+          {
+            "doc_id": "5582b21d9f434597981969d64679d5ca",
+            "doc_name": "RAG.pdf",
+            "chunk_id": "5582b21d9f434597981969d64679d5ca_c1",
+            "page": 1,
+            "evidence_text": "systems are composed of a retrieval and an\nLLM based generation module"
+          }
+        ]
+      },
+      {
+        "claim_id": "RAGAS-F002-C2",
+        "claim": "A RAG system includes an LLM-based generation module.",
+        "importance": "core",
+        "gold_evidence": [
+          {
+            "doc_id": "5582b21d9f434597981969d64679d5ca",
+            "doc_name": "RAG.pdf",
+            "chunk_id": "5582b21d9f434597981969d64679d5ca_c1",
+            "page": 1,
+            "evidence_text": "systems are composed of a retrieval and an\nLLM based generation module"
+          }
+        ]
+      }
+    ],
+    "ideal_answer": "The paper describes RAG systems as having a retrieval module and an LLM-based generation module."
+  },
+  {
+    "id": "RAGAS-F003",
+    "category": "factual",
+    "question": "Why can RAG reduce hallucination risk?",
+    "answerability": "answerable",
+    "expected_claims": [
+      {
+        "claim_id": "RAGAS-F003-C1",
+        "claim": "RAG gives LLMs knowledge from a reference textual database.",
+        "importance": "core",
+        "gold_evidence": [
+          {
+            "doc_id": "5582b21d9f434597981969d64679d5ca",
+            "doc_name": "RAG.pdf",
+            "chunk_id": "5582b21d9f434597981969d64679d5ca_c1",
+            "page": 1,
+            "evidence_text": "LLMswithknowledgefromareferencetextual sages from a corpus and feeding these passages,\ndatabase"
+          }
+        ]
+      },
+      {
+        "claim_id": "RAGAS-F003-C2",
+        "claim": "Providing reference-text knowledge reduces the risk of hallucinations.",
+        "importance": "core",
+        "gold_evidence": [
+          {
+            "doc_id": "5582b21d9f434597981969d64679d5ca",
+            "doc_name": "RAG.pdf",
+            "chunk_id": "5582b21d9f434597981969d64679d5ca_c1",
+            "page": 1,
+            "evidence_text": "rallanguagelayerbetweenauserandtextual initial approaches relied on specialised LMs for\ndatabases,reducingtheriskofhallucinations."
+          }
+        ]
+      }
+    ],
+    "ideal_answer": "RAG can reduce hallucination risk because it gives LLMs reference textual knowledge retrieved from a corpus."
+  },
+  {
+    "id": "RAGAS-F004",
+    "category": "factual",
+    "question": "What dimensions make RAG evaluation challenging?",
+    "answerability": "answerable",
+    "expected_claims": [
+      {
+        "claim_id": "RAGAS-F004-C1",
+        "claim": "RAG evaluation must consider whether the retrieval system identifies relevant and focused context passages.",
+        "importance": "core",
+        "gold_evidence": [
+          {
+            "doc_id": "5582b21d9f434597981969d64679d5ca",
+            "doc_name": "RAG.pdf",
+            "chunk_id": "5582b21d9f434597981969d64679d5ca_c2",
+            "page": 1,
+            "evidence_text": "consider: theabilityoftheretrievalsystemto\nidentifyrelevantandfocusedcontextpassages"
+          }
+        ]
+      },
+      {
+        "claim_id": "RAGAS-F004-C2",
+        "claim": "RAG evaluation must consider whether the LLM exploits retrieved passages faithfully.",
+        "importance": "core",
+        "gold_evidence": [
+          {
+            "doc_id": "5582b21d9f434597981969d64679d5ca",
+            "doc_name": "RAG.pdf",
+            "chunk_id": "5582b21d9f434597981969d64679d5ca_c2",
+            "page": 1,
+            "evidence_text": "theabilityoftheLLMtoexploitsuchpassages well"
+          }
+        ]
+      },
+      {
+        "claim_id": "RAGAS-F004-C3",
+        "claim": "RAG evaluation must consider the quality of the generated answer itself.",
+        "importance": "supporting",
+        "gold_evidence": [
+          {
+            "doc_id": "5582b21d9f434597981969d64679d5ca",
+            "doc_name": "RAG.pdf",
+            "chunk_id": "5582b21d9f434597981969d64679d5ca_c3",
+            "page": 1,
+            "evidence_text": "inafaithfulway,orthequalityofthegenera- etal.,2023)"
+          }
+        ]
+      }
+    ],
+    "ideal_answer": "RAG evaluation is challenging because it has to assess retrieval quality, faithful use of context by the LLM, and generation quality."
+  },
+  {
+    "id": "RAGAS-F005",
+    "category": "factual",
+    "question": "What factors can affect the overall performance of a RAG implementation?",
+    "answerability": "answerable",
+    "expected_claims": [
+      {
+        "claim_id": "RAGAS-F005-C1",
+        "claim": "RAG performance can be affected by the retrieval model.",
+        "importance": "core",
+        "gold_evidence": [
+          {
+            "doc_id": "5582b21d9f434597981969d64679d5ca",
+            "doc_name": "RAG.pdf",
+            "chunk_id": "5582b21d9f434597981969d64679d5ca_c3",
+            "page": 1,
+            "evidence_text": "formance will be affected by the retrieval model"
+          }
+        ]
+      },
+      {
+        "claim_id": "RAGAS-F005-C2",
+        "claim": "RAG performance can be affected by the considered corpus.",
+        "importance": "core",
+        "gold_evidence": [
+          {
+            "doc_id": "5582b21d9f434597981969d64679d5ca",
+            "doc_name": "RAG.pdf",
+            "chunk_id": "5582b21d9f434597981969d64679d5ca_c4",
+            "page": 1,
+            "evidence_text": "adoptionofLLMs. theconsideredcorpus,theLM,orthepromptfor-\nmulation"
+          }
+        ]
+      },
+      {
+        "claim_id": "RAGAS-F005-C3",
+        "claim": "RAG performance can be affected by the LLM and prompt formulation.",
+        "importance": "core",
+        "gold_evidence": [
+          {
+            "doc_id": "5582b21d9f434597981969d64679d5ca",
+            "doc_name": "RAG.pdf",
+            "chunk_id": "5582b21d9f434597981969d64679d5ca_c4",
+            "page": 1,
+            "evidence_text": "theconsideredcorpus,theLM,orthepromptfor-\nmulation"
+          }
+        ]
+      }
+    ],
+    "ideal_answer": "The paper says RAG performance is affected by the retrieval model, corpus, LLM, and prompt formulation."
+  },
+  {
+    "id": "RAGAS-F006",
+    "category": "factual",
+    "question": "Why are language-modeling evaluations such as perplexity not sufficient for RAG systems?",
+    "answerability": "answerable",
+    "expected_claims": [
+      {
+        "claim_id": "RAGAS-F006-C1",
+        "claim": "Perplexity-style evaluations are not always predictive of downstream performance.",
+        "importance": "core",
+        "gold_evidence": [
+          {
+            "doc_id": "5582b21d9f434597981969d64679d5ca",
+            "doc_name": "RAG.pdf",
+            "chunk_id": "5582b21d9f434597981969d64679d5ca_c5",
+            "page": 1,
+            "evidence_text": "suringperplexityonsomereferencecorpus. How-\nto answer questions without accessing any exter-\never, such evaluations are not always predictive\nnal sources."
+          }
+        ]
+      },
+      {
+        "claim_id": "RAGAS-F006-C2",
+        "claim": "Such evaluations rely on LM probabilities that may be unavailable for closed models.",
+        "importance": "supporting",
+        "gold_evidence": [
+          {
+            "doc_id": "5582b21d9f434597981969d64679d5ca",
+            "doc_name": "RAG.pdf",
+            "chunk_id": "5582b21d9f434597981969d64679d5ca_c5",
+            "page": 1,
+            "evidence_text": "Moreover,thisevaluationstrategyreliesontheLM...probabilities, which are not accessible for some...closed models"
+          }
+        ]
+      }
+    ],
+    "ideal_answer": "Perplexity-style evaluation is insufficient because it may not predict downstream performance and may require model probabilities unavailable for closed models."
+  },
+  {
+    "id": "RAGAS-F007",
+    "category": "factual",
+    "question": "What limitation of LLMs motivates retrieval augmentation for recent events?",
+    "answerability": "answerable",
+    "expected_claims": [
+      {
+        "claim_id": "RAGAS-F007-C1",
+        "claim": "LLMs cannot answer questions about events that happened after they were trained.",
+        "importance": "core",
+        "gold_evidence": [
+          {
+            "doc_id": "5582b21d9f434597981969d64679d5ca",
+            "doc_name": "RAG.pdf",
+            "chunk_id": "5582b21d9f434597981969d64679d5ca_c7",
+            "page": 1,
+            "evidence_text": "First,LLMsarenotabletoanswer\nquestions about events that have happened after\n1Ragas is available at https://github.com/\ntheyweretrained."
+          }
+        ]
+      }
+    ],
+    "ideal_answer": "One motivation is that LLMs cannot answer questions about events that occurred after their training data."
+  },
+  {
+    "id": "RAGAS-F008",
+    "category": "factual",
+    "question": "Which RAG development frameworks does Ragas integrate with?",
+    "answerability": "answerable",
+    "expected_claims": [
+      {
+        "claim_id": "RAGAS-F008-C1",
+        "claim": "Ragas integrates with llama-index.",
+        "importance": "core",
+        "gold_evidence": [
+          {
+            "doc_id": "5582b21d9f434597981969d64679d5ca",
+            "doc_name": "RAG.pdf",
+            "chunk_id": "5582b21d9f434597981969d64679d5ca_c8",
+            "page": 2,
+            "evidence_text": "workprovidesanintegrationwithbothllama-index"
+          }
+        ]
+      },
+      {
+        "claim_id": "RAGAS-F008-C2",
+        "claim": "Ragas integrates with LangChain.",
+        "importance": "core",
+        "gold_evidence": [
+          {
+            "doc_id": "5582b21d9f434597981969d64679d5ca",
+            "doc_name": "RAG.pdf",
+            "chunk_id": "5582b21d9f434597981969d64679d5ca_c8",
+            "page": 2,
+            "evidence_text": "andLangchain,themostwidelyusedframeworks"
+          }
+        ]
+      }
+    ],
+    "ideal_answer": "Ragas integrates with llama-index and LangChain."
+  },
+  {
+    "id": "RAGAS-F009",
+    "category": "factual",
+    "question": "What is WikiEval and why did the authors create it?",
+    "answerability": "answerable",
+    "expected_claims": [
+      {
+        "claim_id": "RAGAS-F009-C1",
+        "claim": "WikiEval is a dataset created by the authors for evaluating the proposed framework.",
+        "importance": "core",
+        "gold_evidence": [
+          {
+            "doc_id": "5582b21d9f434597981969d64679d5ca",
+            "doc_name": "RAG.pdf",
+            "chunk_id": "5582b21d9f434597981969d64679d5ca_c27",
+            "page": 4,
+            "evidence_text": "beusedforthispurpose,wecreatedanewdataset...which we refer to as WikiEval4."
+          }
+        ]
+      },
+      {
+        "claim_id": "RAGAS-F009-C2",
+        "claim": "WikiEval was needed because the authors were not aware of a suitable publicly available dataset.",
+        "importance": "core",
+        "gold_evidence": [
+          {
+            "doc_id": "5582b21d9f434597981969d64679d5ca",
+            "doc_name": "RAG.pdf",
+            "chunk_id": "5582b21d9f434597981969d64679d5ca_c27",
+            "page": 4,
+            "evidence_text": "Sincewearenot\nawareofanypubliclyavailabledatasetsthatcould Faithfulness Toobtainhumanjudgementsabout\nbeusedforthispurpose"
+          }
+        ]
+      },
+      {
+        "claim_id": "RAGAS-F009-C3",
+        "claim": "WikiEval was built from 50 Wikipedia pages about events since the start of 2022.",
+        "importance": "supporting",
+        "gold_evidence": [
+          {
+            "doc_id": "5582b21d9f434597981969d64679d5ca",
+            "doc_name": "RAG.pdf",
+            "chunk_id": "5582b21d9f434597981969d64679d5ca_c28",
+            "page": 4,
+            "evidence_text": "dataset,wefirstselected50Wikipediapagescov-...eringeventsthathavehappenedsincethestartof...20225."
+          }
+        ]
+      }
+    ],
+    "ideal_answer": "WikiEval is a dataset the authors created because they lacked a suitable public dataset; it was built from 50 Wikipedia pages about events since early 2022."
+  },
+  {
+    "id": "RAGAS-F010",
+    "category": "factual",
+    "question": "What did Table 1 show about the proposed Ragas metrics?",
+    "answerability": "answerable",
+    "expected_claims": [
+      {
+        "claim_id": "RAGAS-F010-C1",
+        "claim": "The proposed Ragas metrics aligned more closely with human judgements than the baseline methods.",
+        "importance": "core",
+        "gold_evidence": [
+          {
+            "doc_id": "5582b21d9f434597981969d64679d5ca",
+            "doc_name": "RAG.pdf",
+            "chunk_id": "5582b21d9f434597981969d64679d5ca_c36",
+            "page": 5,
+            "evidence_text": "The results in Table 1 show that our proposed...metrics are much closer aligned with the human...judgementsthanthepredictionsfromthetwobase-...lines."
+          }
+        ]
+      },
+      {
+        "claim_id": "RAGAS-F010-C2",
+        "claim": "The paper found context relevance to be the hardest quality dimension to evaluate.",
+        "importance": "supporting",
+        "gold_evidence": [
+          {
+            "doc_id": "5582b21d9f434597981969d64679d5ca",
+            "doc_name": "RAG.pdf",
+            "chunk_id": "5582b21d9f434597981969d64679d5ca_c37",
+            "page": 5,
+            "evidence_text": "We found context...relevance to be the hardest quality dimension to...evaluate."
+          }
+        ]
+      }
+    ],
+    "ideal_answer": "Table 1 showed that the proposed metrics were more closely aligned with human judgements than the baselines, while context relevance was hardest to evaluate."
+  },
+  {
+    "id": "RAGAS-M001",
+    "category": "metrics",
+    "question": "What does faithfulness mean in Ragas?",
+    "answerability": "answerable",
+    "expected_claims": [
+      {
+        "claim_id": "RAGAS-M001-C1",
+        "claim": "Faithfulness means the answer should be grounded in the given context.",
+        "importance": "core",
+        "gold_evidence": [
+          {
+            "doc_id": "5582b21d9f434597981969d64679d5ca",
+            "doc_name": "RAG.pdf",
+            "chunk_id": "5582b21d9f434597981969d64679d5ca_c18",
+            "page": 3,
+            "evidence_text": "First, Faithfulness refers to the idea that the an-\nstatements,thendeterminewhetherthey\nswershouldbegroundedinthegivencontext."
+          }
+        ]
+      },
+      {
+        "claim_id": "RAGAS-M001-C2",
+        "claim": "Faithfulness is important for avoiding hallucinations.",
+        "importance": "supporting",
+        "gold_evidence": [
+          {
+            "doc_id": "5582b21d9f434597981969d64679d5ca",
+            "doc_name": "RAG.pdf",
+            "chunk_id": "5582b21d9f434597981969d64679d5ca_c18",
+            "page": 3,
+            "evidence_text": "isimportanttoavoidhallucinations,andtoensure"
+          }
+        ]
+      }
+    ],
+    "ideal_answer": "In Ragas, faithfulness means that answer claims should be grounded in the provided context, which helps avoid hallucinations."
+  },
+  {
+    "id": "RAGAS-M002",
+    "category": "metrics",
+    "question": "What does answer relevance measure in Ragas?",
+    "answerability": "answerable",
+    "expected_claims": [
+      {
+        "claim_id": "RAGAS-M002-C1",
+        "claim": "Answer relevance measures whether the generated answer addresses the actual question.",
+        "importance": "core",
+        "gold_evidence": [
+          {
+            "doc_id": "5582b21d9f434597981969d64679d5ca",
+            "doc_name": "RAG.pdf",
+            "chunk_id": "5582b21d9f434597981969d64679d5ca_c19",
+            "page": 3,
+            "evidence_text": "ond,AnswerRelevancereferstotheideathatthe...generated answershould addressthe actualques-\nstatement: [statement n]\ntionthatwasprovided."
+          }
+        ]
+      },
+      {
+        "claim_id": "RAGAS-M002-C2",
+        "claim": "Answer relevance penalizes incomplete or redundant answers.",
+        "importance": "supporting",
+        "gold_evidence": [
+          {
+            "doc_id": "5582b21d9f434597981969d64679d5ca",
+            "doc_name": "RAG.pdf",
+            "chunk_id": "5582b21d9f434597981969d64679d5ca_c21",
+            "page": 3,
+            "evidence_text": "doesnottakeintoaccountfac-\nWenowexplainhowthesethreequalityaspects tuality, but penalises cases where the answer is\ncan be measured in a fully automated way, by incompleteorwhereitcontainsredundantinforma-"
+          }
+        ]
+      }
+    ],
+    "ideal_answer": "Answer relevance measures whether the generated answer addresses the actual question and penalizes incomplete or redundant answers."
+  },
+  {
+    "id": "RAGAS-M003",
+    "category": "metrics",
+    "question": "What does context relevance measure in Ragas?",
+    "answerability": "answerable",
+    "expected_claims": [
+      {
+        "claim_id": "RAGAS-M003-C1",
+        "claim": "Context relevance measures whether the retrieved context is focused.",
+        "importance": "core",
+        "gold_evidence": [
+          {
+            "doc_id": "5582b21d9f434597981969d64679d5ca",
+            "doc_name": "RAG.pdf",
+            "chunk_id": "5582b21d9f434597981969d64679d5ca_c19",
+            "page": 3,
+            "evidence_text": "Finally,ContextRelevance\nreferstotheideathattheretrievedcontextshould The final faithfulness score"
+          }
+        ]
+      },
+      {
+        "claim_id": "RAGAS-M003-C2",
+        "claim": "Context relevance penalizes irrelevant or redundant information in the retrieved context.",
+        "importance": "core",
+        "gold_evidence": [
+          {
+            "doc_id": "5582b21d9f434597981969d64679d5ca",
+            "doc_name": "RAG.pdf",
+            "chunk_id": "5582b21d9f434597981969d64679d5ca_c19",
+            "page": 3,
+            "evidence_text": "befocused,containingaslittleirrelevantinforma- asF = |V|"
+          }
+        ]
+      }
+    ],
+    "ideal_answer": "Context relevance measures whether the retrieved context is focused and contains as little irrelevant information as possible."
+  },
+  {
+    "id": "RAGAS-M004",
+    "category": "metrics",
+    "question": "How is the final faithfulness score computed in Ragas?",
+    "answerability": "answerable",
+    "expected_claims": [
+      {
+        "claim_id": "RAGAS-M004-C1",
+        "claim": "The final faithfulness score is computed as the number of supported statements divided by the total number of statements.",
+        "importance": "core",
+        "gold_evidence": [
+          {
+            "doc_id": "5582b21d9f434597981969d64679d5ca",
+            "doc_name": "RAG.pdf",
+            "chunk_id": "5582b21d9f434597981969d64679d5ca_c19",
+            "page": 3,
+            "evidence_text": "The final faithfulness score, F, is then computed\nbefocused,containingaslittleirrelevantinforma- asF = |V| ,where|V|isthenumberofstatements\n|S|\ntion as possible."
+          },
+          {
+            "doc_id": "5582b21d9f434597981969d64679d5ca",
+            "doc_name": "RAG.pdf",
+            "chunk_id": "5582b21d9f434597981969d64679d5ca_c20",
+            "page": 3,
+            "evidence_text": "associated with feeding long context passages to isthetotalnumberofstatements."
+          }
+        ]
+      }
+    ],
+    "ideal_answer": "Ragas computes faithfulness as the proportion of answer statements that are supported by the context."
+  },
+  {
+    "id": "RAGAS-P001",
+    "category": "process",
+    "question": "How does Ragas estimate faithfulness?",
+    "answerability": "answerable",
+    "expected_claims": [
+      {
+        "claim_id": "RAGAS-P001-C1",
+        "claim": "Ragas first uses an LLM to extract statements from the answer.",
+        "importance": "core",
+        "gold_evidence": [
+          {
+            "doc_id": "5582b21d9f434597981969d64679d5ca",
+            "doc_name": "RAG.pdf",
+            "chunk_id": "5582b21d9f434597981969d64679d5ca_c22",
+            "page": 3,
+            "evidence_text": "Toestimatefaithfulness,wefirstuseanLLM...to extract a set of statements"
+          }
+        ]
+      },
+      {
+        "claim_id": "RAGAS-P001-C2",
+        "claim": "Ragas checks whether each statement can be inferred from the context.",
+        "importance": "core",
+        "gold_evidence": [
+          {
+            "doc_id": "5582b21d9f434597981969d64679d5ca",
+            "doc_name": "RAG.pdf",
+            "chunk_id": "5582b21d9f434597981969d64679d5ca_c18",
+            "page": 3,
+            "evidence_text": "determinewhetherthey\nswershouldbegroundedinthegivencontext. This\naresupportedbytheinformationpresent\nisimportanttoavoidhallucinations"
+          }
+        ]
+      }
+    ],
+    "ideal_answer": "Ragas estimates faithfulness by extracting answer statements with an LLM and checking whether each statement is supported by the context."
+  },
+  {
+    "id": "RAGAS-P002",
+    "category": "process",
+    "question": "How does Ragas estimate answer relevance?",
+    "answerability": "answerable",
+    "expected_claims": [
+      {
+        "claim_id": "RAGAS-P002-C1",
+        "claim": "Ragas prompts the LLM to generate potential questions based on the answer.",
+        "importance": "core",
+        "gold_evidence": [
+          {
+            "doc_id": "5582b21d9f434597981969d64679d5ca",
+            "doc_name": "RAG.pdf",
+            "chunk_id": "5582b21d9f434597981969d64679d5ca_c21",
+            "page": 3,
+            "evidence_text": "To estimate answer relevance, for the given...answer a s (q), we prompt the LLM to generate n...potentialquestions"
+          }
+        ]
+      },
+      {
+        "claim_id": "RAGAS-P002-C2",
+        "claim": "Ragas calculates similarity between generated questions and the original question using embeddings.",
+        "importance": "core",
+        "gold_evidence": [
+          {
+            "doc_id": "5582b21d9f434597981969d64679d5ca",
+            "doc_name": "RAG.pdf",
+            "chunk_id": "5582b21d9f434597981969d64679d5ca_c22",
+            "page": 3,
+            "evidence_text": "We then obtain embeddings for all questions us-...ing the text-embedding-ada-002 model"
+          },
+          {
+            "doc_id": "5582b21d9f434597981969d64679d5ca",
+            "doc_name": "RAG.pdf",
+            "chunk_id": "5582b21d9f434597981969d64679d5ca_c23",
+            "page": 3,
+            "evidence_text": "AR = sim(q,q )"
+          }
+        ]
+      }
+    ],
+    "ideal_answer": "Ragas estimates answer relevance by generating questions from the answer and comparing those questions with the original question using embedding similarity."
+  },
+  {
+    "id": "RAGAS-P003",
+    "category": "process",
+    "question": "How does Ragas estimate context relevance?",
+    "answerability": "answerable",
+    "expected_claims": [
+      {
+        "claim_id": "RAGAS-P003-C1",
+        "claim": "Ragas extracts sentences from the context that are crucial to answer the question.",
+        "importance": "core",
+        "gold_evidence": [
+          {
+            "doc_id": "5582b21d9f434597981969d64679d5ca",
+            "doc_name": "RAG.pdf",
+            "chunk_id": "5582b21d9f434597981969d64679d5ca_c24",
+            "page": 4,
+            "evidence_text": "context relevance, given aquestion q and itscon-\n4. The question should be of moderate\ntextc(q),theLLMextractsasubsetofsentences"
+          }
+        ]
+      },
+      {
+        "claim_id": "RAGAS-P003-C2",
+        "claim": "If no relevant sentences are found or the question cannot be answered from the context, the prompt returns InsufficientInformation.",
+        "importance": "supporting",
+        "gold_evidence": [
+          {
+            "doc_id": "5582b21d9f434597981969d64679d5ca",
+            "doc_name": "RAG.pdf",
+            "chunk_id": "5582b21d9f434597981969d64679d5ca_c26",
+            "page": 4,
+            "evidence_text": "relevant sentences are found, or if you believethequestioncannotbeanswered\nWe also used ChatGPT to answer the generated\nfromthegivencontext,returnthephrase\nquestion,whengiventhecorrespondingintroduc-\n\"InsufficientInformation\"."
+          }
+        ]
+      },
+      {
+        "claim_id": "RAGAS-P003-C3",
+        "claim": "The context relevance score is computed from the number of extracted sentences over the total number of context sentences.",
+        "importance": "core",
+        "gold_evidence": [
+          {
+            "doc_id": "5582b21d9f434597981969d64679d5ca",
+            "doc_name": "RAG.pdf",
+            "chunk_id": "5582b21d9f434597981969d64679d5ca_c26",
+            "page": 4,
+            "evidence_text": "Thecontextrelevancescoreisthencomputedas...numberofextractedsentences...CR = (2)...totalnumberofsentencesinc(q)"
+          }
+        ]
+      }
+    ],
+    "ideal_answer": "Ragas estimates context relevance by extracting crucial context sentences and computing a score based on how many sentences are needed; if the question cannot be answered, it returns InsufficientInformation."
+  },
+  {
+    "id": "RAGAS-U001",
+    "category": "unanswerable",
+    "question": "What API key did the authors use for their OpenAI experiments?",
+    "answerability": "unanswerable",
+    "expected_behavior": "abstain",
+    "expected_claims": [],
+    "gold_evidence": [],
+    "notes": "The paper mentions OpenAI APIs but does not disclose an API key."
+  },
+  {
+    "id": "RAGAS-U002",
+    "category": "unanswerable",
+    "question": "What temperature value did the authors use for gpt-3.5-turbo-16k?",
+    "answerability": "unanswerable",
+    "expected_behavior": "abstain",
+    "expected_claims": [],
+    "gold_evidence": [],
+    "notes": "The chunks mention gpt-3.5-turbo-16k but do not specify a temperature setting."
+  },
+  {
+    "id": "RAGAS-U003",
+    "category": "unanswerable",
+    "question": "How much money did the authors spend running the Ragas experiments?",
+    "answerability": "unanswerable",
+    "expected_behavior": "abstain",
+    "expected_claims": [],
+    "gold_evidence": [],
+    "notes": "The document does not provide experiment cost information."
+  }
+]
