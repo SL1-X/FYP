@@ -1,5 +1,5 @@
 """
-聊天相关的路由
+Chat
 """
 
 from flask import (
@@ -48,40 +48,40 @@ def chat_view():
 @handle_api_error
 @api_login_required
 def common_chat():
-    # 现在第一步只实现普通聊天，不支持知识库
+    # Chat,Knowledge base
     current_user, err = get_current_user_or_error()
     if err:
         return err
-    # 获取请求体 JSON 数据
+    #  JSON 
     data = request.get_json()
     question = data["question"].strip()
     if not question:
-        return error_response(f"用户的提问内容为空", 400)
+        return error_response(f"User question is empty", 400)
     session_id = data.get("session_id")
-    # 获取动态配置参数
+    # 
     temperature = float(data.get("temperature", 0.7))
     temperature = max(0.0, min(temperature, 2.0))
     
-    # 初始历史消息
+    # 
     history = None
     if session_id:
-        # 获取当前用户的此会话的历史消息
+        # CurrentUser
         history_messages = session_service.get_messages(session_id, current_user["id"])
-        # 将历史消息转换为对话格式，仅保留最近的 20 条消息
+        # , 20 
         history = [
             {"role": message.get("role"), "content": message.get("content")}
-            for message in history_messages[-20:]  # 只取最近的 20 条
+            for message in history_messages[-20:]  #  20 
         ]
     else:
         chat_session = session_service.create_session(user_id=current_user["id"])
         session_id = chat_session["id"]
-    # 将用户的问题消息保存到当前会话的消息表中
+    # UserSaveCurrent
     session_service.add_message(session_id, "user", question)
 
     @stream_with_context
     def generate():
         try:
-            # 用于缓存完整的答案内容
+            # Content
             full_answer = ""
             for chunk in chat_service.chat_stream(question=question, history=history, temperature=temperature):
                 if chunk.get("type") == "content":
@@ -91,7 +91,7 @@ def common_chat():
             if full_answer:
                 session_service.add_message(session_id, "assistant", full_answer)
         except Exception as e:
-            logger.error(f"流式输出出错:{e}")
+            logger.error(f"Streaming output error: {e}")
             error_chunk = {"type": "error", "content": str(e)}
             yield f"data: {json.dumps(error_chunk,ensure_ascii=False)}\n\n"
 
@@ -112,13 +112,13 @@ def common_chat():
 @api_login_required
 @handle_api_error
 def api_create_session():
-    # 现在第一步只实现普通聊天，不支持知识库
+    # Chat,Knowledge base
     current_user, err = get_current_user_or_error()
     if err:
         return err
-    # 获取请求体JSON数据
+    # JSON
     data = request.get_json()
-    # 获取会话的标题
+    # 
     title = data.get("title", "")
     kb_id = data.get("kb_id")
 
@@ -132,7 +132,7 @@ def api_create_session():
 @api_login_required
 @handle_api_error
 def api_list_sessions():
-    # 现在第一步只实现普通聊天，不支持知识库
+    # Chat,Knowledge base
     current_user, err = get_current_user_or_error()
     if err:
         return err
@@ -152,9 +152,9 @@ def api_delete_session(session_id):
         return err
     success = session_service.delete_session(session_id, current_user["id"])
     if success:
-        return success_response(None, "会话删除成功")
+        return success_response(None, "Session deleted successfully")
     else:
-        return error_response("会话删除失败", 404)
+        return error_response("Failed to delete session", 404)
 
 
 @bp.route("/api/v1/sessions", methods=["DELETE"])
@@ -166,9 +166,9 @@ def api_delete_all_session():
         return err
     success = session_service.delete_all_session(current_user["id"])
     if success:
-        return success_response(None, "会话全部删除成功")
+        return success_response(None, "All sessions deleted successfully")
     else:
-        return error_response("会话全部删除失败", 404)
+        return error_response("Failed to delete all sessions", 404)
 
 
 @bp.route("/api/v1/sessions/<session_id>", methods=["GET"])
@@ -180,7 +180,7 @@ def api_get_session(session_id):
         return err
     session_obj = session_service.get_session_by_id(session_id, current_user["id"])
     if not session_obj:
-        return error_response("会话不存在", 404)
+        return error_response("Session does not exist", 404)
     messages = session_service.get_messages(session_id, current_user["id"])
     return success_response({"session": session_obj, "messages": messages})
 
@@ -189,13 +189,13 @@ def api_get_session(session_id):
 @handle_api_error
 @api_login_required
 def rag_chat(kb_id):
-    # 支持知识库检索聊天
+    # Knowledge baseChat
     current_user, err = get_current_user_or_error()
     if err:
         return err
     kb = kb_service.get_by_id(kb_id)
-    # 判断此知识库是否是用户自己的知识库
-    has_permission, err = check_ownership(kb["user_id"], current_user["id"], "知识库")
+    # Knowledge baseUserKnowledge base
+    has_permission, err = check_ownership(kb["user_id"], current_user["id"], "Knowledge base")
     if not has_permission:
         return err
     data = request.get_json()
@@ -205,11 +205,17 @@ def rag_chat(kb_id):
     max_tokens = max(1, min(max_tokens, 10240))
     settings = settings_service.get()
     
-    # 获取动态检索配置参数
+    # Retrieval Settings
     temperature = float(data.get("temperature") or 0.7)
     temperature = max(0.0, min(temperature, 2.0))
     default_retrieval_mode = settings.get("retrieval_mode", "hybrid")
     retrieval_mode = data.get("retrieval_mode") or default_retrieval_mode
+    raw_chat_style = str(data.get("chat_style") or "balanced").strip().lower()
+    chat_style = (
+        raw_chat_style
+        if raw_chat_style in {"balanced", "accurate", "creative", "compare"}
+        else "balanced"
+    )
     default_top_k = settings.get("top_k", 15)
     top_k = int(default_top_k if data.get("top_k") in (None, "") else data.get("top_k"))
     top_k = max(1, min(top_k, 20))
@@ -235,7 +241,7 @@ def rag_chat(kb_id):
     )
     keyword_threshold = max(0.0, min(keyword_threshold, 1.0))
 
-    # 历史对话上下文（不包含本轮问题）
+    # ()
     history = None
     if session_id:
         history_messages = session_service.get_messages(session_id, current_user["id"])
@@ -244,13 +250,13 @@ def rag_chat(kb_id):
             for message in history_messages[-20:]
         ]
     
-    # 创建新的会话
+    # 
     if not session_id:
         chat_session = session_service.create_session(
             user_id=current_user["id"], kb_id=kb_id
         )
         session_id = chat_session["id"]
-    # 保存用户的问题到消息列表中
+    # SaveUser
     session_service.add_message(session_id, "user", question)
 
     logger.debug("rag_chat keyword_threshold=%s", keyword_threshold)
@@ -258,13 +264,13 @@ def rag_chat(kb_id):
     def generate():
         try:
             logger.debug("rag_chat stream start keyword_threshold=%s", keyword_threshold)
-            # 新增 all 模式：在一次请求里输出 vector / keyword / hybrid 三种答案
+            #  all : vector / keyword / hybrid 
             if retrieval_mode == "all":
                 mode_order = ["vector", "keyword", "hybrid"]
                 mode_labels = {
-                    "vector": "向量检索",
-                    "keyword": "BM25检索",
-                    "hybrid": "混合检索",
+                    "vector": "Vector Retrieval",
+                    "keyword": "BM25",
+                    "hybrid": "Hybrid Retrieval",
                 }
                 multi_answers = {}
                 sources_map = {}
@@ -284,6 +290,7 @@ def rag_chat(kb_id):
                         vector_threshold=vector_threshold,
                         vector_weight=vector_weight,
                         keyword_threshold=keyword_threshold,
+                        chat_style=chat_style,
                     ):
                         chunk_type = chunk.get("type")
                         if chunk_type == "content":
@@ -325,11 +332,11 @@ def rag_chat(kb_id):
                 }
                 yield f"data: {json.dumps(final_chunk,ensure_ascii=False)}\n\n"
                 yield "data: [DONE]\n\n"
-                # 保存为一条汇总答案，避免会话里插入 3 条 assistant 消息
+                # Save, 3  assistant 
                 if any(multi_answers.values()):
-                    best_label = mode_labels.get(best_mode, best_mode) if best_mode else "未知"
+                    best_label = mode_labels.get(best_mode, best_mode) if best_mode else "Unknown"
                     combined_answer = "\n\n".join(
-                        [f"## 推荐模式：{best_label}"]
+                        [f"## Recommended Mode: {best_label}"]
                         + [
                             f"### {mode_labels.get(mode, mode)}\n\n{multi_answers.get(mode, '')}"
                             for mode in mode_order
@@ -347,7 +354,7 @@ def rag_chat(kb_id):
                     )
                 return
 
-            # 普通单模式输出
+            # 
             full_answer = ""
             sources = None
             for chunk in chat_service.ask_stream(
@@ -360,6 +367,7 @@ def rag_chat(kb_id):
                 vector_threshold=vector_threshold,
                 vector_weight=vector_weight,
                 keyword_threshold=keyword_threshold,
+                chat_style=chat_style,
             ):
                 if chunk.get("type") == "content":
                     full_answer += chunk.get("content", "")
@@ -373,14 +381,14 @@ def rag_chat(kb_id):
                 )
 
         except Exception as e:
-            logger.error(f"流式输出时出错:{e}")
+            logger.error(f"Streaming output error: {e}")
             error_chunk = {"type": "error", "content": str(e)}
             yield f"data: {json.dumps(error_chunk,ensure_ascii=False)}\n\n"
 
     response = Response(
         generate(),
-        mimetype="text/event-stream",  ## 响应的内容类型
-        headers={  # 响应头的类型
+        mimetype="text/event-stream",  ## Content
+        headers={  # 
             "Cache-Control": "no-cache",
             "Connection": "keep-alive",
             "X-Accel-Buffering": "no",

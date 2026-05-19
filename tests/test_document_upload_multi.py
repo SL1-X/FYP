@@ -58,7 +58,7 @@ def test_api_upload_rejects_custom_name_in_batch(monkeypatch):
     response = client.post(
         "/api/v1/knowledgebases/kb-1/documents",
         data={
-            "name": "统一命名",
+            "name": "Unified name",
             "files": [
                 (io.BytesIO(b"alpha"), "a.txt"),
                 (io.BytesIO(b"beta"), "b.md"),
@@ -70,7 +70,7 @@ def test_api_upload_rejects_custom_name_in_batch(monkeypatch):
     assert response.status_code == 400
     payload = response.get_json()
     assert payload["code"] == 400
-    assert "批量上传时不支持自定义单一文档名称" in payload["message"]
+    assert "Batch upload does not support a single custom document name" in payload["message"]
 
 
 def test_api_upload_keeps_single_file_compatibility(monkeypatch):

@@ -8,11 +8,11 @@ class TestAnswerEvaluatorServiceTuning(unittest.TestCase):
         self.service = AnswerEvaluatorService()
 
     def test_semantic_signal_added_for_paraphrase(self):
-        question = "系统如何工作？"
-        answer = "平台会并发执行两条问答链路，随后比较输出后给出结果。"
+        question = "How does the system work?"
+        answer = "The platform runs two QA pipelines in parallel, compares their outputs, and then returns the selected result."
         sources = [
             {
-                "content": "该系统采用双通道并行处理机制，先分别完成两路检索与生成，再进行结果比对与选择。"
+                "content": "The system uses a dual-channel parallel processing mechanism: it completes retrieval and generation in two lanes, then compares and selects the result."
             }
         ]
 
@@ -46,6 +46,42 @@ class TestAnswerEvaluatorServiceTuning(unittest.TestCase):
         }
         self.assertTrue(self.service._is_high_confidence(85, True, quality_good))
         self.assertFalse(self.service._is_high_confidence(85, True, quality_risky))
+
+    def test_strict_profile_thresholds_are_harder_than_balanced(self):
+        balanced = self.service._resolve_threshold_profile("balanced")
+        accurate = self.service._resolve_threshold_profile("accurate")
+        self.assertGreater(
+            accurate["qualified_groundedness_threshold"],
+            balanced["qualified_groundedness_threshold"],
+        )
+        self.assertGreater(
+            accurate["qualified_correctness_threshold"],
+            balanced["qualified_correctness_threshold"],
+        )
+        self.assertGreater(
+            accurate["qualified_answerability_threshold"],
+            balanced["qualified_answerability_threshold"],
+        )
+        self.assertGreater(
+            accurate["high_confidence_score_threshold"],
+            balanced["high_confidence_score_threshold"],
+        )
+        self.assertLess(
+            accurate["high_confidence_unsupported_claim_rate_threshold"],
+            balanced["high_confidence_unsupported_claim_rate_threshold"],
+        )
+
+    def test_same_quality_can_pass_balanced_but_fail_accurate(self):
+        quality = {
+            "groundedness": 68,
+            "correctness": 64,
+            "answerability": 55,
+            "unsupported_claim_rate": 15,
+        }
+        balanced_profile = self.service._resolve_threshold_profile("balanced")
+        accurate_profile = self.service._resolve_threshold_profile("accurate")
+        self.assertTrue(self.service._is_qualified(quality, threshold_profile=balanced_profile))
+        self.assertFalse(self.service._is_qualified(quality, threshold_profile=accurate_profile))
 
 
 if __name__ == "__main__":

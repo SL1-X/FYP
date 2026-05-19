@@ -202,7 +202,7 @@ def build_revised_chapters():
     TEMP.add_heading('2.3 Existing Methods / Algorithms / Models', level=2)
     TEMP.add_heading('2.3.1 BM25', level=3)
     paragraph('BM25 is a widely used ranking function in information retrieval. It is based on lexical matching and ranks text chunks according to term frequency, inverse document frequency, and document length normalization. BM25 is useful when the user query contains terms that appear directly in the document.')
-    paragraph('In the final system, BM25 is used as the keyword retrieval method. The implementation builds a keyword corpus from vector store chunks, tokenizes text with jieba, caches BM25 indexes, normalizes scores, and returns ranked chunks for answer generation or hybrid fusion.')
+    paragraph('In the final system, BM25 is used as the keyword retrieval method. The implementation builds a keyword corpus from vector store chunks, tokenizes English text with a regex-based tokenizer, caches BM25 indexes, normalizes scores, and returns ranked chunks for answer generation or hybrid fusion.')
     TEMP.add_heading('2.3.2 Sentence-BERT and Embedding Models', level=3)
     paragraph('Sentence-BERT style embedding models represent sentences and paragraphs as dense vectors. This allows the system to compare query and document chunk meaning even when their surface words differ. Embedding quality is important because poor embeddings can retrieve semantically weak or unrelated evidence.')
     paragraph('The project uses HuggingFace embedding support through LangChain and sentence-transformers. It also includes embedding training scripts, staged triplet datasets, and training summaries that report validation and test pairwise accuracy.')

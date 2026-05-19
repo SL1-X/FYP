@@ -10,38 +10,20 @@ class AnswerEvaluatorService:
         self.qualified_correctness_threshold = 60.0
         self.qualified_answerability_threshold = 50.0
         self.high_confidence_unsupported_claim_rate_threshold = 20.0
+        self.strict_accurate_profile = {
+            "qualified_groundedness_threshold": 72.0,
+            "qualified_correctness_threshold": 68.0,
+            "qualified_answerability_threshold": 60.0,
+            "high_confidence_score_threshold": 85.0,
+            "high_confidence_unsupported_claim_rate_threshold": 12.0,
+        }
         self.claim_support_threshold = 0.12
         self.claim_lexical_weight = 0.35
         self.claim_semantic_weight = 0.65
         self.unsupported_penalty_slope = 0.22
         self.unsupported_penalty_cap = 22.0
         self.stopwords = {
-            "的",
-            "了",
-            "在",
-            "是",
-            "和",
-            "有",
-            "与",
-            "对",
-            "等",
-            "为",
-            "也",
-            "就",
-            "都",
-            "要",
-            "可以",
-            "会",
-            "能",
-            "而",
-            "及",
-            "或",
-            "一个",
-            "一些",
-            "我们",
-            "你们",
-            "这个",
-            "那个",
+            "a", "an", "the", "and", "or", "of", "to", "in", "on", "for", "by", "with", "is", "are", "was", "were"
         }
 
     def evaluate_multi_mode_answers(
@@ -57,7 +39,6 @@ class AnswerEvaluatorService:
             sources = sources_map.get(mode) or []
             retrieval_confidence = self._retrieval_confidence(mode, sources)
             quality = self._quality_score(question, answer, sources)
-            # 第二阶段：把评分主轴切到“证据一致性”，检索置信度只作为次要信号
             final_score = round(0.25 * retrieval_confidence + 0.75 * quality["overall"], 2)
             qualified = self._is_qualified(quality)
             is_high_confidence = self._is_high_confidence(final_score, qualified, quality)
@@ -73,13 +54,10 @@ class AnswerEvaluatorService:
                 best_mode = mode
 
         if best_mode is None:
-            best_mode = max(
-                mode_order,
-                key=lambda m: mode_scores.get(m, {}).get("final_score", 0),
-            )
-            best_reason = "所有模式均未达到可信阈值，已回退到综合分最高模式。"
+            best_mode = max(mode_order, key=lambda m: mode_scores.get(m, {}).get("final_score", 0))
+            best_reason = "No mode met quality gates; selected the highest overall score."
         else:
-            best_reason = "已按检索置信度与答案质量综合评分选择最佳模式。"
+            best_reason = "Selected the highest-scoring mode among quality-qualified candidates."
 
         return {
             "mode_scores": mode_scores,
@@ -88,34 +66,76 @@ class AnswerEvaluatorService:
         }
 
     def evaluate_answer(
-        self, question: str, answer: str, sources: List[dict], mode: str = "hybrid"
+        self,
+        question: str,
+        answer: str,
+        sources: List[dict],
+        mode: str = "hybrid",
+        chat_style: str = "balanced",
     ) -> dict:
+        threshold_profile = self._resolve_threshold_profile(chat_style=chat_style)
         retrieval_confidence = self._retrieval_confidence(mode, sources or [])
         quality = self._quality_score(question, (answer or "").strip(), sources or [])
         final_score = round(0.25 * retrieval_confidence + 0.75 * quality["overall"], 2)
-        qualified = self._is_qualified(quality)
-        is_high_confidence = self._is_high_confidence(final_score, qualified, quality)
+        qualified = self._is_qualified(quality, threshold_profile=threshold_profile)
+        is_high_confidence = self._is_high_confidence(
+            final_score,
+            qualified,
+            quality,
+            threshold_profile=threshold_profile,
+        )
         return {
             "retrieval_confidence": retrieval_confidence,
             "quality": quality,
             "final_score": final_score,
             "qualified": qualified,
             "is_high_confidence": is_high_confidence,
+            "threshold_profile": threshold_profile,
         }
 
-    def _is_qualified(self, quality: dict) -> bool:
+    def _resolve_threshold_profile(self, chat_style: str = "balanced") -> dict:
+        is_accurate = str(chat_style or "").strip().lower() == "accurate"
+        if is_accurate:
+            return dict(self.strict_accurate_profile)
+        return {
+            "qualified_groundedness_threshold": self.qualified_groundedness_threshold,
+            "qualified_correctness_threshold": self.qualified_correctness_threshold,
+            "qualified_answerability_threshold": self.qualified_answerability_threshold,
+            "high_confidence_score_threshold": self.high_confidence_score_threshold,
+            "high_confidence_unsupported_claim_rate_threshold": self.high_confidence_unsupported_claim_rate_threshold,
+        }
+
+    def _is_qualified(self, quality: dict, threshold_profile: dict | None = None) -> bool:
+        profile = threshold_profile or self._resolve_threshold_profile("balanced")
         return (
-            float(quality.get("groundedness", 0)) >= self.qualified_groundedness_threshold
-            and float(quality.get("correctness", 0)) >= self.qualified_correctness_threshold
-            and float(quality.get("answerability", 0)) >= self.qualified_answerability_threshold
+            float(quality.get("groundedness", 0))
+            >= float(profile.get("qualified_groundedness_threshold", self.qualified_groundedness_threshold))
+            and float(quality.get("correctness", 0))
+            >= float(profile.get("qualified_correctness_threshold", self.qualified_correctness_threshold))
+            and float(quality.get("answerability", 0))
+            >= float(profile.get("qualified_answerability_threshold", self.qualified_answerability_threshold))
         )
 
-    def _is_high_confidence(self, final_score: float, qualified: bool, quality: dict) -> bool:
+    def _is_high_confidence(
+        self,
+        final_score: float,
+        qualified: bool,
+        quality: dict,
+        threshold_profile: dict | None = None,
+    ) -> bool:
+        profile = threshold_profile or self._resolve_threshold_profile("balanced")
         unsupported_claim_rate = float(quality.get("unsupported_claim_rate", 100.0) or 100.0)
         return (
             qualified
-            and float(final_score or 0.0) >= self.high_confidence_score_threshold
-            and unsupported_claim_rate < self.high_confidence_unsupported_claim_rate_threshold
+            and float(final_score or 0.0)
+            >= float(profile.get("high_confidence_score_threshold", self.high_confidence_score_threshold))
+            and unsupported_claim_rate
+            < float(
+                profile.get(
+                    "high_confidence_unsupported_claim_rate_threshold",
+                    self.high_confidence_unsupported_claim_rate_threshold,
+                )
+            )
         )
 
     def _retrieval_confidence(self, mode: str, sources: List[dict]) -> float:
@@ -155,6 +175,7 @@ class AnswerEvaluatorService:
                 "answerability": 0.0,
                 "claim_coverage": 0.0,
                 "unsupported_claim_rate": 100.0,
+                "semantic_groundedness": 0.0,
                 "overall": 0.0,
             }
 
@@ -164,7 +185,6 @@ class AnswerEvaluatorService:
         source_terms = set(self._extract_terms(source_text))
         source_segments = self._build_source_segments(sources)
 
-        # claim-level: 按句子拆分答案，评估每个claim在证据中的可支撑性
         claims = self._split_claims(answer)
         claim_support_scores = []
         claim_semantic_scores = []
@@ -178,29 +198,17 @@ class AnswerEvaluatorService:
             claim_support_scores.append(score)
             claim_semantic_scores.append(semantic_score)
         claim_count = len(claims)
-        claim_coverage = (
-            (sum(claim_support_scores) / claim_count) * 100.0 if claim_count > 0 else 0.0
-        )
+        claim_coverage = ((sum(claim_support_scores) / claim_count) * 100.0) if claim_count > 0 else 0.0
         unsupported_claim_rate = 100.0 - claim_coverage
 
-        # token-level 仍保留，避免纯句子级在短答案场景过于抖动
         if answer_terms:
             token_hit = sum(1 for t in answer_terms if t in source_terms)
             token_groundedness = (token_hit / len(answer_terms)) * 100.0
         else:
             token_groundedness = 0.0
 
-        semantic_groundedness = (
-            (sum(claim_semantic_scores) / len(claim_semantic_scores)) * 100.0
-            if claim_semantic_scores
-            else 0.0
-        )
-        # 提高语义相似信号，避免“同义改写但词面不一致”被过度误伤
-        groundedness = (
-            0.35 * claim_coverage
-            + 0.10 * token_groundedness
-            + 0.55 * semantic_groundedness
-        )
+        semantic_groundedness = ((sum(claim_semantic_scores) / len(claim_semantic_scores)) * 100.0) if claim_semantic_scores else 0.0
+        groundedness = 0.35 * claim_coverage + 0.10 * token_groundedness + 0.55 * semantic_groundedness
 
         if question_terms:
             complete_hit = sum(1 for t in question_terms if t in set(answer_terms))
@@ -208,7 +216,6 @@ class AnswerEvaluatorService:
         else:
             completeness = 70.0
 
-        # 可回答性判定：证据很弱时，鼓励“信息不足”的保守回答
         has_sources = len(sources) > 0 and len(source_terms) > 0
         abstain = self._is_abstention_answer(answer)
         if not has_sources:
@@ -216,7 +223,6 @@ class AnswerEvaluatorService:
         else:
             answerability = 100.0 if not abstain else 55.0
 
-        # 正确性以groundedness主导，并惩罚“无证据claim”
         citation_bonus = min(len(sources) * 6, 15)
         unsupported_penalty = min(
             unsupported_claim_rate * self.unsupported_penalty_slope,
@@ -235,7 +241,6 @@ class AnswerEvaluatorService:
         else:
             clarity = 75.0
 
-        # 评分重心：groundedness/correctness > completeness > clarity
         overall = (
             0.45 * groundedness
             + 0.25 * correctness
@@ -259,13 +264,11 @@ class AnswerEvaluatorService:
     def _split_claims(self, text: str) -> List[str]:
         if not text:
             return []
-        raw = re.split(r"[。！？!?;\n]+", text)
+        raw = re.split(r"[.!?;\n]+", text)
         claims = []
         for seg in raw:
             claim = seg.strip()
-            if len(claim) < 6:
-                continue
-            if claim in claims:
+            if len(claim) < 6 or claim in claims:
                 continue
             claims.append(claim)
         return claims[:10]
@@ -283,7 +286,7 @@ class AnswerEvaluatorService:
             content = str(source.get("content") or "").strip()
             if not content:
                 continue
-            for seg in re.split(r"[。！？!?;\n]+", content):
+            for seg in re.split(r"[.!?;\n]+", content):
                 seg = seg.strip()
                 if len(seg) < 6:
                     continue
@@ -343,29 +346,21 @@ class AnswerEvaluatorService:
             return False
         lowered = text.lower()
         patterns = [
-            "不确定",
-            "无法确定",
-            "没有足够",
-            "信息不足",
-            "无法从提供的内容",
-            "i do not have enough information",
+            "insufficient document evidence",
+            "insufficient information",
             "not enough information",
             "cannot determine",
-            "insufficient information",
+            "unable to determine",
+            "i do not have enough information",
+            "cannot be determined",
         ]
         return any(p in lowered for p in patterns)
 
     def _extract_terms(self, text: str) -> List[str]:
         if not text:
             return []
-        candidates = re.findall(r"[\u4e00-\u9fff]{2,}|[A-Za-z0-9_]{2,}", text.lower())
-        terms = [t for t in candidates if t not in self.stopwords]
-        # 为中文长词补充双字切片，降低“整句匹配”造成的稀疏问题
-        cjk_bigrams = []
-        for token in terms:
-            if re.fullmatch(r"[\u4e00-\u9fff]{4,}", token):
-                cjk_bigrams.extend(token[i : i + 2] for i in range(len(token) - 1))
-        return terms + cjk_bigrams
+        candidates = re.findall(r"[A-Za-z0-9_]{2,}", text.lower())
+        return [t for t in candidates if t not in self.stopwords]
 
 
 answer_evaluator_service = AnswerEvaluatorService()

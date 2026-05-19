@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 
-{% block title %}注册 - 智能问答系统{% endblock %}
+{% block title %}Register - Intelligent Q&A System{% endblock %}
 
 {% block extra_css %}
 <style>
@@ -181,46 +181,46 @@
         <div class="auth-header">
             <h4>
                 <i class="bi bi-person-plus"></i>
-                用户注册
+                User Registration
             </h4>
         </div>
         <div class="auth-body">
             <form method="POST" action="{{ url_for('auth.register') }}">
                 <div class="mb-4">
-                    <label for="username" class="form-label">用户名 <span style="color: var(--error-color);">*</span></label>
+                    <label for="username" class="form-label">Username <span style="color: var(--error-color);">*</span></label>
                     <input type="text" class="form-control" id="username" name="username" 
-                           placeholder="至少 3 个字符" required minlength="3">
-                    <div class="form-text">用于展示，至少需要 3 个字符</div>
+                           placeholder="At least 3 characters" required minlength="3">
+                    <div class="form-text">Display name; minimum 3 characters.</div>
                 </div>
 
                 <div class="mb-4">
-                    <label for="email" class="form-label">邮箱 <span style="color: var(--error-color);">*</span></label>
+                    <label for="email" class="form-label">Email <span style="color: var(--error-color);">*</span></label>
                     <input type="email" class="form-control" id="email" name="email" 
                            placeholder="example@email.com" required autofocus>
-                    <div class="form-text">邮箱将用于登录和找回密码</div>
+                    <div class="form-text">Email will be used for login and password recovery.</div>
                 </div>
 
                 <div class="mb-4">
-                    <label for="password" class="form-label">密码 <span style="color: var(--error-color);">*</span></label>
+                    <label for="password" class="form-label">Password <span style="color: var(--error-color);">*</span></label>
                     <input type="password" class="form-control" id="password" name="password" 
-                           placeholder="至少 6 个字符" required minlength="6">
-                    <div class="form-text">密码至少需要 6 个字符</div>
+                           placeholder="At least 6 characters" required minlength="6">
+                    <div class="form-text">Password must be at least 6 characters.</div>
                 </div>
 
                 <div class="mb-4">
-                    <label for="password_confirm" class="form-label">确认密码 <span style="color: var(--error-color);">*</span></label>
+                    <label for="password_confirm" class="form-label">Confirm Password <span style="color: var(--error-color);">*</span></label>
                     <input type="password" class="form-control" id="password_confirm" name="password_confirm" 
-                           placeholder="请再次输入密码" required minlength="6">
+                           placeholder="Enter password again" required minlength="6">
                 </div>
 
                 <button type="submit" class="btn btn-gradient">
                     <i class="bi bi-person-plus"></i>
-                    注册
+                    Register
                 </button>
             </form>
         </div>
         <div class="auth-footer">
-            <p>已有账号？ <a href="{{ url_for('auth.login') }}">立即登录</a></p>
+            <p>Already have an account? <a href="{{ url_for('auth.login') }}">Login now</a></p>
         </div>
     </div>
 </div>

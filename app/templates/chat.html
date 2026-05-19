@@ -1,4 +1,4 @@
-{% extends "base.html" %} {% block title %}智能问答系统{% endblock %} {% block header_title %}{% endblock %} {% block header_actions %}{% endblock %} {% block extra_css %}
+{% extends "base.html" %} {% block title %}Intelligent Q&A System{% endblock %} {% block header_title %}{% endblock %} {% block header_actions %}{% endblock %} {% block extra_css %}
 <style>
     .chat-container {
         display: flex;
@@ -14,9 +14,13 @@
     .chat-main-container {
         flex: 1;
         display: flex;
-        gap: 1.5rem;
+        gap: 0;
         min-width: 0;
         position: relative;
+    }
+
+    .chat-main-container.locator-open {
+        gap: 1rem;
     }
 
     .chat-main {
@@ -32,32 +36,6 @@
         overflow: hidden;
     }
 
-    .chat-config-sidebar {
-        width: 320px;
-        flex-shrink: 0;
-        background: var(--card-bg);
-        backdrop-filter: blur(20px);
-        -webkit-backdrop-filter: blur(20px);
-        border: 1px solid var(--glass-border);
-        border-radius: var(--border-radius);
-        box-shadow: var(--shadow-md);
-        overflow: hidden;
-        display: flex;
-        flex-direction: column;
-        transition: all 0.3s ease;
-    }
-
-    body.config-collapsed .chat-config-sidebar {
-        width: 0;
-        min-width: 0;
-        border: none;
-        box-shadow: none;
-        overflow: hidden;
-        opacity: 0;
-        transform: translateX(16px);
-        pointer-events: none;
-    }
-
     .chat-sidebar-content {
         background: var(--card-bg);
         backdrop-filter: blur(20px);
@@ -69,6 +47,70 @@
         display: flex;
         flex-direction: column;
         height: 100%;
+    }
+
+    .source-preview-panel {
+        width: 0;
+        min-width: 0;
+        flex-shrink: 0;
+        background: var(--card-bg);
+        border: 1px solid transparent;
+        border-radius: var(--border-radius);
+        box-shadow: none;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        min-height: 320px;
+        opacity: 0;
+        pointer-events: none;
+        transform: translateX(10px);
+        transition: width 0.25s ease, opacity 0.2s ease, transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .chat-main-container.locator-open .source-preview-panel {
+        width: 360px;
+        min-width: 360px;
+        border-color: var(--glass-border);
+        box-shadow: var(--shadow-md);
+        opacity: 1;
+        pointer-events: auto;
+        transform: translateX(0);
+    }
+
+    .source-preview-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem;
+        padding: 1rem 1rem 0.85rem;
+        border-bottom: 1px solid var(--border-color);
+        background: var(--glass-bg);
+    }
+
+    .source-preview-body {
+        flex: 1;
+        overflow-y: auto;
+        padding: 1rem;
+    }
+
+    .locator-close-btn {
+        width: 30px;
+        height: 30px;
+        border: 1px solid var(--border-color);
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.78);
+        color: var(--text-secondary);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    .locator-close-btn:hover {
+        color: var(--text-primary);
+        border-color: rgba(37, 99, 235, 0.4);
+        background: rgba(37, 99, 235, 0.1);
     }
 
     .chat-sidebar-header {
@@ -105,8 +147,8 @@
     }
 
     .session-item:hover {
-        background: rgba(102, 126, 234, 0.1);
-        border-color: rgba(102, 126, 234, 0.3);
+        background: rgba(37, 99, 235, 0.08);
+        border-color: rgba(37, 99, 235, 0.28);
         transform: translateX(4px);
     }
 
@@ -194,121 +236,21 @@
         gap: 1rem;
     }
 
-    .config-toggle-btn {
-        white-space: nowrap;
-    }
-
-    .chat-config-sidebar .chat-config-body {
-        padding: 1.5rem;
-        overflow-y: auto;
-        flex: 1;
-    }
-
-    .chat-config-sidebar .chat-config-header {
-        padding: 1.5rem;
-        border-bottom: 1px solid var(--border-color);
-        background: linear-gradient(135deg, rgba(102, 126, 234, 0.1), rgba(118, 75, 162, 0.1));
-    }
-
-    .chat-config-sidebar .chat-config-title {
-        font-size: 1rem;
-        font-weight: 700;
-        color: var(--text-primary);
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 0.75rem;
-    }
-
-    .chat-config-sidebar .chat-config-toggle {
-        display: none;
-    }
-
-    .chat-config-sidebar .chat-config-row {
-        display: flex;
-        flex-direction: column;
-        gap: 1.5rem;
-        margin-bottom: 1.5rem;
-    }
-
-    .chat-config-sidebar .chat-config-row:last-child {
-        margin-bottom: 0;
-    }
-
-    .chat-config-sidebar .chat-config-item {
-        display: flex;
-        flex-direction: column;
-        gap: 0.5rem;
-    }
-
-    .chat-config-sidebar .chat-config-label {
-        font-size: 0.8125rem;
-        font-weight: 600;
-        color: var(--text-secondary);
-        display: flex;
-        align-items: center;
-        gap: 0.5rem;
-    }
-
-    .chat-config-sidebar .chat-config-select,
-    .chat-config-sidebar .chat-config-input {
-        background: var(--glass-bg);
-        border: 1px solid var(--border-color);
-        border-radius: var(--border-radius);
-        padding: 0.75rem 1rem;
-        font-size: 0.875rem;
-        color: var(--text-primary);
-        transition: all 0.3s ease;
-        width: 100%;
-    }
-
-    .chat-config-sidebar .chat-config-select:focus,
-    .chat-config-sidebar .chat-config-input:focus {
-        background: rgba(255, 255, 255, 0.08);
-        border-color: var(--primary-color);
-        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.2);
-        outline: none;
-    }
-
-    .chat-config-sidebar .config-section {
-        margin-bottom: 2rem;
-        padding-bottom: 2rem;
-        border-bottom: 1px solid var(--border-color);
-    }
-
-    .chat-config-sidebar .config-section:last-child {
-        margin-bottom: 0;
-        padding-bottom: 0;
-        border-bottom: none;
-    }
-
-    .chat-config-sidebar .config-section-title {
-        font-size: 0.875rem;
-        font-weight: 700;
-        color: var(--text-primary);
-        margin-bottom: 1rem;
-        display: flex;
-        align-items: center;
-        gap: 0.5rem;
-    }
-
-    .chat-config-sidebar .config-section-title i {
-        color: var(--primary-color);
-    }
-
     .chat-messages {
         flex: 1;
         overflow-y: auto;
         padding: 1.5rem;
         scroll-behavior: smooth;
+        background: linear-gradient(180deg, rgba(248, 250, 252, 0.78), rgba(241, 245, 249, 0.62));
     }
 
     .chat-message {
-        padding: 1.25rem;
+        padding: 1rem 1.1rem;
         margin-bottom: 1.25rem;
-        border-radius: var(--border-radius);
+        border-radius: 14px;
         animation: slideIn 0.3s cubic-bezier(0.4, 0, 0.2, 1);
         border: 1px solid var(--border-color);
+        line-height: 1.62;
     }
 
     @keyframes slideIn {
@@ -323,10 +265,10 @@
     }
 
     .chat-question {
-        background: linear-gradient(135deg, rgba(102, 126, 234, 0.1), rgba(118, 75, 162, 0.1));
+        background: linear-gradient(135deg, rgba(37, 99, 235, 0.11), rgba(14, 165, 233, 0.09));
         color: var(--text-primary);
         margin-left: 2rem;
-        border: 1px solid rgba(102, 126, 234, 0.3);
+        border: 1px solid rgba(37, 99, 235, 0.26);
         box-shadow: var(--shadow-md);
     }
 
@@ -355,7 +297,7 @@
         padding: 0.55rem 0.6rem 0.55rem 0.55rem;
         border-radius: 999px;
         border: 1px solid var(--border-color);
-        background: linear-gradient(135deg, #ffffff, #f8fafc);
+        background: linear-gradient(135deg, #ffffff, #f1f5f9);
         box-shadow: var(--shadow-sm);
         transition: border-color 0.2s ease, box-shadow 0.2s ease;
     }
@@ -363,27 +305,6 @@
     .chat-input-shell:focus-within {
         border-color: rgba(67, 97, 238, 0.45);
         box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.12), var(--shadow-md);
-    }
-
-    .chat-input-icon-btn {
-        width: 40px;
-        height: 40px;
-        flex-shrink: 0;
-        border: 1px solid var(--border-color);
-        border-radius: 50%;
-        background: rgba(67, 97, 238, 0.08);
-        color: var(--text-secondary);
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        transition: all 0.2s ease;
-        cursor: pointer;
-    }
-
-    .chat-input-icon-btn:hover {
-        background: rgba(67, 97, 238, 0.14);
-        border-color: rgba(67, 97, 238, 0.35);
-        color: var(--primary-color);
     }
 
     .chat-input-field {
@@ -451,8 +372,8 @@
         width: 240px;
         padding: 0.55rem;
         border-radius: 12px;
-        border: 1px solid rgba(148, 163, 184, 0.35);
-        background: rgba(30, 41, 59, 0.97);
+        border: 1px solid var(--border-color);
+        background: rgba(255, 255, 255, 0.98);
         box-shadow: var(--shadow-md);
         backdrop-filter: blur(12px);
         -webkit-backdrop-filter: blur(12px);
@@ -469,10 +390,10 @@
     }
 
     .quick-preset-btn {
-        border: 1px solid rgba(148, 163, 184, 0.28);
+        border: 1px solid var(--border-color);
         border-radius: 10px;
-        background: rgba(255, 255, 255, 0.05);
-        color: rgba(241, 245, 249, 0.9);
+        background: rgba(241, 245, 249, 0.7);
+        color: var(--text-secondary);
         font-size: 0.82rem;
         font-weight: 500;
         line-height: 1.3;
@@ -483,15 +404,15 @@
     }
 
     .quick-preset-btn:hover:not(:disabled) {
-        color: #ffffff;
-        border-color: rgba(96, 165, 250, 0.55);
-        background: rgba(59, 130, 246, 0.18);
+        color: var(--text-primary);
+        border-color: rgba(37, 99, 235, 0.5);
+        background: rgba(37, 99, 235, 0.12);
     }
 
     .quick-preset-btn.active {
         color: #ffffff;
-        border-color: rgba(96, 165, 250, 0.7);
-        background: linear-gradient(135deg, rgba(37, 99, 235, 0.55), rgba(124, 58, 237, 0.55));
+        border-color: rgba(37, 99, 235, 0.65);
+        background: var(--primary-gradient);
         box-shadow: 0 6px 12px rgba(37, 99, 235, 0.25);
     }
 
@@ -502,7 +423,7 @@
     .quick-preset-tip {
         margin-top: 0.45rem;
         font-size: 0.72rem;
-        color: rgba(203, 213, 225, 0.82);
+        color: var(--text-muted);
     }
 
     .chat-input-area .form-control {
@@ -586,17 +507,38 @@
         transform: translateX(4px);
     }
 
+    .source-item.active {
+        border-left-color: #2563eb;
+        box-shadow: inset 0 0 0 1px rgba(37, 99, 235, 0.35);
+        background: rgba(37, 99, 235, 0.08);
+    }
+
     .source-item .badge {
         font-size: 0.7rem;
         padding: 0.25rem 0.5rem;
         border-radius: 4px;
     }
 
+    .source-snippet-btn {
+        width: 100%;
+        padding: 0;
+        margin: 0.35rem 0 0;
+        text-align: left;
+        background: none;
+        border: none;
+        cursor: pointer;
+        display: block;
+    }
+
+    .source-snippet-btn:focus-visible .source-snippet {
+        box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.25);
+    }
+
     .source-snippet {
         position: relative;
         margin-top: 0.35rem;
         padding: 0.55rem 0.65rem;
-        background: rgba(255, 255, 255, 0.05);
+        background: rgba(241, 245, 249, 0.86);
         border-radius: 8px;
         font-size: 0.875rem;
         line-height: 1.55;
@@ -607,6 +549,13 @@
 
     .source-snippet.collapsed {
         max-height: 6.2em;
+    }
+
+    .source-locate-tip {
+        margin-top: 0.25rem;
+        font-size: 0.74rem;
+        color: #1d4ed8;
+        font-weight: 600;
     }
 
     .source-toggle-btn {
@@ -637,19 +586,100 @@
         margin-top: 0.65rem;
     }
 
+    .source-preview-card {
+        border: 1px solid var(--border-color);
+        border-radius: 12px;
+        background: var(--glass-bg);
+        padding: 0.85rem;
+    }
+
+    .source-preview-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.4rem;
+        margin: 0.6rem 0 0.75rem;
+    }
+
+    .source-preview-chip {
+        border-radius: 999px;
+        border: 1px solid var(--border-color);
+        background: rgba(255, 255, 255, 0.9);
+        padding: 0.12rem 0.5rem;
+        color: var(--text-secondary);
+        font-size: 0.73rem;
+    }
+
+    .source-preview-section-title {
+        font-size: 0.78rem;
+        text-transform: uppercase;
+        letter-spacing: 0.02em;
+        color: var(--text-secondary);
+        margin-bottom: 0.35rem;
+        font-weight: 700;
+    }
+
+    .source-preview-text {
+        white-space: pre-wrap;
+        word-break: break-word;
+        line-height: 1.6;
+        background: rgba(241, 245, 249, 0.86);
+        border-radius: 8px;
+        border: 1px solid var(--border-color);
+        padding: 0.6rem 0.7rem;
+        font-size: 0.86rem;
+        color: var(--text-primary);
+    }
+
+    .locator-skeleton {
+        display: flex;
+        flex-direction: column;
+        gap: 0.55rem;
+    }
+
+    .skeleton-line {
+        height: 0.82rem;
+        border-radius: 8px;
+        background: linear-gradient(90deg, rgba(226, 232, 240, 0.7), rgba(241, 245, 249, 0.95), rgba(226, 232, 240, 0.7));
+        background-size: 220% 100%;
+        animation: locatorShimmer 1.1s linear infinite;
+    }
+
+    .skeleton-line.sm {
+        width: 34%;
+    }
+
+    .skeleton-line.md {
+        width: 66%;
+    }
+
+    .skeleton-line.lg {
+        width: 94%;
+    }
+
+    @keyframes locatorShimmer {
+        0% {
+            background-position: 200% 0;
+        }
+        100% {
+            background-position: -200% 0;
+        }
+    }
+
     .multi-answer-grid {
-        display: grid;
-        grid-template-columns: repeat(3, minmax(260px, 1fr));
+        display: flex;
+        flex-wrap: wrap;
         gap: 1.25rem;
         margin-top: 0.9rem;
     }
 
     .multi-answer-card {
+        flex: 1 1 300px;
+        max-width: 100%;
         background: var(--glass-bg);
         border: 1px solid var(--border-color);
         border-radius: var(--border-radius);
         padding: 1.1rem;
-        min-width: 0;
+        min-width: 260px;
     }
 
     .multi-answer-card.best-mode {
@@ -675,7 +705,7 @@
 
     .multi-answer-action {
         border: 1px solid var(--border-color);
-        background: rgba(255, 255, 255, 0.04);
+        background: rgba(241, 245, 249, 0.9);
         color: var(--text-secondary);
         font-size: 0.73rem;
         border-radius: 999px;
@@ -698,7 +728,7 @@
         padding: 0.55rem 0.65rem;
         border-radius: 10px;
         border: 1px dashed var(--border-color);
-        background: rgba(255, 255, 255, 0.02);
+        background: rgba(241, 245, 249, 0.7);
     }
 
     .inline-citation {
@@ -709,7 +739,7 @@
         padding: 0.08rem 0.45rem;
         border-radius: 8px;
         border: 1px solid var(--border-color);
-        background: rgba(99, 102, 241, 0.14);
+        background: rgba(37, 99, 235, 0.1);
         color: var(--text-secondary);
         font-size: 0.72rem;
         line-height: 1.3;
@@ -743,7 +773,7 @@
         padding: 0.7rem 0.8rem;
         border-radius: 10px;
         border: 1px solid var(--border-color);
-        background: rgba(255, 255, 255, 0.03);
+        background: rgba(241, 245, 249, 0.75);
     }
 
     .mode-score-summary .row-title {
@@ -763,7 +793,7 @@
         padding: 0.18rem 0.48rem;
         border-radius: 999px;
         border: 1px solid var(--border-color);
-        background: rgba(255, 255, 255, 0.05);
+        background: rgba(255, 255, 255, 0.95);
         color: var(--text-secondary);
     }
 
@@ -791,7 +821,7 @@
         border: 1px solid var(--border-color);
         border-radius: 10px;
         padding: 0.55rem 0.6rem;
-        background: rgba(255, 255, 255, 0.03);
+        background: rgba(255, 255, 255, 0.95);
     }
 
     .multi-mode-rank-board .rank-item.best {
@@ -809,7 +839,6 @@
         font-size: 0.95rem;
         color: var(--text-primary);
         font-weight: 700;
-    }
     }
 
     .markdown-content {
@@ -884,7 +913,7 @@
     }
 
     .markdown-content pre {
-        background: rgba(0, 0, 0, 0.3);
+        background: #0f172a;
         padding: 1rem;
         border-radius: var(--border-radius);
         overflow-x: auto;
@@ -892,7 +921,7 @@
     }
 
     .markdown-content code {
-        background: rgba(255, 255, 255, 0.1);
+        background: rgba(37, 99, 235, 0.1);
         padding: 0.2rem 0.4rem;
         border-radius: 4px;
         font-size: 0.9em;
@@ -908,8 +937,8 @@
         align-items: center;
         gap: 0.6rem;
         padding: 0.7rem 0.9rem;
-        background: rgba(102, 126, 234, 0.08);
-        border: 1px solid rgba(102, 126, 234, 0.25);
+        background: rgba(37, 99, 235, 0.09);
+        border: 1px solid rgba(37, 99, 235, 0.26);
         border-radius: 10px;
         width: fit-content;
         max-width: 100%;
@@ -922,7 +951,7 @@
 
     .thinking-text {
         font-size: 0.9rem;
-        color: var(--text-secondary);
+        color: #1e40af;
     }
 
     .thinking-dots {
@@ -936,9 +965,32 @@
         width: 5px;
         height: 5px;
         border-radius: 50%;
-        background: var(--primary-color);
+        background: #1d4ed8;
         opacity: 0.25;
         animation: thinkingDotPulse 1.2s infinite ease-in-out;
+    }
+
+    .btn-gradient {
+        background: var(--primary-gradient);
+        border: 1px solid transparent;
+        color: #fff;
+    }
+
+    .btn-gradient:hover {
+        color: #fff;
+        filter: brightness(0.98);
+    }
+
+    .btn-glass {
+        background: rgba(255, 255, 255, 0.8);
+        border: 1px solid var(--border-color);
+        color: var(--text-secondary);
+    }
+
+    .btn-glass:hover {
+        background: rgba(37, 99, 235, 0.1);
+        border-color: rgba(37, 99, 235, 0.35);
+        color: var(--primary-color);
     }
 
     .thinking-dots span:nth-child(2) {
@@ -960,12 +1012,6 @@
         }
     }
 
-    @media (max-width: 1100px) {
-        .multi-answer-grid {
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-        }
-    }
-
     @media (max-width: 768px) {
         .chat-container {
             flex-direction: column;
@@ -978,18 +1024,27 @@
 
         .chat-main-container {
             flex-direction: column;
+            gap: 0;
         }
 
-        .chat-config-sidebar {
+        .source-preview-panel {
             width: 100%;
-            max-height: 400px;
-        }
-
-        body.config-collapsed .chat-config-sidebar {
-            width: 100%;
+            min-width: 100%;
+            min-height: 220px;
             max-height: 0;
             opacity: 0;
-            transform: translateY(-8px);
+            pointer-events: none;
+            transform: translateY(-6px);
+            transition: max-height 0.25s ease, opacity 0.2s ease, transform 0.25s ease, border-color 0.2s ease;
+        }
+
+        .chat-main-container.locator-open .source-preview-panel {
+            width: 100%;
+            min-width: 100%;
+            max-height: 70vh;
+            opacity: 1;
+            pointer-events: auto;
+            transform: translateY(0);
         }
 
         .chat-header-actions {
@@ -1020,18 +1075,9 @@
             text-overflow: ellipsis;
         }
 
-        .chat-input-icon-btn {
-            width: 36px;
-            height: 36px;
-        }
-
         .chat-send-btn {
             width: 36px;
             height: 36px;
-        }
-
-        .multi-answer-grid {
-            grid-template-columns: 1fr;
         }
 
         .multi-mode-rank-board .rank-grid {
@@ -1051,10 +1097,10 @@
             <div class="chat-sidebar-header">
                 <div class="chat-sidebar-title">
                     <i class="bi bi-chat-left-text"></i>
-                    <span>聊天会话</span>
+                    <span>Chat Sessions</span>
                 </div>
                 <div class="d-flex gap-2">
-                    <button class="btn btn-gradient flex-grow-1" onclick="createNewSession()"><i class="bi bi-plus"></i> 新建</button>
+                    <button class="btn btn-gradient flex-grow-1" onclick="createNewSession()"><i class="bi bi-plus"></i> New</button>
                     <button class="btn btn-glass" onclick="clearAllSessions()">
                         <i class="bi bi-trash"></i>
                     </button>
@@ -1063,7 +1109,7 @@
             <div class="session-list" id="sessionList">
                 <div class="text-center text-muted py-5">
                     <i class="bi bi-chat-left-text" style="font-size: 2rem; opacity: 0.5"></i>
-                    <p class="mt-2 small">暂无会话</p>
+                    <p class="mt-2 small">No sessions yet</p>
                 </div>
             </div>
         </div>
@@ -1074,42 +1120,35 @@
             <div class="chat-header">
                 <div class="chat-header-title">
                     <i class="bi bi-robot"></i>
-                    <span>智能对话</span>
+                    <span>AI Chat</span>
                 </div>
                 <div class="chat-header-actions">
                     <select class="form-select" id="kbSelect" style="width: 220px" onchange="onKbChange()">
-                        <option value="">-- 选择知识库 --</option>
+                        <option value="">-- Select Knowledge Base --</option>
                         {% for kb in knowledgebases %}
                         <option value="{{ kb.id }}">{{ kb.name }}</option>
                         {% endfor %}
                     </select>
-                    <button type="button" class="btn btn-glass config-toggle-btn" id="configToggleBtn" onclick="toggleConfigSidebar()">
-                        <i class="bi bi-layout-sidebar"></i>
-                        <span id="configToggleText">展开配置</span>
-                    </button>
                 </div>
             </div>
 
             <div class="chat-messages" id="chatMessages">
                 <div class="empty-state">
                     <i class="bi bi-chat-dots"></i>
-                    <p style="font-size: 1.125rem; font-weight: 500">开始提问吧！</p>
-                    <p class="small text-muted">AI 助手将为您解答问题</p>
+                    <p style="font-size: 1.125rem; font-weight: 500">Start asking questions!</p>
+                    <p class="small text-muted">The AI assistant will answer your questions.</p>
                 </div>
             </div>
 
             <div class="chat-input-area">
                 <form class="chat-input-form" id="chatForm" onsubmit="askQuestion(event)">
                     <div class="chat-input-shell">
-                        <button type="button" class="chat-input-icon-btn" title="更多能力（预留）" aria-label="更多能力（预留）" onclick="document.getElementById('questionInput')?.focus()">
-                            <i class="bi bi-plus-lg"></i>
-                        </button>
                         <div class="chat-input-field">
                             <textarea
                                 class="form-control"
                                 id="questionInput"
                                 rows="2"
-                                placeholder="有问题，尽管问"
+                                placeholder="Ask anything"
                                 required
                                 onkeydown="
                                     if (event.key === 'Enter' && !event.shiftKey) {
@@ -1129,20 +1168,20 @@
                                     aria-controls="quickPresetPanel"
                                     onclick="toggleQuickPresetPanel()"
                                 >
-                                    <span class="quick-preset-current" id="quickPresetCurrentLabel">问答风格</span>
+                                    <span class="quick-preset-current" id="quickPresetCurrentLabel">Answer Style</span>
                                     <i class="bi bi-chevron-down quick-preset-chevron"></i>
                                 </button>
                                 <div class="quick-preset-panel" id="quickPresetPanel" hidden>
-                                    <div class="quick-preset-options" role="group" aria-label="问答风格快捷切换">
-                                        <button type="button" class="quick-preset-btn" data-quick-preset="balanced" onclick="setQuickChatPreset('balanced')">平衡（推荐）</button>
-                                        <button type="button" class="quick-preset-btn" data-quick-preset="accurate" onclick="setQuickChatPreset('accurate')">精准优先</button>
-                                        <button type="button" class="quick-preset-btn" data-quick-preset="fast" onclick="setQuickChatPreset('fast')">速度优先</button>
-                                        <button type="button" class="quick-preset-btn" data-quick-preset="compare" onclick="setQuickChatPreset('compare')">三模式对比</button>
+                                    <div class="quick-preset-options" role="group" aria-label="Quick answer style switch">
+                                        <button type="button" class="quick-preset-btn" data-quick-preset="balanced" onclick="setQuickChatPreset('balanced')">Balanced (Recommended)</button>
+                                        <button type="button" class="quick-preset-btn" data-quick-preset="accurate" onclick="setQuickChatPreset('accurate')">Accurate</button>
+                                        <button type="button" class="quick-preset-btn" data-quick-preset="creative" onclick="setQuickChatPreset('creative')">Creative</button>
+                                        <button type="button" class="quick-preset-btn" data-quick-preset="compare" onclick="setQuickChatPreset('compare')">Compare</button>
                                     </div>
-                                    <div class="quick-preset-tip" id="quickPresetTip">选择知识库后可用</div>
+                                    <div class="quick-preset-tip" id="quickPresetTip">Available after selecting a knowledge base</div>
                                 </div>
                             </div>
-                            <button type="submit" class="chat-send-btn" id="submitBtn" aria-label="发送">
+                            <button type="submit" class="chat-send-btn" id="submitBtn" aria-label="Send">
                                 <i class="bi bi-send-fill"></i>
                             </button>
                         </div>
@@ -1151,132 +1190,26 @@
             </div>
         </div>
 
-        <!-- 右侧配置面板 -->
-        <div class="chat-config-sidebar">
-            <div class="chat-config-header">
-                <div class="chat-config-title">
-                    <span><i class="bi bi-sliders"></i> 模型配置</span>
+        <aside class="source-preview-panel" id="sourcePreviewPanel" data-state="idle">
+            <div class="source-preview-header">
+                <div class="chat-header-title" style="font-size: 0.95rem; margin: 0;">
+                    <i class="bi bi-crosshair2"></i>
+                    <span>Citation Locator</span>
                 </div>
-                <div class="d-flex align-items-center gap-2 mt-2" style="flex-wrap: wrap">
-                    <button type="button" class="btn btn-sm btn-glass" id="saveAsDefaultBtn" onclick="saveChatConfigAsDefault()">
-                        <i class="bi bi-save"></i> 保存为默认
-                    </button>
-                    <div class="form-check m-0">
-                        <input class="form-check-input" type="checkbox" id="autoSaveConfigToggle" />
-                        <label class="form-check-label small" for="autoSaveConfigToggle">自动记住调整</label>
-                    </div>
-                </div>
-                <div class="small mt-2" id="configStatusText" style="color: var(--text-muted)">当前：系统默认值</div>
+                <button
+                    type="button"
+                    class="locator-close-btn"
+                    id="locatorPanelCloseBtn"
+                    aria-label="Close locator panel"
+                    title="Close locator panel"
+                >
+                    <i class="bi bi-x"></i>
+                </button>
             </div>
-            <div class="chat-config-body">
-                <!-- 普通聊天配置 -->
-                <div id="simpleChatConfig" class="config-section">
-                    <div class="config-section-title">
-                        <i class="bi bi-chat-dots"></i>
-                        <span>普通聊天配置</span>
-                    </div>
-                    <div class="chat-config-row">
-                        <div class="chat-config-item">
-                            <label class="chat-config-label">
-                                <i class="bi bi-thermometer-half"></i>
-                                <span>Temperature</span>
-                            </label>
-                            <input type="number" class="chat-config-input" id="temperature" value="0.7" step="0.1" min="0" max="2" placeholder="0.7" />
-                            <div class="form-text" style="font-size: 0.75rem; color: var(--text-muted)">
-                                <i class="bi bi-info-circle"></i>
-                                <span>控制回答的随机性 (0-2)</span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- 知识库聊天配置 -->
-                <div id="ragChatConfig" class="config-section" style="display: none">
-                    <div class="config-section-title">
-                        <i class="bi bi-database"></i>
-                        <span>知识库聊天配置</span>
-                    </div>
-                    <div class="chat-config-row">
-                        <div class="chat-config-item">
-                            <label class="chat-config-label">
-                                <i class="bi bi-sliders"></i>
-                                <span>检索风格</span>
-                            </label>
-                            <select class="chat-config-select" id="retrievalPreset">
-                                <option value="balanced">平衡（推荐）</option>
-                                <option value="accurate">精准优先</option>
-                                <option value="fast">速度优先</option>
-                                <option value="compare">三模式对比</option>
-                                <option value="custom">自定义（高级）</option>
-                            </select>
-                            <div class="form-text" style="font-size: 0.75rem; color: var(--text-muted)">
-                                <i class="bi bi-info-circle"></i>
-                                <span id="retrievalPresetHelp">默认推荐，综合准确率与稳定性。</span>
-                            </div>
-                        </div>
-                    </div>
-                    <details style="margin-top: 0.25rem">
-                        <summary style="cursor: pointer; color: var(--text-secondary); font-size: 0.8125rem; font-weight: 600">高级参数（懂参数再改）</summary>
-                        <div style="margin-top: 0.75rem">
-                            <div class="chat-config-row">
-                                <div class="chat-config-item">
-                                    <label class="chat-config-label">
-                                        <i class="bi bi-thermometer-half"></i>
-                                        <span>Temperature</span>
-                                    </label>
-                                    <input type="number" class="chat-config-input" id="ragTemperature" value="0.7" step="0.1" min="0" max="2" placeholder="0.7" />
-                                </div>
-                                <div class="chat-config-item">
-                                    <label class="chat-config-label">
-                                        <i class="bi bi-funnel"></i>
-                                        <span>检索模式</span>
-                                    </label>
-                                    <select class="chat-config-select" id="retrievalMode">
-                                        <option value="vector">向量检索</option>
-                                        <option value="keyword">BM25检索</option>
-                                        <option value="hybrid">混合检索</option>
-                                        <option value="agentic">Agentic 检索</option>
-                                        <option value="all">三模式对比（Vector/BM25/Hybrid）</option>
-                                    </select>
-                                </div>
-                                <div class="chat-config-item">
-                                    <label class="chat-config-label">
-                                        <i class="bi bi-list-ol"></i>
-                                        <span>TopK</span>
-                                    </label>
-                                    <input type="number" class="chat-config-input" id="topK" value="10" min="1" max="50" placeholder="10" onchange="setChatPresetCustom()" />
-                                </div>
-                            </div>
-                            <div class="chat-config-row" id="vectorConfigRow">
-                                <div class="chat-config-item">
-                                    <label class="chat-config-label">
-                                        <i class="bi bi-percent"></i>
-                                        <span>向量阈值</span>
-                                    </label>
-                                    <input type="number" class="chat-config-input" id="vectorThreshold" value="0.15" step="0.05" min="0" max="1" placeholder="0.15" onchange="setChatPresetCustom()" />
-                                </div>
-                                <div class="chat-config-item">
-                                    <label class="chat-config-label">
-                                        <i class="bi bi-balloon"></i>
-                                        <span>向量权重</span>
-                                    </label>
-                                    <input type="number" class="chat-config-input" id="vectorWeight" value="0.5" step="0.1" min="0" max="1" placeholder="0.5" onchange="setChatPresetCustom()" />
-                                </div>
-                            </div>
-                            <div class="chat-config-row" id="keywordConfigRow" style="display: none">
-                                <div class="chat-config-item">
-                                    <label class="chat-config-label">
-                                        <i class="bi bi-percent"></i>
-                                        <span>关键词阈值</span>
-                                    </label>
-                                    <input type="number" class="chat-config-input" id="keywordThreshold" value="0.15" step="0.05" min="0" max="1" placeholder="0.15" onchange="setChatPresetCustom()" />
-                                </div>
-                            </div>
-                        </div>
-                    </details>
-                </div>
+            <div class="source-preview-body" id="sourcePreviewBody">
+                <div class="text-muted small">Click a citation snippet to view its location in the source document.</div>
             </div>
-        </div>
+        </aside>
     </div>
     {% endblock %} {% block extra_js %}
     <script>
@@ -1285,97 +1218,88 @@
         let currentSessionId = null;
         let sessions = [];
         let currentKbId = null;
-        let systemSettingsCache = null;
-        let autoSaveConfig = false;
-        let autoSaveTimer = null;
+        let currentChatStyle = "balanced";
         let multiAnswerUiState = { expandedModes: {}, focusMode: null };
-        const AUTO_SAVE_CONFIG_KEY = "chat_auto_save_config";
-        const SESSION_CHAT_CONFIG_KEY = "chat_session_config_map_v1";
-        const chatRetrievalPresetMap = {
-            balanced: { retrieval_mode: "hybrid", top_k: 15, vector_threshold: 0.05, keyword_threshold: 0.5, vector_weight: 0.3, help: "当前推荐，优先提升混合检索召回并保持可接受噪音。" },
-            accurate: { retrieval_mode: "agentic", top_k: 10, vector_threshold: 0.15, keyword_threshold: 0.12, vector_weight: 0.6, help: "质量优先，支持反思补检索，速度会更慢。" },
-            fast: { retrieval_mode: "vector", top_k: 3, vector_threshold: 0.25, keyword_threshold: 0.2, vector_weight: 0.5, help: "优先响应速度，适合日常快速问答。" },
-            compare: { retrieval_mode: "all", top_k: 5, vector_threshold: 0.2, keyword_threshold: 0.2, vector_weight: 0.5, help: "同时输出三种检索模式，便于对比效果。" },
+        let locatorRequestSeq = 0;
+        let locatorLastPayload = null;
+        let locatorActiveSourceKey = "";
+        let locatorPanelOpen = false;
+        const SESSION_CHAT_STYLE_KEY = "chat_session_style_map_v1";
+        const STYLE_PROFILE_MAP = {
+            balanced: {
+                temperature: 0.6,
+                retrieval_mode: "hybrid",
+                top_k: 15,
+                vector_threshold: 0.05,
+                keyword_threshold: 0.5,
+                vector_weight: 0.3,
+            },
+            accurate: {
+                chat_style: "accurate",
+                temperature: 0.0,
+                retrieval_mode: "agentic",
+                top_k: 14,
+                vector_threshold: 0.18,
+                keyword_threshold: 0.22,
+                vector_weight: 0.45,
+            },
+            creative: {
+                temperature: 0.8,
+                retrieval_mode: "vector",
+                top_k: 3,
+                vector_threshold: 0.25,
+                keyword_threshold: 0.2,
+                vector_weight: 0.5,
+            },
+            compare: {
+                temperature: 0.2,
+                is_compare_mode: true,
+            },
         };
         const quickPresetLabelMap = {
-            balanced: "平衡",
-            accurate: "精准",
-            fast: "速度",
-            compare: "对比",
-            custom: "自定义",
+            balanced: "Balanced",
+            accurate: "Accurate",
+            creative: "Creative",
+            compare: "Compare",
         };
 
-        function getSessionConfigMap() {
+        function getSessionStyleMap() {
             try {
-                const raw = localStorage.getItem(SESSION_CHAT_CONFIG_KEY);
+                const raw = localStorage.getItem(SESSION_CHAT_STYLE_KEY);
                 return raw ? JSON.parse(raw) : {};
             } catch (error) {
-                console.error("读取会话配置缓存失败:", error);
+                console.error("Failed to read session style cache: ", error);
                 return {};
             }
         }
 
-        function saveSessionConfigMap(map) {
+        function saveSessionStyleMap(map) {
             try {
-                localStorage.setItem(SESSION_CHAT_CONFIG_KEY, JSON.stringify(map || {}));
+                localStorage.setItem(SESSION_CHAT_STYLE_KEY, JSON.stringify(map || {}));
             } catch (error) {
-                console.error("保存会话配置缓存失败:", error);
+                console.error("Failed to save session style cache: ", error);
             }
         }
 
-        function persistSessionConfig(sessionId) {
+        function persistSessionStyle(sessionId) {
             if (!sessionId) return;
-            const map = getSessionConfigMap();
+            const map = getSessionStyleMap();
             map[sessionId] = {
                 kb_id: currentKbId || "",
-                ...getCurrentChatConfig(),
+                style: currentKbId ? currentChatStyle : "balanced",
             };
-            saveSessionConfigMap(map);
+            saveSessionStyleMap(map);
         }
 
-        function applySessionConfig(sessionId) {
+        function applySessionStyle(sessionId) {
             if (!sessionId) return;
-            const map = getSessionConfigMap();
+            const map = getSessionStyleMap();
             const cfg = map[sessionId];
             if (!cfg) return;
-            if (cfg.temperature != null) {
-                document.getElementById("temperature").value = cfg.temperature;
-                document.getElementById("ragTemperature").value = cfg.temperature;
-            }
-            if (cfg.retrieval_mode != null) document.getElementById("retrievalMode").value = cfg.retrieval_mode;
-            if (cfg.top_k != null) document.getElementById("topK").value = cfg.top_k;
-            if (cfg.vector_threshold != null) document.getElementById("vectorThreshold").value = cfg.vector_threshold;
-            if (cfg.vector_weight != null) document.getElementById("vectorWeight").value = cfg.vector_weight;
-            if (cfg.keyword_threshold != null) document.getElementById("keywordThreshold").value = cfg.keyword_threshold;
-            document.getElementById("retrievalPreset").value = inferChatPresetFromForm();
-            updateChatPresetHint();
-            updateConfigPanel();
-            updateConfigStatusText();
-        }
-
-        function inferChatPresetFromForm() {
-            const mode = document.getElementById("retrievalMode").value || "hybrid";
-            const topK = Number(document.getElementById("topK").value || 10);
-            const v = Number(document.getElementById("vectorThreshold").value || 0.15);
-            const k = Number(document.getElementById("keywordThreshold").value || 0.15);
-            const w = Number(document.getElementById("vectorWeight").value || 0.5);
-            for (const [preset, cfg] of Object.entries(chatRetrievalPresetMap)) {
-                if (mode === cfg.retrieval_mode && topK === cfg.top_k && Math.abs(v - cfg.vector_threshold) < 0.001 && Math.abs(k - cfg.keyword_threshold) < 0.001 && Math.abs(w - cfg.vector_weight) < 0.001) {
-                    return preset;
-                }
-            }
-            return "custom";
-        }
-
-        function updateChatPresetHint() {
-            const preset = document.getElementById("retrievalPreset")?.value || "balanced";
-            const help = document.getElementById("retrievalPresetHelp");
-            if (help) {
-                if (preset === "custom") {
-                    help.textContent = "你正在使用自定义参数，适合有调参经验的用户。";
-                } else {
-                    help.textContent = chatRetrievalPresetMap[preset].help;
-                }
+            if (currentKbId && STYLE_PROFILE_MAP[cfg.style]) {
+                currentChatStyle = cfg.style;
+            } else {
+                currentChatStyle = "balanced";
             }
             updateQuickPresetButtons();
         }
@@ -1406,8 +1330,8 @@
             const tip = document.getElementById("quickPresetTip");
             const currentLabel = document.getElementById("quickPresetCurrentLabel");
             const toggleBtn = document.getElementById("quickPresetToggleBtn");
-            const activePreset = document.getElementById("retrievalPreset")?.value || "balanced";
             const enabled = !!currentKbId;
+            const activeStyle = enabled ? currentChatStyle : "balanced";
 
             if (toggleBtn) {
                 toggleBtn.classList.toggle("disabled", !enabled);
@@ -1419,54 +1343,26 @@
 
             quickButtons.forEach((btn) => {
                 const preset = btn.getAttribute("data-quick-preset");
-                const isActive = enabled && preset === activePreset;
+                const isActive = enabled && preset === activeStyle;
                 btn.classList.toggle("active", isActive);
                 btn.disabled = !enabled;
                 btn.setAttribute("aria-pressed", isActive ? "true" : "false");
             });
 
             if (tip) {
-                tip.textContent = enabled ? `当前：${quickPresetLabelMap[activePreset] || quickPresetLabelMap.balanced}` : "选择知识库后可用";
+                tip.textContent = enabled ? `Current: ${quickPresetLabelMap[activeStyle] || quickPresetLabelMap.balanced}` : "Available after selecting a knowledge base";
             }
             if (currentLabel) {
-                currentLabel.textContent = enabled ? `风格: ${quickPresetLabelMap[activePreset] || quickPresetLabelMap.balanced}` : "问答风格";
+                currentLabel.textContent = enabled ? `Style: ${quickPresetLabelMap[activeStyle] || quickPresetLabelMap.balanced}` : "Answer Style";
             }
         }
 
         function setQuickChatPreset(preset) {
-            if (!currentKbId || !chatRetrievalPresetMap[preset]) return;
-            const presetSelect = document.getElementById("retrievalPreset");
-            if (!presetSelect) return;
-            presetSelect.value = preset;
-            applyChatRetrievalPreset();
+            if (!currentKbId || !STYLE_PROFILE_MAP[preset]) return;
+            currentChatStyle = preset;
+            persistSessionStyle(currentSessionId);
+            updateQuickPresetButtons();
             toggleQuickPresetPanel(false);
-        }
-
-        function setChatPresetCustom() {
-            const el = document.getElementById("retrievalPreset");
-            if (!el) return;
-            if (el.value !== "custom") {
-                el.value = "custom";
-                updateChatPresetHint();
-            }
-        }
-
-        function applyChatRetrievalPreset() {
-            const preset = document.getElementById("retrievalPreset")?.value;
-            if (!preset) return;
-            if (preset === "custom") {
-                updateChatPresetHint();
-                return;
-            }
-            const cfg = chatRetrievalPresetMap[preset];
-            document.getElementById("retrievalMode").value = cfg.retrieval_mode;
-            document.getElementById("topK").value = String(cfg.top_k);
-            document.getElementById("vectorThreshold").value = String(cfg.vector_threshold);
-            document.getElementById("keywordThreshold").value = String(cfg.keyword_threshold);
-            document.getElementById("vectorWeight").value = String(cfg.vector_weight);
-            updateChatPresetHint();
-            updateConfigPanel(true);
-            onChatConfigChanged();
         }
 
         function escapeHtml(text) {
@@ -1480,6 +1376,180 @@
             chatMessages.scrollTop = chatMessages.scrollHeight;
         }
 
+        function locatorSourceKey(docId, chunkId) {
+            return `${String(docId || "").trim()}::${String(chunkId || "").trim()}`;
+        }
+
+        function getSourcePreviewBody() {
+            return document.getElementById("sourcePreviewBody");
+        }
+
+        function setLocatorPanelOpen(open) {
+            locatorPanelOpen = !!open;
+            const container = document.querySelector(".chat-main-container");
+            const panel = document.getElementById("sourcePreviewPanel");
+            if (container) {
+                container.classList.toggle("locator-open", locatorPanelOpen);
+            }
+            if (panel) {
+                panel.setAttribute("aria-hidden", locatorPanelOpen ? "false" : "true");
+            }
+            if (!locatorPanelOpen) {
+                setLocatorActiveSource("");
+            }
+        }
+
+        function openLocatorPanel() {
+            setLocatorPanelOpen(true);
+        }
+
+        function closeLocatorPanel() {
+            setLocatorPanelOpen(false);
+        }
+
+        function setLocatorActiveSource(sourceKey = "") {
+            locatorActiveSourceKey = sourceKey || "";
+            document.querySelectorAll("[data-source-locate]").forEach((el) => {
+                const docId = el.getAttribute("data-doc-id");
+                const chunkId = el.getAttribute("data-chunk-id");
+                const key = locatorSourceKey(docId, chunkId);
+                const sourceItem = el.closest(".source-item");
+                if (!sourceItem) return;
+                sourceItem.classList.toggle("active", !!locatorActiveSourceKey && key === locatorActiveSourceKey);
+            });
+        }
+
+        function setSourcePreviewPanelState(state, html) {
+            const panel = document.getElementById("sourcePreviewPanel");
+            const body = getSourcePreviewBody();
+            if (!panel || !body) return;
+            panel.setAttribute("data-state", state);
+            body.innerHTML = html;
+        }
+
+        function renderLocatorIdle() {
+            setSourcePreviewPanelState(
+                "idle",
+                '<div class="text-muted small">Click a citation snippet to view its location in the source document.</div>'
+            );
+        }
+
+        function renderLocatorLoading() {
+            setSourcePreviewPanelState(
+                "loading",
+                `
+                <div class="locator-skeleton" aria-live="polite" aria-busy="true">
+                    <div class="skeleton-line md"></div>
+                    <div class="skeleton-line sm"></div>
+                    <div class="skeleton-line lg"></div>
+                    <div class="skeleton-line lg"></div>
+                    <div class="skeleton-line md"></div>
+                </div>
+                `
+            );
+        }
+
+        function renderLocatorError(message) {
+            setSourcePreviewPanelState(
+                "error",
+                `
+                <div class="alert alert-warning mb-0">
+                    <div class="fw-semibold mb-1">Failed to load locator</div>
+                    <div class="small mb-2">${escapeHtml(message || "Unknown error")}</div>
+                    <button type="button" class="btn btn-sm btn-glass" data-locator-retry="1">Retry</button>
+                </div>
+                `
+            );
+        }
+
+        function renderLocatorSuccess(payload) {
+            const documentInfo = payload?.document || {};
+            const location = payload?.location || {};
+            const chunk = payload?.chunk || {};
+            const context = payload?.context || {};
+            const locationChips = [];
+            if (location?.page) {
+                locationChips.push(`<span class="source-preview-chip">Page ${escapeHtml(String(location.page))}</span>`);
+            }
+            if (location?.chunk_index !== null && location?.chunk_index !== undefined && String(location.chunk_index).trim() !== "") {
+                const oneBasedIndex = Number(location.chunk_index);
+                const label = Number.isFinite(oneBasedIndex) ? `Chunk #${oneBasedIndex + 1}` : `Chunk #${location.chunk_index}`;
+                locationChips.push(`<span class="source-preview-chip">${escapeHtml(label)}</span>`);
+            }
+            if (location?.chunk_level) {
+                locationChips.push(`<span class="source-preview-chip">${escapeHtml(String(location.chunk_level))}</span>`);
+            }
+            if (documentInfo?.file_type) {
+                locationChips.push(`<span class="source-preview-chip">${escapeHtml(String(documentInfo.file_type).toUpperCase())}</span>`);
+            }
+            const headingTrail = [location?.h1, location?.h2, location?.h3].filter((item) => String(item || "").trim());
+            const sectionLabel = headingTrail.length
+                ? escapeHtml(headingTrail.join(" > "))
+                : escapeHtml(location?.section_title || "No heading metadata");
+            const pageFallbackNote = !location?.page
+                ? '<div class="small text-muted mt-2">Page metadata is unavailable for this chunk. Fallback uses chunk index.</div>'
+                : "";
+            const prevContent = String(context?.prev_content || "").trim();
+            const nextContent = String(context?.next_content || "").trim();
+            const contextHtml = prevContent || nextContent
+                ? `
+                    <div class="mt-3">
+                        <div class="source-preview-section-title">Neighbor Context</div>
+                        ${prevContent ? `<div class="source-preview-text mb-2">${escapeHtml(prevContent)}</div>` : ""}
+                        ${nextContent ? `<div class="source-preview-text">${escapeHtml(nextContent)}</div>` : ""}
+                    </div>
+                `
+                : "";
+            const jumpUrl = String(payload?.jump_url || "").trim();
+            const jumpLinkHtml = jumpUrl
+                ? `<a class="btn btn-sm btn-glass mt-3" href="${escapeHtml(jumpUrl)}"><i class="bi bi-box-arrow-up-right"></i> Open in chunk list</a>`
+                : "";
+
+            setSourcePreviewPanelState(
+                "success",
+                `
+                <div class="source-preview-card">
+                    <div class="fw-semibold">${escapeHtml(documentInfo?.doc_name || "Unknown document")}</div>
+                    <div class="source-preview-meta">${locationChips.join("")}</div>
+                    <div class="source-preview-section-title">Section</div>
+                    <div class="source-preview-text mb-3">${sectionLabel}</div>
+                    <div class="source-preview-section-title">Matched Chunk</div>
+                    <div class="source-preview-text">${escapeHtml(chunk?.content || "")}</div>
+                    ${pageFallbackNote}
+                    ${contextHtml}
+                    ${jumpLinkHtml}
+                </div>
+                `
+            );
+        }
+
+        async function fetchAndRenderChunkLocator(docId, chunkId, sourceKey) {
+            if (!docId || !chunkId) {
+                renderLocatorError("Missing doc_id or chunk_id for this citation.");
+                return;
+            }
+            openLocatorPanel();
+            locatorLastPayload = { docId, chunkId, sourceKey };
+            const requestId = ++locatorRequestSeq;
+            renderLocatorLoading();
+            setLocatorActiveSource(sourceKey);
+            try {
+                const response = await fetch(`/api/v1/documents/${encodeURIComponent(docId)}/chunks/${encodeURIComponent(chunkId)}/locator`);
+                const payload = await response.json();
+                if (requestId !== locatorRequestSeq) return;
+                if (!response.ok || payload?.code !== 200 || !payload?.data) {
+                    const msg = payload?.message || `HTTP ${response.status}`;
+                    renderLocatorError(msg);
+                    return;
+                }
+                renderLocatorSuccess(payload.data);
+                setLocatorActiveSource(sourceKey);
+            } catch (error) {
+                if (requestId !== locatorRequestSeq) return;
+                renderLocatorError(error?.message || "Network request failed.");
+            }
+        }
+
         function renderMarkdownToElement(element, text) {
             if (!text) {
                 element.innerHTML = buildThinkingHtml();
@@ -1488,7 +1558,7 @@
             element.innerHTML = renderMarkdown(text);
         }
 
-        function buildThinkingHtml(label = "思考中") {
+        function buildThinkingHtml(label = "Thinking") {
             return `
                 <div class="thinking-box">
                     <i class="bi bi-stars"></i>
@@ -1498,7 +1568,7 @@
             `;
         }
 
-        function renderThinkingState(element, label = "思考中") {
+        function renderThinkingState(element, label = "Thinking") {
             element.innerHTML = buildThinkingHtml(label);
         }
 
@@ -1529,7 +1599,7 @@
 
         function summarizeAnswer(markdownText, maxLength = 120) {
             const plain = extractPlainText(markdownText);
-            if (!plain) return "暂无摘要";
+            if (!plain) return "No summary yet";
             if (plain.length <= maxLength) return plain;
             return `${plain.slice(0, maxLength)}...`;
         }
@@ -1548,8 +1618,8 @@
                 .slice(0, limit)
                 .map((source, idx) => {
                     const snippet = (source?.content || "").replace(/\s+/g, " ").trim();
-                    const shortSnippet = snippet.length > 28 ? `${snippet.slice(0, 28)}...` : snippet || "无片段";
-                    const docName = source?.doc_name || "未知文档";
+                    const shortSnippet = snippet.length > 28 ? `${snippet.slice(0, 28)}...` : snippet || "No snippet";
+                    const docName = source?.doc_name || "Unknown document";
                     const tip = `${docName}: ${shortSnippet}`;
                     return `<span class="inline-citation" title="${escapeHtml(tip)}">[${idx + 1}] ${escapeHtml(shortSnippet)}</span>`;
                 })
@@ -1572,9 +1642,9 @@
 
         function renderMultiModeAnswerHTML(answerMap, sourcesMap = null, metadataMap = null, currentKbId = "", thinkingMap = null, evaluationSummary = null, bestMode = null, interactive = false) {
             const modeLabels = {
-                vector: "向量检索",
-                keyword: "BM25检索",
-                hybrid: "混合检索",
+                vector: "Vector Retrieval",
+                keyword: "BM25",
+                hybrid: "Hybrid Retrieval",
             };
             const modes = ["vector", "keyword", "hybrid"];
             const modeScores = evaluationSummary?.mode_scores || {};
@@ -1587,14 +1657,14 @@
                     const modeMetadata = metadataMap?.[mode] || {};
                     const scoreSummary = buildModeScoreSummaryHTML(modeScores[mode]);
                     const isBest = !!bestMode && bestMode === mode;
-                    const bestBadge = isBest ? '<span class="best-mode-badge">最佳</span>' : "";
+                    const bestBadge = isBest ? '<span class="best-mode-badge">Best</span>' : "";
                     const cleanAnswer = stripKeyEvidenceSection(answer);
-                    const modeBody = cleanAnswer ? renderMarkdown(cleanAnswer) : isThinking ? buildThinkingHtml(`${modeLabels[mode]}思考中`) : "（暂无内容）";
+                    const modeBody = cleanAnswer ? renderMarkdown(cleanAnswer) : isThinking ? buildThinkingHtml(`${modeLabels[mode]}Thinking`) : "(No content yet)";
                     const isFocused = multiAnswerUiState.focusMode === mode;
                     const hasFocus = !!multiAnswerUiState.focusMode;
-                    const focusBtnText = isFocused ? "取消聚焦" : "聚焦";
+                    const focusBtnText = isFocused ? "Unfocus" : "Focus";
                     const focusClass = isFocused ? "focused" : hasFocus ? "deemphasized" : "";
-                    const modeSourcesHtml = generateSourcesHTML(modeSources, modeMetadata, currentKbId, `${modeLabels[mode]}引用来源`);
+                    const modeSourcesHtml = generateSourcesHTML(modeSources, modeMetadata, currentKbId, `${modeLabels[mode]}Sources`);
                     const actionsHtml = interactive
                         ? `<button type="button" class="multi-answer-action" data-action="toggle-focus" data-mode="${mode}">${focusBtnText}</button>`
                         : "";
@@ -1637,14 +1707,14 @@
                     return `
                         <div class="rank-item ${bestClass}">
                             <div class="rank-mode">${modeLabels[mode]}</div>
-                            <div class="rank-score">综合分 ${finalScore}</div>
+                            <div class="rank-score">Overall Score ${finalScore}</div>
                         </div>
                     `;
                 })
                 .join("");
             return `
                 <div class="multi-mode-rank-board">
-                    <div class="rank-title"><i class="bi bi-speedometer2"></i> 模式评分总览</div>
+                    <div class="rank-title"><i class="bi bi-speedometer2"></i> Mode Score Overview</div>
                     <div class="rank-grid">${items}</div>
                 </div>
             `;
@@ -1658,53 +1728,38 @@
             const qualified = modeScore.qualified === true;
             const isHighConfidence = modeScore.is_high_confidence === true;
             const unsupportedRate = Number(quality.unsupported_claim_rate || 100);
-            let verdictLabel = "不可直接使用";
+            let verdictLabel = "Not Ready for Direct Use";
             let verdictColor = "#b91c1c";
-            let verdictReason = `综合得分${finalScore.toFixed(2)}分，低于可直接使用阈值`;
+            let verdictReason = `${finalScore.toFixed(2)}: score is below direct-use threshold.`;
             if (isHighConfidence) {
-                verdictLabel = "可直接使用";
+                verdictLabel = "Ready for Direct Use";
                 verdictColor = "#166534";
-                verdictReason = "证据一致性与综合评分达到高可信标准。";
+                verdictReason = "High confidence across retrieval and answer quality.";
             } else if (qualified && finalScore >= 65) {
-                verdictLabel = "建议复核";
+                verdictLabel = "Review Recommended";
                 verdictColor = "#92400e";
                 verdictReason =
                     unsupportedRate >= 20
-                        ? `无证据断言偏高(${unsupportedRate.toFixed(1)}%)`
-                        : `综合得分${finalScore.toFixed(2)}分，建议关键点复核`;
+                        ? `High unsupported-claim rate(${unsupportedRate.toFixed(1)}%)`
+                        : `${finalScore.toFixed(2)}: quality is acceptable but requires human review.`;
             }
             return `
                 <div class="mode-score-summary">
                     <div class="mb-2 p-2 rounded-2" style="background: ${verdictColor}; color: #fff;">
-                        <div class="fw-semibold">可用性结论: ${verdictLabel}</div>
+                        <div class="fw-semibold">Usability Verdict: ${verdictLabel}</div>
                         <div class="small" style="opacity: 0.92;">${verdictReason}</div>
                     </div>
-                    <div class="row-title">评分细项</div>
+                    <div class="row-title">Score Breakdown</div>
                     <div class="score-line">
-                        <span class="score-chip">检索置信 ${score(modeScore.retrieval_confidence)}</span>
-                        <span class="score-chip">答案质量 ${score(quality.overall)}</span>
-                        <span class="score-chip">有据性 ${score(quality.groundedness)}</span>
-                        <span class="score-chip">完整性 ${score(quality.completeness)}</span>
-                        <span class="score-chip">正确性 ${score(quality.correctness)}</span>
-                        <span class="score-chip">清晰度 ${score(quality.clarity)}</span>
+                        <span class="score-chip">Retrieval Confidence ${score(modeScore.retrieval_confidence)}</span>
+                        <span class="score-chip">Answer Quality ${score(quality.overall)}</span>
+                        <span class="score-chip">Groundedness ${score(quality.groundedness)}</span>
+                        <span class="score-chip">Completeness ${score(quality.completeness)}</span>
+                        <span class="score-chip">Correctness ${score(quality.correctness)}</span>
+                        <span class="score-chip">Clarity ${score(quality.clarity)}</span>
                     </div>
                 </div>
             `;
-        }
-
-        function updateConfigToggleText() {
-            const isCollapsed = document.body.classList.contains("config-collapsed");
-            const text = document.getElementById("configToggleText");
-            if (text) {
-                text.textContent = isCollapsed ? "展开配置" : "收起配置";
-            }
-        }
-
-        function toggleConfigSidebar(forceCollapsed = null) {
-            const isCollapsed = document.body.classList.contains("config-collapsed");
-            const nextCollapsed = forceCollapsed === null ? !isCollapsed : forceCollapsed;
-            document.body.classList.toggle("config-collapsed", nextCollapsed);
-            updateConfigToggleText();
         }
 
         function enhanceAnswerPresentation(html) {
@@ -1713,10 +1768,10 @@
             wrapper.innerHTML = html;
             const blocks = wrapper.querySelectorAll("h1, h2, h3, h4, h5, h6, p, li");
             let coreMarked = false;
-            const sectionTitlePattern = /(direct answer|core summary|key details|constraints|precise citations|confidence|conflict note|直接结论|关键细节|约束|精确溯源|参考引用|总结性回答|具体要点|多文档综合依据|补充说明|回答)/i;
-            const answerPattern = /^(answer|结论|回答|总结性回答)\s*[:：]/i;
-            const metaPattern = /^(confidence|conflict note|置信度|冲突说明)\s*[:：]/i;
-            const citationPattern = /^(\[source|\[来源|source\s*\d+|来源\s*\d+)/i;
+            const sectionTitlePattern = /(direct answer|core summary|key details|constraints|precise citations|confidence|conflict note|notes)/i;
+            const answerPattern = /^answer\s*:/i;
+            const metaPattern = /^(confidence|conflict note|notes)\s*:/i;
+            const citationPattern = /^(\[source|\[|source\s*\d+|\s*\d+)/i;
 
             blocks.forEach((el) => {
                 const text = (el.textContent || "").trim();
@@ -1726,7 +1781,7 @@
                 }
                 if (!coreMarked && answerPattern.test(text) && el.tagName.toLowerCase() === "p") {
                     el.classList.add("answer-core");
-                    const match = text.match(/^([^:：]+[:：])\s*/);
+                    const match = text.match(/^([^:]+:)\s*/);
                     if (match) {
                         el.innerHTML = el.innerHTML.replace(
                             match[0],
@@ -1736,7 +1791,7 @@
                     coreMarked = true;
                 } else if (metaPattern.test(text) && el.tagName.toLowerCase() === "p") {
                     el.classList.add("answer-meta");
-                    if (/conflict|冲突/i.test(text) && !/none|无/i.test(text)) {
+                    if (/conflict/i.test(text) && !/none/i.test(text)) {
                         el.classList.add("warning");
                     }
                 }
@@ -1753,7 +1808,7 @@
             if (typeof marked !== "undefined") {
                 html = marked.parse(text);
             } else {
-                // 如果 marked 未加载，返回纯文本
+                //  marked ,
                 html = text.replace(/\n/g, "<br>");
             }
             return enhanceAnswerPresentation(html);
@@ -1767,10 +1822,10 @@
             const minutes = Math.floor(diff / 60000);
             const hours = Math.floor(diff / 3600000);
             const days = Math.floor(diff / 86400000);
-            if (minutes < 1) return "刚刚";
-            if (minutes < 60) return `${minutes}分钟前`;
-            if (hours < 24) return `${hours}小时前`;
-            if (days < 7) return `${days}天前`;
+            if (minutes < 1) return "just now";
+            if (minutes < 60) return `${minutes} min ago`;
+            if (hours < 24) return `${hours} h ago`;
+            if (days < 7) return `${days} d ago`;
             return date.toLocaleDateString();
         }
 
@@ -1778,14 +1833,14 @@
             document.getElementById("chatMessages").innerHTML = `
             <div class="empty-state">
                 <i class="bi bi-chat-dots"></i>
-                <p style="font-size: 1.125rem; font-weight: 500;">开始提问吧！</p>
-                <p class="small text-muted">AI 助手将为您解答问题</p>
+                <p style="font-size: 1.125rem; font-weight: 500;">Start asking questions!</p>
+                <p class="small text-muted">The AI assistant will answer your questions.</p>
             </div>
         `;
         }
 
         async function clearAllSessions() {
-            if (!confirm("确定要删除你所有的会话吗？此操作不可恢复!")) return;
+            if (!confirm("Are you sure you want to delete all sessions? This action cannot be undone.")) return;
             try {
                 const response = await fetch(`/api/v1/sessions`, { method: "DELETE" });
                 const result = await response.json();
@@ -1794,15 +1849,15 @@
                     clearChatMessages();
                     await loadSessions();
                 } else {
-                    alert("删除会话失败:" + result.message);
+                    alert("Failed to delete session: " + result.message);
                 }
             } catch (error) {
-                alert("删除会话失败:" + error.message);
+                alert("Failed to delete session: " + error.message);
             }
         }
 
         async function deleteSession(sessionId) {
-            if (!confirm("确定要删除这个会话吗？此操作不可恢复!")) return;
+            if (!confirm("Are you sure you want to delete this session? This action cannot be undone.")) return;
             try {
                 const response = await fetch(`/api/v1/sessions/${sessionId}`, { method: "DELETE" });
                 const result = await response.json();
@@ -1813,10 +1868,10 @@
                     }
                     await loadSessions();
                 } else {
-                    alert("删除会话失败:" + result.message);
+                    alert("Failed to delete session: " + result.message);
                 }
             } catch (error) {
-                alert("删除会话失败:" + error.message);
+                alert("Failed to delete session: " + error.message);
             }
         }
 
@@ -1826,7 +1881,7 @@
                 sessionList.innerHTML = `
                 <div class="text-center text-muted py-5">
                     <i class="bi bi-chat-left-text" style="font-size: 2rem; opacity: 0.5;"></i>
-                    <p class="mt-2 small">暂无会话</p>
+                    <p class="mt-2 small">No sessions yet</p>
                 </div>
             `;
                 return;
@@ -1838,7 +1893,7 @@
                     <button class="session-delete" onclick="event.stopPropagation(); deleteSession('${session.id}')">
                         <i class="bi bi-x-lg"></i>
                     </button>
-                    <div class="session-title">${session.title || "新对话"}</div>
+                    <div class="session-title">${session.title || ""}</div>
                     <div class="session-time">${formatTime(session.updated_at)}</div>
                 </div>
             `,
@@ -1859,7 +1914,7 @@
                         <div class="chat-message chat-question">
                             <div class="d-flex justify-content-between align-items-start">
                                 <div class="flex-grow-1">
-                                    <strong><i class="bi bi-person-circle"></i> 问题:</strong>
+                                    <strong><i class="bi bi-person-circle"></i> Question:</strong>
                                     <div class="mt-1">${escapeHtml(msg.content)}</div>
                                 </div>
                                 <small style="opacity: 0.8;">${formatTime(msg.created_at)}</small>
@@ -1885,7 +1940,7 @@
                         <div class="chat-message chat-answer">
                             <div class="d-flex justify-content-between align-items-start">
                                 <div class="flex-grow-1">
-                                    <strong><i class="bi bi-robot"></i> 答案:</strong>
+                                    <strong><i class="bi bi-robot"></i> Answer:</strong>
                                     ${historyAnswerHtml}
                                     ${historySourcesHtml || ""}
                                 </div>
@@ -1909,13 +1964,13 @@
                     const messages = result.data.messages || [];
                     currentKbId = session.kb_id || "";
                     document.getElementById("kbSelect").value = currentKbId;
-                    updateConfigPanel();
-                    applySessionConfig(sessionId);
+                    applySessionStyle(sessionId);
+                    updateQuickPresetButtons();
                     renderMessages(messages);
                     await loadSessions();
                 }
             } catch (error) {
-                alert("加载会话失败:" + error.message);
+                alert("Failed to load session: " + error.message);
             }
         }
 
@@ -1928,7 +1983,7 @@
                     renderSessions();
                 }
             } catch (error) {
-                alert("加载会话列表失败:" + error.message);
+                alert("Failed to load session list: " + error.message);
             }
         }
 
@@ -1942,12 +1997,12 @@
                 const result = await response.json();
                 if (result.code == 200) {
                     currentSessionId = result.data.id;
-                    persistSessionConfig(currentSessionId);
+                    persistSessionStyle(currentSessionId);
                     await loadSessions();
                     await loadSession(currentSessionId);
                 }
             } catch (error) {
-                alert("创建会话失败:" + error.message);
+                alert("Failed to create session: " + error.message);
             }
         }
 
@@ -1972,7 +2027,7 @@
             questionDiv.innerHTML = `
             <div class="d-flex justify-content-between align-items-start">
                 <div class="flex-grow-1">
-                    <strong><i class="bi bi-person-circle"></i> 问题:</strong>
+                    <strong><i class="bi bi-person-circle"></i> Question:</strong>
                     <div class="mt-1">${escapeHtml(question)}</div>
                 </div>
                 <small style="opacity: 0.8;">${new Date().toLocaleTimeString()}</small>
@@ -1986,7 +2041,21 @@
             const answerContent = document.createElement("div");
             answerContent.className = "mt-2 markdown-content";
             answerContent.id = answerContentId;
-            renderThinkingState(answerContent, "正在生成答案");
+            const requestStyle = currentKbId ? currentChatStyle : "balanced";
+            const loadingMessage =
+                requestStyle === "compare"
+                    ? "Evaluating multiple retrieval strategies... This may take a moment."
+                    : "Thinking...";
+            renderThinkingState(answerContent, loadingMessage);
+            const longWaitMessage =
+                requestStyle === "accurate"
+                    ? "Still retrieving evidence... Strict accuracy mode may take 6-12s."
+                    : "Still retrieving evidence...";
+            const longWaitTimer = setTimeout(() => {
+                if (!fullAnswer && answerContent) {
+                    renderThinkingState(answerContent, longWaitMessage);
+                }
+            }, 6000);
             const modeAnswers = { vector: "", keyword: "", hybrid: "" };
             const modeSourcesMap = { vector: [], keyword: [], hybrid: [] };
             const modeMetadataMap = { vector: {}, keyword: {}, hybrid: {} };
@@ -1997,7 +2066,7 @@
             answerDiv.innerHTML = `
             <div class="d-flex justify-content-between align-items-start">
                 <div class="flex-grow-1">
-                    <strong><i class="bi bi-robot"></i> 答案:</strong>
+                    <strong><i class="bi bi-robot"></i> Answer:</strong>
                 </div>
                 <small style="opacity: 0.8;">${new Date().toLocaleTimeString()}</small>
             </div>
@@ -2022,26 +2091,25 @@
 
             try {
                 const url = currentKbId ? `/api/v1/knowledgebases/${currentKbId}/chat` : `/api/v1/chat`;
-
-                // 获取动态配置
                 const chatConfig = getCurrentChatConfig();
+                const requestPayload = {
+                    question: question,
+                    session_id: currentSessionId,
+                    stream: true,
+                    ...chatConfig,
+                };
 
                 const response = await fetch(url, {
                     method: "POST",
                     headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({
-                        question: question,
-                        session_id: currentSessionId,
-                        stream: true,
-                        ...chatConfig, // 添加动态配置参数
-                    }),
+                    body: JSON.stringify(requestPayload),
                 });
-                if (!response.ok) throw new Error("请求聊天失败");
+                if (!response.ok) throw new Error("Chat request failed");
 
                 const reader = response.body.getReader();
                 const decoder = new TextDecoder();
                 let buffer = "";
-                persistSessionConfig(currentSessionId);
+                persistSessionStyle(currentSessionId);
                 await loadSessions();
 
                 while (true) {
@@ -2060,7 +2128,7 @@
                             if (chunk.type == "start") {
                                 fullAnswer = "";
                                 resetMultiAnswerUiState();
-                                renderThinkingState(answerContent, "思考中");
+                                renderThinkingState(answerContent, loadingMessage);
                             } else if (chunk.type == "mode_start") {
                                 modeAnswers[chunk.mode] = "";
                                 modeSourcesMap[chunk.mode] = [];
@@ -2135,8 +2203,9 @@
                     }
                 }
             } catch (error) {
-                answerContent.innerHTML = `<div class="alert alert-danger"><strong>错误:</strong> ${error.message}</div>`;
+                answerContent.innerHTML = `<div class="alert alert-danger"><strong>Error:</strong> ${error.message}</div>`;
             } finally {
+                clearTimeout(longWaitTimer);
                 submitBtn.disabled = false;
             }
             scrollToBottom();
@@ -2150,10 +2219,13 @@
                 while (tempDiv.firstChild) {
                     answerDiv.appendChild(tempDiv.firstChild);
                 }
+                if (locatorActiveSourceKey) {
+                    setLocatorActiveSource(locatorActiveSourceKey);
+                }
             }
         }
 
-        function generateSourcesHTML(sources, metadata, currentKbId, title = "引用来源") {
+        function generateSourcesHTML(sources, metadata, currentKbId, title = "Sources") {
             const formatScore = (value, fallback = "--") => {
                 const num = Number(value);
                 return Number.isFinite(num) ? num.toFixed(2) : fallback;
@@ -2166,11 +2238,16 @@
                 const num = Number(value);
                 return Number.isFinite(num) ? num : fallback;
             };
-            const buildUsabilityVerdict = (modeScore = null) => {
+            const buildUsabilityVerdict = (modeScore = null, thresholds = null) => {
                 const finalScore = toNum(modeScore?.final_score, 0);
                 const qualified = modeScore?.qualified === true;
                 const isHighConfidence = modeScore?.is_high_confidence === true;
                 const quality = modeScore?.quality || {};
+                const effectiveThresholds = {
+                    groundedness: toNum(thresholds?.groundedness, 65),
+                    correctness: toNum(thresholds?.correctness, 60),
+                    answerability: toNum(thresholds?.answerability, 50),
+                };
                 const unsupportedRate = toNum(quality?.unsupported_claim_rate, 100);
                 const groundedness = toNum(quality?.groundedness, 0);
                 const correctness = toNum(quality?.correctness, 0);
@@ -2178,67 +2255,93 @@
 
                 if (isHighConfidence) {
                     return {
-                        label: "可直接使用",
-                        reason: "证据一致性与综合评分均达到高可信标准。",
+                        label: "Ready for Direct Use",
+                        reason: "High confidence across retrieval and answer quality.",
                         color: "#166534",
                     };
                 }
                 if (qualified && finalScore >= 65) {
                     const reviewReason =
                         unsupportedRate >= 20
-                            ? `无证据断言偏高(${formatPct(unsupportedRate)}%)`
-                            : `综合得分${formatScore(finalScore, "0.00")}分，建议关键点复核`;
+                            ? `High unsupported-claim rate(${formatPct(unsupportedRate)}%)`
+                            : `${formatScore(finalScore, "0.00")}: quality is acceptable but review is recommended.`;
                     return {
-                        label: "建议复核",
+                        label: "Review Recommended",
                         reason: reviewReason,
                         color: "#92400e",
                     };
                 }
-                let reason = `综合得分${formatScore(finalScore, "0.00")}分，低于可直接使用阈值`;
+                let reason = `${formatScore(finalScore, "0.00")}: score is below direct-use threshold.`;
                 if (!qualified) {
                     const blockers = [];
-                    if (groundedness < 65) blockers.push(`有据性${formatPct(groundedness)}<65`);
-                    if (correctness < 60) blockers.push(`正确性${formatPct(correctness)}<60`);
-                    if (answerability < 50) blockers.push(`可回答性${formatPct(answerability)}<50`);
-                    if (blockers.length) reason = blockers.join("，");
+                    if (groundedness < effectiveThresholds.groundedness)
+                        blockers.push(`Groundedness ${formatPct(groundedness)} < ${effectiveThresholds.groundedness}`);
+                    if (correctness < effectiveThresholds.correctness)
+                        blockers.push(`Correctness ${formatPct(correctness)} < ${effectiveThresholds.correctness}`);
+                    if (answerability < effectiveThresholds.answerability)
+                        blockers.push(`Answerability ${formatPct(answerability)} < ${effectiveThresholds.answerability}`);
+                    if (blockers.length) reason = blockers.join("; ");
                 }
                 return {
-                    label: "不可直接使用",
+                    label: "Not Ready for Direct Use",
                     reason,
                     color: "#b91c1c",
                 };
             };
-            const finalConfidence = formatScore(metadata?.final_confidence ?? 0, "0.00");
-            const qaScore = formatScore(metadata?.answer_evaluation?.final_score ?? metadata?.final_confidence, "--");
+            const appliedThresholds = metadata?.quality_evaluation?.applied_thresholds || {
+                groundedness: 65,
+                correctness: 60,
+                answerability: 50,
+            };
+            const finalConfidence = formatScore(
+                metadata?.quality_evaluation?.final_confidence_score ?? metadata?.final_confidence ?? 0,
+                "0.00"
+            );
+            const qaScore = formatScore(
+                metadata?.quality_evaluation?.final_confidence_score ??
+                    metadata?.answer_evaluation?.final_score ??
+                    metadata?.final_confidence,
+                "--"
+            );
             const answerConfidence = formatScore(metadata?.answer_evaluation?.quality?.overall, "--");
-            const usabilityVerdict = buildUsabilityVerdict(metadata?.answer_evaluation);
-            const supplementalTriggered = metadata?.supplemental_retrieval_triggered ? "是" : "否";
+            const usabilityVerdict = buildUsabilityVerdict(metadata?.answer_evaluation, appliedThresholds);
+            const supplementalTriggeredBool =
+                metadata?.retrieval_metrics?.supplemental_retrieval_triggered ??
+                metadata?.supplemental_retrieval_triggered ??
+                false;
+            const supplementalTriggered = supplementalTriggeredBool ? "Yes" : "No";
+            const accuracyProfileAppliedBool =
+                metadata?.execution_profile?.accuracy_profile_applied ??
+                metadata?.accuracy_profile_applied ??
+                false;
+            const accuracyProfileApplied = accuracyProfileAppliedBool ? "Yes" : "No";
             const asScore = (v) => Number(v ?? 0).toFixed(2);
             const sourceCount = Array.isArray(sources) ? sources.length : 0;
             const modeMap = {
-                vector: "向量检索",
-                keyword: "BM25检索",
-                hybrid: "混合检索",
-                agentic: "Agentic检索",
+                vector: "Vector Retrieval",
+                keyword: "BM25",
+                hybrid: "Hybrid Retrieval",
+                agentic: "Agentic",
             };
             const retrievalMode =
                 metadata?.retrieval_mode ||
                 metadata?.retrieval_profile?.effective_mode ||
                 metadata?.retrieval_profile?.requested_mode ||
                 "";
-            const retrievalModeLabel = modeMap[retrievalMode] || retrievalMode || "未知";
+            const retrievalModeLabel = modeMap[retrievalMode] || retrievalMode || "Unknown";
             const observabilitySummaryHtml = `
                 <div class="mb-3 p-2" style="border: 1px solid var(--border-color); border-radius: 10px; background: rgba(255,255,255,0.03);">
                     <div class="mb-2" style="padding: 8px 10px; border-radius: 8px; background: ${usabilityVerdict.color}; color: #fff;">
-                        <div class="fw-semibold">可用性结论: ${usabilityVerdict.label}</div>
+                        <div class="fw-semibold">Usability Verdict: ${usabilityVerdict.label}</div>
                         <div class="small" style="opacity: 0.92;">${usabilityVerdict.reason}</div>
                     </div>
                     <div class="d-flex flex-wrap gap-2">
-                        <span class="badge" style="background: var(--accent-gradient); color: #fff;">检索模式: ${retrievalModeLabel}</span>
-                        <span class="badge" style="background: var(--primary-gradient); color: #fff;">补检索触发: ${supplementalTriggered}</span>
-                        <span class="badge" style="background: #0f766e; color: #fff;">问答得分: ${qaScore}</span>
-                        <span class="badge" style="background: #1d4ed8; color: #fff;">答案可信度: ${answerConfidence}</span>
-                        <span class="badge" style="background: var(--success-gradient); color: #fff;">最终置信度: ${finalConfidence}</span>
+                        <span class="badge" style="background: var(--accent-gradient); color: #fff;">Retrieval Mode: ${retrievalModeLabel}</span>
+                        <span class="badge" style="background: var(--primary-gradient); color: #fff;">Supplemental Retrieval Triggered: ${supplementalTriggered}</span>
+                        <span class="badge" style="background: #0369a1; color: #fff;">Accuracy Profile Applied: ${accuracyProfileApplied}</span>
+                        <span class="badge" style="background: #0f766e; color: #fff;">QA Score: ${qaScore}</span>
+                        <span class="badge" style="background: #1d4ed8; color: #fff;">Answer Confidence: ${answerConfidence}</span>
+                        <span class="badge" style="background: var(--success-gradient); color: #fff;">Final Confidence: ${finalConfidence}</span>
                     </div>
                 </div>
             `;
@@ -2252,44 +2355,59 @@
                         const fusion_score = source.fusion_score ?? source.rrf_score;
                         const sourceConfidence = source.confidence ?? 0;
                         const sourceModeRaw = source.retrieval_mode || source.retrieval_type || "";
-                        const sourceMode = modeMap[sourceModeRaw] || sourceModeRaw || "未知";
+                        const sourceMode = modeMap[sourceModeRaw] || sourceModeRaw || "Unknown";
                         const doc_name = source.doc_name;
                         const content = source.content;
+                        const sourceDocId = String(source.doc_id || "").trim();
+                        const sourceChunkId = String(source.chunk_id || "").trim();
+                        const canLocate = !!(sourceDocId && sourceChunkId);
+                        const sourceKey = locatorSourceKey(sourceDocId, sourceChunkId);
+                        const activeClass = canLocate && sourceKey === locatorActiveSourceKey ? "active" : "";
                         const compactContent = String(content || "").replace(/\s+/g, " ").trim();
                         const shouldCollapse = compactContent.length > 180;
 
-                        scores.push(`<span class="badge" style="background: #475569; color: white;">检索模式:${sourceMode}</span>`);
-                        scores.push(`<span class="badge" style="background: #0ea5e9; color: white;">置信度:${asScore(sourceConfidence)}</span>`);
-                        scores.push(`<span class="badge" style="background: var(--accent-gradient); color: white;">向量:${asScore(vector_score)}</span>`);
+                        scores.push(`<span class="badge" style="background: #475569; color: white;">Retrieval Mode:${sourceMode}</span>`);
+                        scores.push(`<span class="badge" style="background: #0ea5e9; color: white;">:${asScore(sourceConfidence)}</span>`);
+                        scores.push(`<span class="badge" style="background: var(--accent-gradient); color: white;">:${asScore(vector_score)}</span>`);
                         scores.push(`<span class="badge" style="background: var(--success-gradient); color: white;">BM25:${asScore(bm25_score)}</span>`);
-                        scores.push(`<span class="badge" style="background: var(--primary-gradient); color: white;">融合:${asScore(fusion_score)}</span>`);
-                        scores.push(`<span class="badge" style="background: var(--danger-gradient); color: white;">重排序:${asScore(rerank_score)}</span>`);
+                        scores.push(`<span class="badge" style="background: var(--primary-gradient); color: white;">:${asScore(fusion_score)}</span>`);
+                        scores.push(`<span class="badge" style="background: var(--danger-gradient); color: white;">:${asScore(rerank_score)}</span>`);
 
                         return `
-                    <div class="source-item">
+                    <div class="source-item ${activeClass}">
                         <div class="fw-bold mb-2" style="color: var(--text-primary);">
-                            <i class="bi bi-file-earmark"></i> ${idx + 1}. ${doc_name || "未知文档"}
+                            <i class="bi bi-file-earmark"></i> ${idx + 1}. ${doc_name || "Unknown document"}
                         </div>
                         <div class="mb-2 d-flex flex-wrap gap-1">
-                            ${scores.length > 0 ? scores.join("") : '<span class="text-muted small">暂无分数信息</span>'}
+                            ${scores.length > 0 ? scores.join("") : '<span class="text-muted small">No score information</span>'}
                         </div>
                         <div class="small" style="color: var(--text-secondary);">
-                            <strong>分块内容：</strong>
-                            <div class="source-snippet ${shouldCollapse ? "collapsed" : ""}">
-                                ${escapeHtml(content || "")}
-                            </div>
-                            ${shouldCollapse ? '<button type="button" class="source-toggle-btn" data-source-toggle="1" aria-expanded="false">展开</button>' : ""}
+                            <strong>Chunk Content:</strong>
+                            <button
+                                type="button"
+                                class="source-snippet-btn"
+                                data-source-locate="${canLocate ? "1" : "0"}"
+                                data-doc-id="${escapeHtml(sourceDocId)}"
+                                data-chunk-id="${escapeHtml(sourceChunkId)}"
+                                ${canLocate ? "" : 'disabled aria-disabled="true"'}
+                            >
+                                <div class="source-snippet ${shouldCollapse ? "collapsed" : ""}">
+                                    ${escapeHtml(content || "")}
+                                </div>
+                            </button>
+                            ${canLocate ? '<div class="source-locate-tip">Click snippet to locate in right panel</div>' : '<div class="source-locate-tip text-muted">Locator unavailable for this source</div>'}
+                            ${shouldCollapse ? '<button type="button" class="source-toggle-btn" data-source-toggle="1" aria-expanded="false">Expand</button>' : ""}
                         </div>
                     </div>
                 `;
                     })
-                    .join("") ?? "未检索到来源文档";
+                    .join("") ?? "No source documents retrieved";
 
             return `
             <div class="mt-3 p-3 source-block" style="background: var(--glass-bg); border-radius: var(--border-radius); border: 1px solid var(--border-color);">
                 <div class="d-flex justify-content-between align-items-center gap-2">
-                    <strong><i class="bi bi-link-45deg"></i> ${title} (${sourceCount} 个):</strong>
-                    <button type="button" class="source-toggle-btn source-group-toggle-btn" data-sources-toggle="1" aria-expanded="false">展开</button>
+                    <strong><i class="bi bi-link-45deg"></i> ${title} (${sourceCount} ):</strong>
+                    <button type="button" class="source-toggle-btn source-group-toggle-btn" data-sources-toggle="1" aria-expanded="false">Expand</button>
                 </div>
                 <div class="source-group-body" hidden>
                     ${observabilitySummaryHtml}
@@ -2303,7 +2421,7 @@
 
         function generateGroupedSourcesHTML(sources, currentKbId) {
             if (!Array.isArray(sources) || sources.length === 0) return "";
-            return generateSourcesHTML(sources, {}, currentKbId, "引用来源");
+            return generateSourcesHTML(sources, {}, currentKbId, "Sources");
         }
 
         function buildHistoryMultiModePayload(message) {
@@ -2330,9 +2448,9 @@
         }
 
         function parseBestModeFromContent(content) {
-            const match = /##\s*推荐模式[:：]\s*(向量检索|BM25检索|混合检索)/.exec(content || "");
+            const match = /##\s*Recommended Mode:\s*(Vector Retrieval|BM25|Hybrid Retrieval)/.exec(content || "");
             if (!match) return null;
-            const labelToMode = { 向量检索: "vector", BM25检索: "keyword", 混合检索: "hybrid" };
+            const labelToMode = { "Vector Retrieval": "vector", BM25: "keyword", "Hybrid Retrieval": "hybrid" };
             return labelToMode[match[1]] || null;
         }
 
@@ -2340,8 +2458,8 @@
             const answers = { vector: "", keyword: "", hybrid: "" };
             if (!content) return answers;
 
-            const pattern = /###\s*(向量检索|BM25检索|混合检索)\s*\n\n([\s\S]*?)(?=\n\n###\s*(?:向量检索|BM25检索|混合检索)\s*\n\n|$)/g;
-            const labelToMode = { 向量检索: "vector", BM25检索: "keyword", 混合检索: "hybrid" };
+            const pattern = /###\s*(Vector Retrieval|BM25|Hybrid Retrieval)\s*\n\n([\s\S]*?)(?=\n\n###\s*(?:Vector Retrieval|BM25|Hybrid Retrieval)\s*\n\n|$)/g;
+            const labelToMode = { "Vector Retrieval": "vector", BM25: "keyword", "Hybrid Retrieval": "hybrid" };
             let matched = false;
             let m;
             while ((m = pattern.exec(content)) !== null) {
@@ -2357,11 +2475,7 @@
 
         document.addEventListener("DOMContentLoaded", function () {
             loadSessions();
-            loadSystemSettings(); // 加载系统配置
-            initConfigSyncControls();
             updateQuickPresetButtons();
-            // 默认收起模型配置
-            toggleConfigSidebar(true);
             if (typeof marked !== "undefined") {
                 marked.setOptions({
                     breaks: true,
@@ -2370,6 +2484,23 @@
                     mangle: false,
                 });
             }
+            setLocatorPanelOpen(false);
+            renderLocatorIdle();
+            const locatorCloseBtn = document.getElementById("locatorPanelCloseBtn");
+            locatorCloseBtn?.addEventListener("click", function () {
+                closeLocatorPanel();
+            });
+            const sourcePreviewBody = document.getElementById("sourcePreviewBody");
+            sourcePreviewBody?.addEventListener("click", function (event) {
+                const retryBtn = event.target.closest("[data-locator-retry]");
+                if (retryBtn && locatorLastPayload?.docId && locatorLastPayload?.chunkId) {
+                    fetchAndRenderChunkLocator(
+                        locatorLastPayload.docId,
+                        locatorLastPayload.chunkId,
+                        locatorLastPayload.sourceKey || locatorSourceKey(locatorLastPayload.docId, locatorLastPayload.chunkId)
+                    );
+                }
+            });
             document.addEventListener("click", function (event) {
                 const dropdown = document.getElementById("quickPresetDropdown");
                 if (!dropdown) return;
@@ -2388,7 +2519,7 @@
                     const nextExpanded = !isExpanded;
                     bodyEl.hidden = !nextExpanded;
                     sourcesToggleBtn.setAttribute("aria-expanded", nextExpanded ? "true" : "false");
-                    sourcesToggleBtn.textContent = nextExpanded ? "收起" : "展开";
+                    sourcesToggleBtn.textContent = nextExpanded ? "Collapse" : "Expand";
                     return;
                 }
 
@@ -2401,7 +2532,16 @@
                     const nextExpanded = !isExpanded;
                     snippetEl.classList.toggle("collapsed", !nextExpanded);
                     sourceToggleBtn.setAttribute("aria-expanded", nextExpanded ? "true" : "false");
-                    sourceToggleBtn.textContent = nextExpanded ? "收起" : "展开";
+                    sourceToggleBtn.textContent = nextExpanded ? "Collapse" : "Expand";
+                    return;
+                }
+
+                const sourceLocateBtn = event.target.closest("[data-source-locate='1']");
+                if (sourceLocateBtn) {
+                    const docId = sourceLocateBtn.getAttribute("data-doc-id");
+                    const chunkId = sourceLocateBtn.getAttribute("data-chunk-id");
+                    const sourceKey = locatorSourceKey(docId, chunkId);
+                    fetchAndRenderChunkLocator(docId, chunkId, sourceKey);
                     return;
                 }
 
@@ -2433,222 +2573,39 @@
 
         async function onKbChange() {
             currentKbId = document.getElementById("kbSelect").value;
-            persistSessionConfig(currentSessionId);
+            if (!currentKbId) {
+                currentChatStyle = "balanced";
+            }
+            persistSessionStyle(currentSessionId);
             if (currentSessionId) {
                 await createNewSession();
             }
-            // 切换配置面板显示
-            updateConfigPanel();
             toggleQuickPresetPanel(false);
+            updateQuickPresetButtons();
             document.getElementById("submitBtn").disabled = false;
         }
-
-        // 更新配置面板显示
-        function updateConfigPanel(skipPresetSync = false) {
-            const simpleConfig = document.getElementById("simpleChatConfig");
-            const ragConfig = document.getElementById("ragChatConfig");
-            const vectorConfigRow = document.getElementById("vectorConfigRow");
-            const keywordConfigRow = document.getElementById("keywordConfigRow");
-            const retrievalMode = document.getElementById("retrievalMode");
-
-            if (currentKbId) {
-                // 选择了知识库，显示 RAG 配置
-                simpleConfig.style.display = "none";
-                ragConfig.style.display = "block";
-
-                // 根据检索模式显示不同配置
-                if (retrievalMode.value === "vector") {
-                    vectorConfigRow.style.display = "flex";
-                    keywordConfigRow.style.display = "none";
-                } else if (retrievalMode.value === "keyword") {
-                    vectorConfigRow.style.display = "none";
-                    keywordConfigRow.style.display = "flex";
-                } else if (retrievalMode.value === "hybrid") {
-                    vectorConfigRow.style.display = "flex";
-                    keywordConfigRow.style.display = "none";
-                } else if (retrievalMode.value === "agentic") {
-                    vectorConfigRow.style.display = "flex";
-                    keywordConfigRow.style.display = "flex";
-                } else if (retrievalMode.value === "all") {
-                    vectorConfigRow.style.display = "flex";
-                    keywordConfigRow.style.display = "flex";
-                }
-                if (!skipPresetSync) {
-                    setChatPresetCustom();
-                }
-            } else {
-                // 未选择知识库，显示普通聊天配置
-                simpleConfig.style.display = "block";
-                ragConfig.style.display = "none";
-            }
-            updateQuickPresetButtons();
-        }
-
-        // 监听检索模式变化
-        document.getElementById("retrievalMode")?.addEventListener("change", function () {
-            updateConfigPanel();
-            onChatConfigChanged();
-        });
-        document.getElementById("retrievalPreset")?.addEventListener("change", function () {
-            applyChatRetrievalPreset();
-        });
-
-        function initConfigSyncControls() {
-            const toggle = document.getElementById("autoSaveConfigToggle");
-            autoSaveConfig = localStorage.getItem(AUTO_SAVE_CONFIG_KEY) === "1";
-            toggle.checked = autoSaveConfig;
-            toggle.addEventListener("change", function () {
-                autoSaveConfig = toggle.checked;
-                localStorage.setItem(AUTO_SAVE_CONFIG_KEY, autoSaveConfig ? "1" : "0");
-                updateConfigStatusText();
-                if (autoSaveConfig) {
-                    onChatConfigChanged();
-                }
-            });
-            bindConfigInputs();
-            updateConfigStatusText();
-        }
-
-        function bindConfigInputs() {
-            const inputIds = ["temperature", "ragTemperature", "retrievalMode", "retrievalPreset", "topK", "vectorThreshold", "vectorWeight", "keywordThreshold"];
-            inputIds.forEach((id) => {
-                const el = document.getElementById(id);
-                if (!el) return;
-                const eventName = el.tagName === "SELECT" ? "change" : "input";
-                el.addEventListener(eventName, onChatConfigChanged);
-            });
-        }
-
-        function onChatConfigChanged() {
-            updateConfigStatusText();
-            persistSessionConfig(currentSessionId);
-            if (!autoSaveConfig) return;
-            if (autoSaveTimer) clearTimeout(autoSaveTimer);
-            autoSaveTimer = setTimeout(() => {
-                saveChatConfigAsDefault(true);
-            }, 500);
-        }
-
-        function updateConfigStatusText() {
-            const statusEl = document.getElementById("configStatusText");
-            if (!statusEl) return;
-            const isDirty = isChatConfigDifferentFromSystem();
-            if (autoSaveConfig) {
-                statusEl.textContent = "当前：自动记住调整（会同步为系统默认）";
-            } else if (isDirty) {
-                statusEl.textContent = "当前：会话临时值（未保存）";
-            } else {
-                statusEl.textContent = "当前：系统默认值";
-            }
-        }
-
-        function getSettingsPayloadFromChat() {
-            return {
-                llm_temperature: currentKbId ? parseFloat(document.getElementById("ragTemperature").value) || 0.7 : parseFloat(document.getElementById("temperature").value) || 0.7,
-                retrieval_mode: document.getElementById("retrievalMode").value,
-                top_k: parseInt(document.getElementById("topK").value) || 15,
-                vector_threshold: parseFloat(document.getElementById("vectorThreshold").value) || 0.05,
-                vector_weight: parseFloat(document.getElementById("vectorWeight").value) || 0.3,
-                keyword_threshold: parseFloat(document.getElementById("keywordThreshold").value) || 0.5,
-            };
-        }
-
-        function isChatConfigDifferentFromSystem() {
-            if (!systemSettingsCache) return false;
-            const payload = getSettingsPayloadFromChat();
-            const base = {
-                llm_temperature: parseFloat(systemSettingsCache.llm_temperature || 0.7),
-                retrieval_mode: systemSettingsCache.retrieval_mode || "hybrid",
-                top_k: parseInt(systemSettingsCache.top_k || 15),
-                vector_threshold: parseFloat(systemSettingsCache.vector_threshold || 0.05),
-                vector_weight: parseFloat(systemSettingsCache.vector_weight || 0.3),
-                keyword_threshold: parseFloat(systemSettingsCache.keyword_threshold || 0.5),
-            };
-            return (
-                payload.llm_temperature !== base.llm_temperature ||
-                payload.retrieval_mode !== base.retrieval_mode ||
-                payload.top_k !== base.top_k ||
-                payload.vector_threshold !== base.vector_threshold ||
-                payload.vector_weight !== base.vector_weight ||
-                payload.keyword_threshold !== base.keyword_threshold
-            );
-        }
-
-        async function saveChatConfigAsDefault(silent = false) {
-            try {
-                const payload = getSettingsPayloadFromChat();
-                const response = await fetch("/api/v1/settings", {
-                    method: "PUT",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify(payload),
-                });
-                const result = await response.json();
-                if (!response.ok || result.code !== 200) {
-                    throw new Error(result.message || "保存失败");
-                }
-                systemSettingsCache = { ...(systemSettingsCache || {}), ...payload };
-                updateConfigStatusText();
-                if (!silent) {
-                    alert("已保存为系统默认配置");
-                }
-            } catch (error) {
-                if (!silent) {
-                    alert("保存默认配置失败: " + error.message);
-                } else {
-                    console.error("自动保存配置失败:", error);
-                }
-            }
-        }
-
-        // 加载系统配置
-        async function loadSystemSettings() {
-            try {
-                const response = await fetch("/api/v1/settings");
-                const result = await response.json();
-                if (result.code == 200) {
-                    const settings = result.data;
-                    systemSettingsCache = settings;
-
-                    // 填充普通聊天配置
-                    document.getElementById("temperature").value = settings.llm_temperature || "0.7";
-
-                    // 填充 RAG 配置
-                    document.getElementById("ragTemperature").value = settings.llm_temperature || "0.7";
-                    document.getElementById("retrievalMode").value = settings.retrieval_mode || "hybrid";
-                    document.getElementById("topK").value = settings.top_k || "15";
-                    document.getElementById("vectorThreshold").value = settings.vector_threshold || "0.05";
-                    document.getElementById("vectorWeight").value = settings.vector_weight || "0.3";
-                    document.getElementById("keywordThreshold").value = settings.keyword_threshold || "0.5";
-                    document.getElementById("retrievalPreset").value = inferChatPresetFromForm();
-                    updateChatPresetHint();
-
-                    updateConfigPanel();
-                    updateConfigStatusText();
-                }
-            } catch (error) {
-                console.error("加载系统配置失败:", error);
-            }
-        }
-
-        // 获取当前聊天配置
         function getCurrentChatConfig() {
-            if (currentKbId) {
-                // RAG 聊天配置
-                return {
-                    temperature: parseFloat(document.getElementById("ragTemperature").value) || 0.7,
-                    retrieval_mode: document.getElementById("retrievalMode").value,
-                    top_k: parseInt(document.getElementById("topK").value) || 15,
-                    vector_threshold: parseFloat(document.getElementById("vectorThreshold").value) || 0.05,
-                    vector_weight: parseFloat(document.getElementById("vectorWeight").value) || 0.3,
-                    keyword_threshold: parseFloat(document.getElementById("keywordThreshold").value) || 0.5,
-                };
-            } else {
-                // 普通聊天配置
-                return {
-                    temperature: parseFloat(document.getElementById("temperature").value) || 0.7,
-                };
+            const styleKey = currentKbId ? currentChatStyle : "balanced";
+            const currentStyleConfig = STYLE_PROFILE_MAP[styleKey] || STYLE_PROFILE_MAP.balanced;
+            const payload = {
+                temperature: currentStyleConfig.temperature,
+            };
+            if (!currentKbId) {
+                return payload;
             }
+            if (currentStyleConfig.is_compare_mode) {
+                payload.is_compare_mode = true;
+                payload.retrieval_mode = "all";
+                payload.chat_style = styleKey;
+                return payload;
+            }
+            payload.chat_style = currentStyleConfig.chat_style || styleKey;
+            payload.retrieval_mode = currentStyleConfig.retrieval_mode;
+            payload.top_k = currentStyleConfig.top_k;
+            payload.vector_threshold = currentStyleConfig.vector_threshold;
+            payload.keyword_threshold = currentStyleConfig.keyword_threshold;
+            payload.vector_weight = currentStyleConfig.vector_weight;
+            return payload;
         }
     </script>
     {% endblock %}
-</div>

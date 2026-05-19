@@ -17,25 +17,25 @@ class LocalReranker(BaseReranker):
     def __init__(self, model_name: str = DEFAULT_RERANKER_MODEL):
         self.model_name = model_name
         self.reranker = CrossEncoder(self.model_name)
-        logger.info(f"CrossEncoder重排序模型已加载: {self.model_name}")
+        logger.info(f"CrossEncoder: {self.model_name}")
 
     def rerank(self, query, documents, top_k):
         if not documents:
             return []
         top_k = top_k or len(documents)
         try:
-            # 构建输入对，每个文档和查询组成一组
+            # ,documents
             pairs = [[query, doc.page_content] for doc in documents]
-            # 用cross-encoder这个模型计算每个对的相关性分数
+            # cross-encoder
             scores = self.reranker.predict(pairs)
-            # 把分数转成列表
+            # 
             scores = list(scores)
             scores_float = [float(score) for score in scores]
-            # 计算分数是最小值
+            # 
             min_score = min(scores_float) if scores_float else 0.0
-            # 计算分数中的最大值
+            # 
             max_score = max(scores_float) if scores_float else 1.0
-            # 对分数进行归一化
+            # 
             normalized_scores = [
                 (
                     (score - min_score) / (max_score - min_score)
@@ -49,17 +49,17 @@ class LocalReranker(BaseReranker):
                 for doc, score in zip(documents, normalized_scores)
             ]
             doc_scores.sort(key=lambda x: x[1], reverse=True)
-            logger.info(f"CrossEncoder重排序：已经重排序了{len(doc_scores)}个文档")
+            logger.info("CrossEncoder reranked %s documents", len(doc_scores))
             return doc_scores[:top_k]
         except Exception as e:
-            logger.error(f"CrossEncoder重排序出错:{str(e)}")
+            logger.error(f"CrossEncoder:{str(e)}")
             return [(doc, 0.5) for doc in documents[:top_k]]
 
 
 class RerankFactory:
     @staticmethod
     def _resolve_model_name(settings) -> str:
-        # 优先级: settings > 环境变量 > 默认模型
+        # : settings >  > 
         if isinstance(settings, dict):
             for key in ("reranker_model_name", "rerank_model_name"):
                 value = str(settings.get(key, "") or "").strip()
@@ -76,5 +76,5 @@ class RerankFactory:
             model_name = RerankFactory._resolve_model_name(settings)
             return LocalReranker(model_name=model_name)
         except Exception as e:
-            logger.error(f"初始化重排序模型失败，已自动降级为不启用重排序: {str(e)}")
+            logger.error("Failed to initialize reranker: %s", str(e))
             return None

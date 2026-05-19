@@ -15,9 +15,9 @@ logger = get_logger(__name__)
 
 class ChatSessionService(BaseService[ChatSession]):
     _MODE_LABEL_TO_KEY = {
-        "向量检索": "vector",
-        "BM25检索": "keyword",
-        "混合检索": "hybrid",
+        "Vector Retrieval": "vector",
+        "BM25": "keyword",
+        "Hybrid Retrieval": "hybrid",
     }
 
     def _parse_multi_mode_answers_from_content(self, content):
@@ -25,7 +25,7 @@ class ChatSessionService(BaseService[ChatSession]):
         if not content:
             return answers
         pattern = re.compile(
-            r"###\s*(向量检索|BM25检索|混合检索)\s*\n\n([\s\S]*?)(?=\n\n###\s*(?:向量检索|BM25检索|混合检索)\s*\n\n|$)"
+            r"###\s*(Vector Retrieval|BM25|Hybrid Retrieval)\s*\n\n([\s\S]*?)(?=\n\n###\s*(?:Vector Retrieval|BM25|Hybrid Retrieval)\s*\n\n|$)"
         )
         matched = False
         for match in pattern.finditer(content):
@@ -67,12 +67,12 @@ class ChatSessionService(BaseService[ChatSession]):
     def create_session(self, user_id, kb_id=None, title=None):
         with self.transaction() as session:
             if not title:
-                title = "新对话"
+                title = ""
             chat_session = ChatSession(user_id=user_id, title=title, kb_id=kb_id)
             session.add(chat_session)
             session.flush()
             session.refresh(chat_session)
-            self.logger.info(f"已经创建聊天会话:{chat_session.id},用户ID:{user_id}")
+            self.logger.info(f"Chat Sessions:{chat_session.id},UserID:{user_id}")
             return chat_session.to_dict()
 
     def list_sessions(self, user_id, page=1, page_size=100):
@@ -87,7 +87,7 @@ class ChatSessionService(BaseService[ChatSession]):
 
     def delete_session(self, session_id, user_id):
         with self.transaction() as session:
-            # TODO 应该先删除会话下面的消息再删除此会话
+            # TODO DeleteDelete
             chat_session = (
                 session.query(ChatSession)
                 .filter_by(id=session_id, user_id=user_id)
@@ -96,13 +96,13 @@ class ChatSessionService(BaseService[ChatSession]):
             if not chat_session:
                 return False
             session.delete(chat_session)
-            self.logger.info(f"删除会话{session_id}成功")
+            self.logger.info(f"Delete{session_id}")
             return True
 
     def delete_all_session(self, user_id):
         with self.transaction() as session:
             count = session.query(ChatSession).filter_by(user_id=user_id).delete()
-            self.logger.info(f"已经删除了用户{user_id}的个{count}聊天会话")
+            self.logger.info(f"DeleteUser{user_id}{count}Chat Sessions")
             return count
 
     def get_messages(self, session_id, user_id):
@@ -115,7 +115,7 @@ class ChatSessionService(BaseService[ChatSession]):
                 )
                 if not chat_session:
                     return []
-            # 查询此对话的历史消息
+            # 
             messages = (
                 session.query(ChatMessage)
                 .filter_by(session_id=session_id)
@@ -143,20 +143,20 @@ class ChatSessionService(BaseService[ChatSession]):
 
     def add_message(self, session_id, role, content, sources=None):
         with self.transaction() as session:
-            # 构建新的消息对象
+            # 
             sources_str = json.dumps(sources) if sources is not None else None
             message = ChatMessage(
                 session_id=session_id, role=role, content=content, sources=sources_str
             )
             session.add(message)
-            # 查询出当前的会话对象
+            # Current
             chat_session = session.query(ChatSession).filter_by(id=session_id).first()
             if chat_session:
-                # 更新会话的更新时间
+                # Updated Time
                 chat_session.updated_at = datetime.now()
-                # 如果是此消息的用户角色是用户的话,并且此对话标题为空或者是新对话,说明还没有设置标题
+                # UserUser,or,NotesSettings
                 if role == "user" and (
-                    not chat_session.title or chat_session.title == "新对话"
+                    not chat_session.title or chat_session.title == ""
                 ):
                     title = content[:30] + ("..." if len(content) > 30 else "")
                     chat_session.title = title

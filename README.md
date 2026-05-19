@@ -4,7 +4,7 @@
 
 ## 功能特性
 
-- 📄 支持多种文档格式上传（PDF、DOCX、TXT、MD）
+- 📄 支持多种文档格式上传（PDF、DOCX、XLSX、PPTX、TXT、MD、CSV）
 - 🗄️ 支持本地存储和 MinIO 对象存储
 - 🔍 支持多种向量数据库（Chroma、Milvus）
 - 🤖 支持多种 LLM 模型（DeepSeek、OpenAI、Ollama）

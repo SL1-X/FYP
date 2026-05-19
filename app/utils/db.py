@@ -20,30 +20,30 @@ def get_database_url():
         f"@{Config.DB_HOST}:{Config.DB_PORT}/{Config.DB_NAME}?charset={Config.DB_CHARSET}"
     )
 
-# 创建数据库的连接引擎
+# 
 engine = create_engine(
-    get_database_url(),  # 数据库的连接地址URL
-    poolclass=QueuePool,  # 数据库连接池
-    pool_size=10,  # 数据库连接池中的最大连接数
-    max_overflow=20,  # 允许 最大溢出连接 数量为20
-    pool_pre_ping=True,  # 连接每次获取 前先检查可用性
-    pool_recycle=3600,  # 3600秒如果不使用回收连接
-    echo=False,  # 不输出SQL日志
+    get_database_url(),  # URL
+    poolclass=QueuePool,  # 
+    pool_size=10,  # 
+    max_overflow=20,  #   20
+    pool_pre_ping=True,  #  
+    pool_recycle=3600,  # 3600Using 
+    echo=False,  # SQL
 )
 
-# 创建会话工厂，用于生成会话session对象
+# ,session
 Session = sessionmaker(bind=engine, autocommit=False, autoflush=False)
 
 
 @contextmanager
 def db_session():
-    # 创建会话的实例
+    # 
     session = Session()
     try:
-        # 将session交给调用方使用
+        # sessionUsing 
         yield session
     except Exception as e:
-        logger.error(f"数据库会话错误:{e}")
+        logger.error(f"Database session error: {e}")
         raise
     finally:
         session.close()
@@ -51,20 +51,20 @@ def db_session():
 
 @contextmanager
 def db_transaction():
-    # 创建会话的实例
+    # 
     session = Session()
     try:
-        # 将session交给调用方使用
+        # sessionUsing 
         yield session
-        # 事务正常结束可以自动提交
+        # 
         session.commit()
     except SQLAlchemyError as e:
         session.rollback()
-        logger.error(f"数据库事务错误:{e}")
+        logger.error(f"Database transaction error: {e}")
         raise
     except Exception as e:
         session.rollback()
-        logger.error(f"数据库会话错误:{e}")
+        logger.error(f"Database session error: {e}")
         raise
     finally:
         session.close()
@@ -72,11 +72,11 @@ def db_transaction():
 
 def init_db():
     try:
-        # 使用引擎来创建数据库的表结构
+        # Using 
         Base.metadata.create_all(engine)
         _ensure_settings_agentic_columns()
     except Exception as e:
-        logger.error(f"初始化数据库失败:{e}")
+        logger.error(f"Failed to initialize database: {e}")
         raise
 
 
@@ -96,11 +96,15 @@ def _ensure_settings_agentic_columns():
             alter_sql.append(
                 "ALTER TABLE settings ADD COLUMN agentic_max_iters INT NULL DEFAULT 2"
             )
+        if "language" not in columns:
+            alter_sql.append(
+                "ALTER TABLE settings ADD COLUMN language VARCHAR(16) NULL DEFAULT 'en'"
+            )
         if not alter_sql:
             return
         with engine.begin() as conn:
             for sql in alter_sql:
                 conn.execute(text(sql))
-        logger.info("settings 表已自动补齐 agentic 配置列")
+        logger.info("Missing settings columns were auto-added")
     except Exception as e:
-        logger.warning(f"自动补齐 settings 表字段失败: {e}")
+        logger.warning(f"Failed to auto-add settings columns:  {e}")

@@ -15,7 +15,7 @@ class EmailService:
 
     def send_html_email(self, to_email, subject, html_content):
         if not self.is_configured():
-            raise ValueError("邮件服务未配置，请先设置 SMTP_HOST 和 SMTP_FROM_EMAIL")
+            raise ValueError("Email service is not configured. Set SMTP_HOST and SMTP_FROM_EMAIL.")
 
         msg = MIMEText(html_content, "html", "utf-8")
         msg["Subject"] = Header(subject, "utf-8")
@@ -34,7 +34,7 @@ class EmailService:
             if Config.SMTP_USER:
                 server.login(Config.SMTP_USER, Config.SMTP_PASSWORD)
             server.sendmail(Config.SMTP_FROM_EMAIL, [to_email], msg.as_string())
-            self.logger.info(f"重置密码邮件发送成功: {to_email}")
+            self.logger.info("Password reset email sent to %s", to_email)
         finally:
             server.quit()
 

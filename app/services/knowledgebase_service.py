@@ -19,21 +19,21 @@ class KnowledgebaseService(BaseService[Knowledgebase]):
         if mode in {"auto", "system"}:
             return self.AUTO_CHUNK_SENTINEL, self.AUTO_CHUNK_SENTINEL, "auto"
         if mode != "manual":
-            raise ValueError("chunk_mode 仅支持 auto 或 manual")
+            raise ValueError("chunk_mode must be either 'auto' or 'manual'")
 
         try:
             size = int(chunk_size)
             overlap = int(chunk_overlap)
         except (TypeError, ValueError) as exc:
-            raise ValueError("手动分块模式需要合法的分块大小和重叠参数") from exc
+            raise ValueError("Chunk size and overlap must be integers") from exc
 
         if size < self.MANUAL_CHUNK_MIN or size > self.MANUAL_CHUNK_MAX:
             raise ValueError(
-                f"分块大小需在 {self.MANUAL_CHUNK_MIN}-{self.MANUAL_CHUNK_MAX} 之间"
+                f"Chunk size must be within {self.MANUAL_CHUNK_MIN}-{self.MANUAL_CHUNK_MAX}"
             )
         if overlap < 0 or overlap > min(self.MANUAL_OVERLAP_MAX, size // 2):
             raise ValueError(
-                f"分块重叠需在 0-{min(self.MANUAL_OVERLAP_MAX, size // 2)} 之间"
+                f"Chunk overlap must be within 0-{min(self.MANUAL_OVERLAP_MAX, size // 2)}"
             )
         return size, overlap, "manual"
 
@@ -49,23 +49,23 @@ class KnowledgebaseService(BaseService[Knowledgebase]):
         cover_image_filename,
     ):
         if cover_image_data and cover_image_filename:
-            # 获取不带.的文件扩展名
+            # .
             file_ext_without_dot = (
                 os.path.splitext(cover_image_filename)[1][1:].lower()
                 if "." in cover_image_filename
                 else ""
             )
             if not file_ext_without_dot:
-                raise ValueError(f"文件缺少扩展名:{cover_image_filename}")
+                raise ValueError(f"Cover image filename has no extension: {cover_image_filename}")
             if file_ext_without_dot not in Config.ALLOWED_IMAGE_EXTENSIONS:
                 raise ValueError(
-                    f"不支持的图片格式:{file_ext_without_dot},支持的格式为{', '.join(Config.ALLOWED_IMAGE_EXTENSIONS)}"
+                    f"Unsupported cover image extension: {file_ext_without_dot}. Allowed: {', '.join(Config.ALLOWED_IMAGE_EXTENSIONS)}"
                 )
             if len(cover_image_data) == 0:
-                raise ValueError(f"上传的图片为空")
+                raise ValueError("Cover image upload is empty")
             if len(cover_image_data) > Config.MAX_IMAGE_SIZE:
                 raise ValueError(
-                    f"图片大小已经超过了最大限制:{Config.MAX_IMAGE_SIZE/1024/1024}M"
+                    f"Cover image exceeds max size: {Config.MAX_IMAGE_SIZE/1024/1024} MB"
                 )
 
         normalized_chunk_size, normalized_chunk_overlap, _ = self._normalize_chunk_params(
@@ -73,14 +73,14 @@ class KnowledgebaseService(BaseService[Knowledgebase]):
         )
 
         with self.transaction() as session:
-            # 检查知识库名称是否已存在
+            # Knowledge baseName
             existing_kb = session.query(Knowledgebase).filter(
                 Knowledgebase.name == name,
                 Knowledgebase.user_id == user_id
             ).first()
             
             if existing_kb:
-                raise ValueError(f"知识库名称 '{name}' 已存在，请使用其他名称")
+                raise ValueError(f"Knowledge base name '{name}' already exists. Please use another name.")
             
             kb = Knowledgebase(
                 name=name,
@@ -89,26 +89,29 @@ class KnowledgebaseService(BaseService[Knowledgebase]):
                 chunk_size=normalized_chunk_size,
                 chunk_overlap=normalized_chunk_overlap,
             )
-            # 将知识库对象添加到session
+            # Knowledge basesession
             session.add(kb)
-            # 刷新session,生成知识库的ID
+            # session,Knowledge baseID
             session.flush()
             if cover_image_data and cover_image_filename:
-                # 构建封面图片的路径  统一使用小写扩展名 .png .jpg .gif 带点的文件扩展名
+                #   Using  .png .jpg .gif 
                 file_ext_with_dot = os.path.splitext(cover_image_filename)[1].lower()
                 cover_image_path = f"covers/{kb.id}{file_ext_with_dot}"
                 self.logger.info(
-                    f"正在为新的知识库{kb.id}上传封面图片，文件名:{cover_image_filename},路径:{cover_image_path}"
+                    "Uploading cover image for knowledge base id=%s src=%s dst=%s",
+                    kb.id,
+                    cover_image_filename,
+                    cover_image_path,
                 )
                 storage_service.upload_file(cover_image_path, cover_image_data)
-                self.logger.info(f"成功上传知识库的封面图片:{cover_image_path}")
+                self.logger.info("Cover image uploaded to %s", cover_image_path)
                 kb.cover_image = cover_image_path
                 session.flush()
-            # 刷新kb对象的数据库状态
+            # kb
             session.refresh(kb)
-            # 把模型实例转成字典
+            # 
             kb_dict = kb.to_dict()
-            self.logger.info("创建知识库成功:ID:{kb.id}")
+            self.logger.info("Knowledge base created with id=%s", kb.id)
             return kb_dict
 
     def list(
@@ -122,7 +125,7 @@ class KnowledgebaseService(BaseService[Knowledgebase]):
     ):
         with self.session() as session:
             query = session.query(Knowledgebase)
-            # 如果指定了user_id，则只查找该 用户的知识库
+            # user_id, UserKnowledge base
             if user_id:
                 query = query.filter(Knowledgebase.user_id == user_id)
             if search:
@@ -142,9 +145,9 @@ class KnowledgebaseService(BaseService[Knowledgebase]):
                 query = query.order_by(sort_field.asc())
             else:
                 query = query.order_by(sort_field.desc())
-            # 统计总记录数
+            # 
             total = query.count()
-            # 计算分页的偏移量
+            # 
             offset = (page - 1) * page_size
             kbs = query.offset(offset).limit(page_size).all()
             items = []
@@ -161,20 +164,20 @@ class KnowledgebaseService(BaseService[Knowledgebase]):
         with self.transaction() as session:
             kb = session.query(Knowledgebase).filter(Knowledgebase.id == kb_id).first()
             if not kb:
-                raise ValueError(f"知识库{kb_id}不存在")
+                raise ValueError(f"Knowledge base not found: {kb_id}")
             kb_name = kb.name
             cover_image_path = kb.cover_image if kb.cover_image else None
-            # 获取知识库下面的文档
+            # Knowledge base
             documents = (
                 session.query(DocumentModel).filter(DocumentModel.kb_id == kb_id).all()
             )
-            # 文档ID列表
+            # ID
             doc_ids = [doc.id for doc in documents]
-            # 文档路径列表
+            # 
             doc_file_paths = [doc.file_path for doc in documents if doc.file_path]
-            # 获取此知识库对应的集合的名称
+            # Knowledge baseName
             collection_name = f"kb_{kb_id}"
-            # 1.删除向量数据库集合中的所有的向量的数据
+            # 1.Delete
             if doc_ids:
                 try:
                     for doc_id in doc_ids:
@@ -184,30 +187,28 @@ class KnowledgebaseService(BaseService[Knowledgebase]):
                                 filter={"doc_id": doc_id},
                             )
                         except Exception as e:
-                            self.logger.warning(f"删除文档{doc_id}的向量数据失败")
+                            self.logger.warning("Failed to delete vectors for doc_id=%s", doc_id)
                 except Exception as e:
-                    self.logger.warning(f"删除向量数据失败:{e}")
-            # 2.删除所有的文档的存储文件
+                    self.logger.warning("Failed while deleting vectors: %s", e)
+            # 2.Delete
             for file_path in doc_file_paths:
                 if file_path:
                     try:
                         storage_service.delete_file(file_path)
-                        self.logger.info(f"已经删除文档存储文件:{file_path}")
+                        self.logger.info("Deleted file %s", file_path)
                     except Exception as e:
-                        self.logger.warning(f"删除文档存储文件失败:{file_path}")
-            # 3.删除知识库的封面图片
+                        self.logger.warning("Failed to delete file %s", file_path)
+            # 3.DeleteKnowledge base
             if cover_image_path:
                 try:
                     storage_service.delete_file(cover_image_path)
-                    self.logger.info(f"已经删除知识库的封面图片:{cover_image_path}")
+                    self.logger.info("Deleted cover image %s", cover_image_path)
                 except Exception as e:
-                    self.logger.warning(f"删除知识库封面图片失败:{str(e)}")
-            # 4.删除知识库数据库记录
+                    self.logger.warning("Failed to delete cover image: %s", e)
+            # 4.DeleteKnowledge base
             session.delete(kb)
             bm25_cache_service.invalidate(collection_name)
-            self.logger.info(f"已经成功删除知识库:{kb_id}:{kb_name}")
-
-            self.logger.info(f"删除知识库:{kb_id} {kb.name}")
+            self.logger.info("Deleted knowledge base id=%s name=%s", kb_id, kb_name)
             return True
 
     #   def get_by_id(self, kb_id):
@@ -225,7 +226,7 @@ class KnowledgebaseService(BaseService[Knowledgebase]):
                     .to_dict()
                 )
             except Exception as e:
-                self.logger.error("获取ID对应的对象失败:{e}")
+                self.logger.error("Failed to fetch knowledge base by id: %s", e)
                 return None
 
     def update(
@@ -235,19 +236,19 @@ class KnowledgebaseService(BaseService[Knowledgebase]):
             kb = session.query(Knowledgebase).filter(Knowledgebase.id == kb_id).first()
             if not kb:
                 return None
-            # 老的图片路径
+            # 
             old_cover_path = kb.cover_image if kb.cover_image else None
             if delete_cover:
                 if old_cover_path:
-                    # 如果有旧的封面图片，并且需要删除的话
+                    # ,Delete
                     storage_service.delete_file(old_cover_path)
-                    self.logger.info(f"已成功删除旧的封面图片:{old_cover_path}")
-                    # 更新数据库中的cover_image为None
+                    self.logger.info(f"Delete:{old_cover_path}")
+                    # cover_imageNone
                     setattr(kb, "cover_image", None)
             elif cover_image_data and cover_image_filename:
                 file_ext_with_dot = os.path.splitext(cover_image_filename)[1]
                 file_ext_with_dot = file_ext_with_dot.lower()
-                # 构建新的图片路径
+                # 
                 new_cover_path = f"covers/{kb_id}{file_ext_with_dot}"
                 if old_cover_path:
                     storage_service.delete_file(old_cover_path)
@@ -287,12 +288,12 @@ class KnowledgebaseService(BaseService[Knowledgebase]):
             for key, value in kwargs.items():
                 if hasattr(kb, key) and value is not None:
                     setattr(kb, key, value)
-            # flush指是使用我们提供的kb的值去更新数据库
+            # flushUsing kb
             session.flush()
-            # 刷新对象，避免未提交前读到旧的数据
+            # ,
             session.refresh(kb)
             kb_dict = kb.to_dict()
-            self.logger.info(f"更新知识库:{kb_id} {kb.name}")
+            self.logger.info("Updated knowledge base id=%s name=%s", kb_id, kb.name)
             return kb_dict
 
 

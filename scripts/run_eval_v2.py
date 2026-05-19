@@ -11,14 +11,38 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
-import jieba
-
 ROOT_DIR = Path(__file__).resolve().parent.parent
 if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
 
 TOKEN_RE = re.compile(r"[a-zA-Z0-9]+")
+EN_TOKEN_RE = re.compile(r"[a-z0-9]+(?:'[a-z0-9]+)?")
+EN_STOPWORDS = {
+    "a",
+    "an",
+    "and",
+    "are",
+    "as",
+    "at",
+    "be",
+    "by",
+    "for",
+    "from",
+    "in",
+    "is",
+    "it",
+    "of",
+    "on",
+    "or",
+    "that",
+    "the",
+    "this",
+    "to",
+    "was",
+    "were",
+    "with",
+}
 
 
 def normalize(text: str) -> str:
@@ -182,36 +206,12 @@ def gold_evidences(item: dict) -> list[dict[str, str]]:
 
 
 def _tokenize_text(text: str) -> list[str]:
-    stopwords = {
-        "的",
-        "了",
-        "在",
-        "是",
-        "和",
-        "有",
-        "与",
-        "对",
-        "等",
-        "为",
-        "也",
-        "就",
-        "都",
-        "要",
-        "可以",
-        "会",
-        "能",
-        "而",
-        "及",
-        "或",
-    }
-    raw = text or ""
-    if re.search(r"[\u4e00-\u9fff]", raw):
-        return [
-            w.strip().lower()
-            for w in jieba.lcut(raw)
-            if len(w.strip()) > 1 and w.strip() not in stopwords
-        ]
-    return re.findall(r"[a-zA-Z0-9_]{2,}", raw.lower())
+    raw = (text or "").lower()
+    return [
+        token
+        for token in EN_TOKEN_RE.findall(raw)
+        if len(token) > 1 and token not in EN_STOPWORDS
+    ]
 
 
 def _lexical_recall(evidence_text: str, candidate_text: str) -> float:

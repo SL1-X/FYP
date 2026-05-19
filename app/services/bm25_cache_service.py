@@ -44,7 +44,7 @@ class BM25CacheService:
                 self._memory_cache[collection_name] = payload
                 return payload
             except Exception as e:
-                logger.warning(f"读取BM25缓存失败，改为重建。collection={collection_name}, err={e}")
+                logger.warning(f"Failed to read BM25 cache, rebuilding. collection={collection_name}, err={e}")
                 self.invalidate(collection_name)
                 return None
 
@@ -59,7 +59,7 @@ class BM25CacheService:
                     pickle.dump(cache_payload, f, protocol=pickle.HIGHEST_PROTOCOL)
                 temp_file.replace(cache_file)
             except Exception as e:
-                logger.warning(f"写入BM25缓存失败，仅使用内存缓存。collection={collection_name}, err={e}")
+                logger.warning(f"Failed to write BM25 cache, using memory cache only. collection={collection_name}, err={e}")
                 if temp_file.exists():
                     try:
                         temp_file.unlink()
@@ -74,7 +74,7 @@ class BM25CacheService:
                 try:
                     cache_file.unlink()
                 except Exception as e:
-                    logger.warning(f"删除BM25缓存文件失败。collection={collection_name}, err={e}")
+                    logger.warning(f"Failed to delete BM25 cache file. collection={collection_name}, err={e}")
 
 
 bm25_cache_service = BM25CacheService()

@@ -1,104 +1,282 @@
-{% extends "base.html" %} {% block title %}首页 - 智能问答系统{% endblock %} {% block header_title %}
+{% extends "base.html" %} {% block title %}Home - Intelligent Q&A System{% endblock %} {% block header_title %}
 <div class="page-title-icon">
     <i class="bi bi-house"></i>
 </div>
-首页 {% endblock %} {% block extra_css %}
+Home {% endblock %} {% block extra_css %}
 <style>
     .home {
         padding: 0;
+        position: relative;
     }
 
     .home-hero-card {
-        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        background: linear-gradient(145deg, #f8fbff 0%, #edf4ff 55%, #f1f5f9 100%);
         border-radius: var(--border-radius-lg);
         overflow: hidden;
-        box-shadow: 0 20px 60px rgba(102, 126, 234, 0.3);
+        box-shadow: 0 18px 38px rgba(15, 23, 42, 0.08);
         margin-bottom: 2rem;
         position: relative;
+        border: 1px solid rgba(37, 99, 235, 0.12);
+        isolation: isolate;
     }
 
     .home-hero-card::before {
         content: "";
         position: absolute;
+        inset: -18% -8% -12%;
+        background: radial-gradient(circle at 10% 14%, rgba(37, 99, 235, 0.14), transparent 30%),
+            radial-gradient(circle at 88% 20%, rgba(124, 58, 237, 0.09), transparent 32%),
+            radial-gradient(circle at 68% 82%, rgba(14, 165, 233, 0.08), transparent 34%);
+        z-index: -2;
+    }
+
+    .home-hero-card::after {
+        content: "";
+        position: absolute;
         inset: 0;
-        background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.05'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
-        opacity: 0.3;
+        z-index: -1;
+        background-image: linear-gradient(rgba(37, 99, 235, 0.04) 1px, transparent 1px), linear-gradient(90deg, rgba(37, 99, 235, 0.04) 1px, transparent 1px);
+        background-size: 34px 34px;
+        mask-image: radial-gradient(circle at center, rgba(0, 0, 0, 0.46), transparent 74%);
+        pointer-events: none;
     }
 
     .home-hero-card .card-body {
-        padding: 5rem 3rem;
+        padding: 3.6rem 2.6rem 3.1rem;
         position: relative;
         z-index: 1;
     }
 
-    .home-hero-card .display-4 {
+    .home-hero-layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1.06fr) minmax(300px, 0.94fr);
+        gap: 2.2rem;
+        align-items: center;
+    }
+
+    .hero-copy {
+        text-align: left;
+        max-width: 680px;
+    }
+
+    .hero-copy .display-4 {
         font-weight: 800;
-        font-size: 3rem;
-        margin-bottom: 1rem;
-        color: white;
+        font-size: 2.62rem;
+        margin-bottom: 0.85rem;
+        color: var(--text-primary);
         display: flex;
         align-items: center;
+        justify-content: flex-start;
+        gap: 0.85rem;
+        letter-spacing: -0.02em;
+    }
+
+    .hero-copy .display-4 i {
+        font-size: 3.1rem;
+        color: var(--primary-color);
+    }
+
+    .hero-kicker {
+        display: inline-flex;
+        align-items: center;
         justify-content: center;
-        gap: 1rem;
-        text-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
-    }
-
-    .home-hero-card .display-4 i {
-        font-size: 3.5rem;
-    }
-
-    .home-hero-card .lead {
-        font-weight: 600;
-        font-size: 1.5rem;
-        color: rgba(255, 255, 255, 0.95);
         margin-bottom: 1rem;
-        text-shadow: 0 1px 5px rgba(0, 0, 0, 0.2);
+        padding: 0.32rem 0.75rem;
+        border: 1px solid rgba(37, 99, 235, 0.2);
+        border-radius: 999px;
+        font-size: 0.76rem;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        color: #1d4ed8;
+        background: rgba(255, 255, 255, 0.85);
     }
 
-    .home-hero-card .description {
-        font-size: 1.125rem;
-        color: rgba(255, 255, 255, 0.85);
-        max-width: 600px;
-        margin: 0 auto 2.5rem;
-        line-height: 1.7;
-        text-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+    .hero-copy .lead {
+        font-weight: 600;
+        font-size: 1.32rem;
+        color: #1e3a8a;
+        margin-bottom: 0.85rem;
     }
 
-    .home-hero-card .btn-primary {
-        background: white;
-        color: #667eea;
-        border: none;
+    .hero-description {
+        font-size: 1.1rem;
+        color: var(--text-secondary);
+        max-width: 680px;
+        margin: 0 0 2.2rem;
+        line-height: 1.72;
+        text-wrap: balance;
+    }
+
+    @supports not (text-wrap: balance) {
+        .hero-description {
+            text-wrap: unset;
+        }
+    }
+
+    .hero-copy .btn-primary {
+        background: var(--primary-gradient);
+        color: #ffffff;
+        border: 1px solid transparent;
         padding: 1rem 2.5rem;
         font-weight: 700;
-        font-size: 1.0625rem;
+        font-size: 1rem;
         border-radius: var(--border-radius);
         transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        box-shadow: 0 10px 22px rgba(37, 99, 235, 0.2);
     }
 
-    .home-hero-card .btn-primary:hover {
-        transform: translateY(-3px);
-        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+    .hero-copy .btn-primary:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 12px 24px rgba(37, 99, 235, 0.26);
     }
 
-    .home-hero-card .btn-outline-primary {
-        background: transparent;
-        color: white;
-        border: 2px solid rgba(255, 255, 255, 0.5);
+    .hero-copy .btn-outline-primary {
+        background: rgba(255, 255, 255, 0.92);
+        color: var(--primary-color);
+        border: 1px solid rgba(37, 99, 235, 0.26);
         padding: 1rem 2.5rem;
         font-weight: 700;
-        font-size: 1.0625rem;
+        font-size: 1rem;
         border-radius: var(--border-radius);
         transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-        backdrop-filter: blur(10px);
     }
 
-    .home-hero-card .btn-outline-primary:hover {
-        background: rgba(255, 255, 255, 0.1);
-        border-color: white;
-        color: white;
-        transform: translateY(-3px);
-        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+    .hero-copy .btn-outline-primary:hover {
+        background: rgba(37, 99, 235, 0.09);
+        border-color: rgba(37, 99, 235, 0.45);
+        color: var(--primary-hover);
+        transform: translateY(-1px);
+        box-shadow: 0 8px 18px rgba(15, 23, 42, 0.1);
+    }
+
+    .hero-preview-wrap {
+        display: flex;
+        justify-content: flex-end;
+    }
+
+    .hero-preview {
+        width: min(390px, 100%);
+        border-radius: 18px;
+        border: 1px solid rgba(148, 163, 184, 0.35);
+        background: linear-gradient(165deg, rgba(255, 255, 255, 0.92), rgba(241, 245, 249, 0.85));
+        box-shadow: 0 18px 32px rgba(15, 23, 42, 0.13);
+        backdrop-filter: blur(6px);
+        padding: 1rem;
+        animation: heroFloat 5.4s ease-in-out infinite;
+    }
+
+    .hero-preview-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 0.85rem;
+    }
+
+    .hero-preview-title {
+        font-size: 0.82rem;
+        font-weight: 700;
+        color: var(--text-secondary);
+        letter-spacing: 0.02em;
+        text-transform: uppercase;
+    }
+
+    .hero-preview-dots {
+        display: flex;
+        align-items: center;
+        gap: 0.3rem;
+    }
+
+    .hero-preview-dots span {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: rgba(71, 85, 105, 0.35);
+    }
+
+    .hero-bubble {
+        border-radius: 12px;
+        padding: 0.68rem 0.74rem;
+        font-size: 0.82rem;
+        line-height: 1.45;
+        margin-bottom: 0.58rem;
+        border: 1px solid transparent;
+    }
+
+    .hero-bubble.question {
+        background: linear-gradient(135deg, rgba(37, 99, 235, 0.12), rgba(14, 165, 233, 0.1));
+        border-color: rgba(37, 99, 235, 0.24);
+        color: #1e3a8a;
+        margin-left: 14%;
+    }
+
+    .hero-bubble.answer {
+        background: rgba(248, 250, 252, 0.95);
+        border-color: rgba(148, 163, 184, 0.32);
+        color: #334155;
+        margin-right: 8%;
+    }
+
+    .hero-progress {
+        margin-top: 0.9rem;
+        padding: 0.75rem;
+        border-radius: 12px;
+        background: rgba(255, 255, 255, 0.8);
+        border: 1px solid rgba(148, 163, 184, 0.28);
+    }
+
+    .hero-progress-meta {
+        display: flex;
+        justify-content: space-between;
+        gap: 0.75rem;
+        font-size: 0.74rem;
+        color: var(--text-secondary);
+        margin-bottom: 0.45rem;
+    }
+
+    .hero-progress-track {
+        height: 7px;
+        border-radius: 999px;
+        background: rgba(148, 163, 184, 0.28);
+        overflow: hidden;
+    }
+
+    .hero-progress-value {
+        height: 100%;
+        width: 76%;
+        border-radius: inherit;
+        background: linear-gradient(90deg, #2563eb, #0ea5e9, #6366f1);
+        animation: heroProgressShift 3.8s linear infinite;
+    }
+
+    @keyframes heroFloat {
+        0%,
+        100% {
+            transform: translateY(0);
+        }
+        50% {
+            transform: translateY(-6px);
+        }
+    }
+
+    @keyframes heroProgressShift {
+        0% {
+            filter: saturate(100%);
+        }
+        50% {
+            filter: saturate(128%);
+        }
+        100% {
+            filter: saturate(100%);
+        }
+    }
+
+    .home-features .row {
+        align-items: stretch;
+    }
+
+    .home-features .col-md-4 {
+        display: flex;
     }
 
     .feature-card {
@@ -109,57 +287,82 @@
         transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
         height: 100%;
         box-shadow: var(--shadow-md);
+        width: 100%;
+        display: flex;
     }
 
     .feature-card:hover {
-        transform: translateY(-8px);
-        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
-        border-color: var(--primary-color);
+        transform: translateY(-2px);
+        box-shadow: 0 12px 24px rgba(15, 23, 42, 0.1);
+        border-color: rgba(37, 99, 235, 0.3);
     }
 
     .feature-card .card-body {
-        padding: 2.5rem 2rem;
+        padding: 2.1rem 1.75rem;
         text-align: center;
+        display: flex;
+        flex-direction: column;
+        height: 100%;
     }
 
     .feature-card .icon-wrapper {
-        width: 80px;
-        height: 80px;
-        margin: 0 auto 1.5rem;
-        background: linear-gradient(135deg, rgba(102, 126, 234, 0.1), rgba(118, 75, 162, 0.1));
-        border-radius: 50%;
+        width: 72px;
+        height: 72px;
+        margin: 0 auto 1.2rem;
+        background: linear-gradient(155deg, rgba(37, 99, 235, 0.16), rgba(14, 165, 233, 0.1));
+        border: 1px solid rgba(37, 99, 235, 0.15);
+        border-radius: 16px;
         display: flex;
         align-items: center;
         justify-content: center;
+        position: relative;
         transition: all 0.3s ease;
     }
 
+    .feature-card .icon-wrapper::before {
+        content: "";
+        position: absolute;
+        inset: 6px;
+        border-radius: 12px;
+        background: linear-gradient(165deg, rgba(255, 255, 255, 0.72), rgba(255, 255, 255, 0.2));
+    }
+
     .feature-card:hover .icon-wrapper {
-        background: linear-gradient(135deg, #667eea, #764ba2);
-        transform: scale(1.1) rotate(5deg);
+        background: linear-gradient(145deg, rgba(37, 99, 235, 0.22), rgba(124, 58, 237, 0.14));
+        transform: scale(1.03);
     }
 
     .feature-card .bi {
-        font-size: 2.5rem;
-        color: var(--primary-color);
+        font-size: 2.1rem;
+        position: relative;
+        z-index: 1;
+        background: linear-gradient(145deg, #1d4ed8, #0ea5e9);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
         transition: all 0.3s ease;
     }
 
     .feature-card:hover .bi {
-        color: white;
+        background: linear-gradient(145deg, #1e40af, #7c3aed);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
     }
 
     .feature-card .card-title {
         font-weight: 700;
         color: var(--text-primary);
-        margin-bottom: 1rem;
-        font-size: 1.25rem;
+        margin-bottom: 0.8rem;
+        font-size: 1.15rem;
     }
 
     .feature-card .card-text {
         color: var(--text-secondary);
-        line-height: 1.7;
-        font-size: 0.9375rem;
+        line-height: 1.68;
+        font-size: 0.95rem;
+        margin-bottom: 0;
+        text-wrap: pretty;
     }
 
     .alert-info {
@@ -192,25 +395,54 @@
         text-decoration: underline;
     }
 
+    @media (max-width: 1024px) {
+        .home-hero-layout {
+            grid-template-columns: 1fr;
+            gap: 1.5rem;
+        }
+
+        .hero-copy {
+            max-width: 100%;
+            text-align: center;
+        }
+
+        .hero-copy .display-4 {
+            justify-content: center;
+        }
+
+        .hero-description {
+            margin: 0 auto 2rem;
+        }
+
+        .hero-copy .d-flex {
+            justify-content: center;
+        }
+
+        .hero-preview-wrap {
+            justify-content: center;
+        }
+    }
+
     @media (max-width: 768px) {
-        .home-hero-card .display-4 {
+        .hero-copy .display-4 {
             font-size: 2rem;
             flex-direction: column;
         }
 
-        .home-hero-card .display-4 i {
+        .hero-copy .display-4 i {
             font-size: 2.5rem;
         }
 
-        .home-hero-card .lead {
-            font-size: 1.25rem;
+        .hero-copy .lead {
+            font-size: 1.16rem;
         }
 
-        .home-hero-card .description {
+        .hero-description {
             font-size: 1rem;
+            max-width: 100%;
         }
 
-        .home-hero-card .btn-lg {
+        .hero-copy .btn-lg {
             padding: 0.875rem 1.75rem;
             font-size: 1rem;
             width: 100%;
@@ -218,16 +450,22 @@
         }
 
         .home-hero-card .card-body {
-            padding: 3rem 1.5rem;
+            padding: 2.6rem 1.2rem;
+        }
+
+        .hero-preview {
+            width: 100%;
+            padding: 0.85rem;
         }
 
         .feature-card .card-body {
-            padding: 2rem 1.5rem;
+            padding: 1.7rem 1.25rem;
         }
 
         .feature-card .icon-wrapper {
             width: 60px;
             height: 60px;
+            border-radius: 14px;
         }
 
         .feature-card .bi {
@@ -239,79 +477,102 @@
 <div class="alert alert-info" role="alert">
     <div class="alert-heading">
         <i class="bi bi-info-circle"></i>
-        <span>温馨提示</span>
+        <span>Note</span>
     </div>
-    <p class="mb-0">访问知识库管理和聊天功能需要先 <a href="{{ url_for('auth.login') }}">登录</a> 或 <a href="{{ url_for('auth.register') }}">注册</a>。</p>
+    <p class="mb-0">To access knowledge-base management and chat, please <a href="{{ url_for('auth.login') }}">Login</a> or <a href="{{ url_for('auth.register') }}">Register</a>.</p>
 </div>
 {% endif %}
 
 <div class="home">
     <div class="col-12">
         <div class="home-hero-card">
-            <div class="card-body text-center">
-                <h1 class="display-4">
-                    <i class="bi bi-book"></i>
-                    <span>智能问答系统</span>
-                </h1>
-                <p class="lead">RAG（检索增强生成）系统</p>
-                <p class="description">
-                    基于 LangChain 和 DeepSeek API 构建的轻量级知识库问答系统，<br />
-                    支持文档管理、智能检索和自然语言问答
-                </p>
-                {% if current_user %}
-                <div class="d-flex justify-content-center gap-3 flex-wrap">
-                    <a href="/kb" class="btn btn-primary btn-lg"> <i class="bi bi-database"></i> 知识库管理 </a>
-                    <a href="/chat" class="btn btn-outline-primary btn-lg"> <i class="bi bi-chat-dots"></i> 开始聊天 </a>
+            <div class="card-body">
+                <div class="home-hero-layout">
+                    <div class="hero-copy">
+                        <div class="hero-kicker">Your Smart Assistant</div>
+                        <h1 class="display-4">
+                            <i class="bi bi-book"></i>
+                            <span>Intelligent Q&A System</span>
+                        </h1>
+                        <p class="lead">Chat with Your Documents, Get Answers Instantly</p>
+                        <p class="hero-description">
+                            Upload your files (PDF, Word, TXT) and let our AI instantly summarize, extract, and find the exact information you need. No more
+                            endless scrolling.
+                        </p>
+                        {% if current_user %}
+                        <div class="d-flex gap-3 flex-wrap">
+                            <a href="/chat" class="btn btn-primary btn-lg"> <i class="bi bi-chat-dots"></i> Start Chat </a>
+                            <a href="/kb" class="btn btn-outline-primary btn-lg"> <i class="bi bi-database"></i> Manage Files </a>
+                        </div>
+                        {% else %}
+                        <div class="d-flex gap-3 flex-wrap">
+                            <a href="{{ url_for('auth.register') }}" class="btn btn-primary btn-lg"> <i class="bi bi-person-plus"></i> Register now </a>
+                            <a href="{{ url_for('auth.login') }}" class="btn btn-outline-primary btn-lg"> <i class="bi bi-box-arrow-in-right"></i> Login </a>
+                        </div>
+                        {% endif %}
+                    </div>
+                    <div class="hero-preview-wrap" aria-hidden="true">
+                        <div class="hero-preview">
+                            <div class="hero-preview-header">
+                                <span class="hero-preview-title">Live AI Preview</span>
+                                <div class="hero-preview-dots"><span></span><span></span><span></span></div>
+                            </div>
+                            <div class="hero-bubble question">Find the refund policy in our handbook and summarize it in 3 points.</div>
+                            <div class="hero-bubble answer">Sure. I found the policy in Chapter 4 and extracted the key limits, timeline, and required approvals.</div>
+                            <div class="hero-progress">
+                                <div class="hero-progress-meta">
+                                    <span>Analyzing document...</span>
+                                    <span>76%</span>
+                                </div>
+                                <div class="hero-progress-track">
+                                    <div class="hero-progress-value"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
-                {% else %}
-                <div class="d-flex justify-content-center gap-3 flex-wrap">
-                    <a href="{{ url_for('auth.register') }}" class="btn btn-primary btn-lg"> <i class="bi bi-person-plus"></i> 立即注册 </a>
-                    <a href="{{ url_for('auth.login') }}" class="btn btn-outline-primary btn-lg"> <i class="bi bi-box-arrow-in-right"></i> 登录 </a>
-                </div>
-                {% endif %}
             </div>
         </div>
 
-        <div class="row mb-4">
-            <div class="col-md-4 mb-4">
-                <div class="card h-100 feature-card">
-                    <div class="card-body">
-                        <div class="icon-wrapper">
-                            <i class="bi bi-file-earmark-text"></i>
+        <div class="home-features">
+            <div class="row mb-4">
+                <div class="col-md-4 mb-4">
+                    <div class="card h-100 feature-card">
+                        <div class="card-body">
+                            <div class="icon-wrapper">
+                                <i class="bi bi-file-earmark-text"></i>
+                            </div>
+                            <h5 class="card-title">Effortless File Upload</h5>
+                            <p class="card-text">
+                                Support PDF, DOCX, TXT, and MD. Easily organize your team's documents, knowledge bases, and manuals in one secure place.
+                            </p>
                         </div>
-                        <h5 class="card-title">文档管理</h5>
-                        <p class="card-text">
-                            支持 PDF、DOCX、TXT、MD 等多种格式文档上传和管理，<br />
-                            自动分块处理，构建您的专属知识库
-                        </p>
                     </div>
                 </div>
-            </div>
-            <div class="col-md-4 mb-4">
-                <div class="card h-100 feature-card">
-                    <div class="card-body">
-                        <div class="icon-wrapper">
-                            <i class="bi bi-search"></i>
+                <div class="col-md-4 mb-4">
+                    <div class="card h-100 feature-card">
+                        <div class="card-body">
+                            <div class="icon-wrapper">
+                                <i class="bi bi-search"></i>
+                            </div>
+                            <h5 class="card-title">Context-Aware Search</h5>
+                            <p class="card-text">
+                                Our AI understands the meaning behind your questions, not just keywords. It pinpoints the exact reference within seconds.
+                            </p>
                         </div>
-                        <h5 class="card-title">智能检索</h5>
-                        <p class="card-text">
-                            基于向量相似度的智能文档检索，<br />
-                            结合关键词匹配，快速精准找到相关内容
-                        </p>
                     </div>
                 </div>
-            </div>
-            <div class="col-md-4 mb-4">
-                <div class="card h-100 feature-card">
-                    <div class="card-body">
-                        <div class="icon-wrapper">
-                            <i class="bi bi-robot"></i>
+                <div class="col-md-4 mb-4">
+                    <div class="card h-100 feature-card">
+                        <div class="card-body">
+                            <div class="icon-wrapper">
+                                <i class="bi bi-robot"></i>
+                            </div>
+                            <h5 class="card-title">Instant Smart Answers</h5>
+                            <p class="card-text">
+                                Get clear, concise, and structured answers backed directly by your uploaded data, with source citations for every response.
+                            </p>
                         </div>
-                        <h5 class="card-title">智能问答</h5>
-                        <p class="card-text">
-                            基于文档内容的智能问答，<br />
-                            支持流式输出和 Markdown 渲染，体验流畅自然
-                        </p>
                     </div>
                 </div>
             </div>

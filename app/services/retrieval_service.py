@@ -4,13 +4,38 @@ from app.services.settings_service import settings_service
 from app.services.bm25_cache_service import bm25_cache_service
 from app.config import Config
 from rank_bm25 import BM25Okapi
-import jieba
 import numpy as np
 from langchain_core.documents import Document
 from app.utils.rerank_factory import RerankFactory
 import re
 
 logger = get_logger(__name__)
+EN_TOKEN_RE = re.compile(r"[a-z0-9]+(?:'[a-z0-9]+)?")
+EN_STOPWORDS = {
+    "a",
+    "an",
+    "and",
+    "are",
+    "as",
+    "at",
+    "be",
+    "by",
+    "for",
+    "from",
+    "in",
+    "is",
+    "it",
+    "of",
+    "on",
+    "or",
+    "that",
+    "the",
+    "this",
+    "to",
+    "was",
+    "were",
+    "with",
+}
 
 
 class RetrievalService:
@@ -18,14 +43,14 @@ class RetrievalService:
         self.settings = settings_service.get()
         self.reranker = RerankFactory.create_reranker(self.settings)
         if self.reranker:
-            logger.info("文档重排序已启用")
+            logger.info("Document reranking is enabled")
         else:
-            logger.warning("文档重排序未启用，将使用原始检索排序结果")
+            logger.warning("Document reranking is disabled. Using original retrieval order.")
 
     def _chunk_level(self, doc: Document) -> str:
         metadata = doc.metadata or {}
         level = str(metadata.get("chunk_level", "")).strip().lower()
-        if level in {"child", "parent"}:
+        if level in {"child", "parent", "standard"}:
             return level
         return "unknown"
 
@@ -57,6 +82,8 @@ class RetrievalService:
     def _score_factor_by_level(self, level: str) -> float:
         if level == "parent":
             return self._parent_score_penalty()
+        if level == "standard":
+            return 0.98
         if level == "unknown":
             return 0.95
         return 1.0
@@ -65,13 +92,31 @@ class RetrievalService:
         policy = self._chunk_policy()
         if policy == "mixed":
             return docs_with_scores
-        child_docs = [(doc, score) for doc, score in docs_with_scores if self._chunk_level(doc) == "child"]
+        child_docs = [
+            (doc, score)
+            for doc, score in docs_with_scores
+            if self._chunk_level(doc) == "child"
+        ]
         if policy == "child_only":
             return child_docs
         if len(child_docs) >= top_k:
             return child_docs
-        fallback_docs = [(doc, score) for doc, score in docs_with_scores if self._chunk_level(doc) != "child"]
-        return child_docs + fallback_docs
+        standard_docs = [
+            (doc, score)
+            for doc, score in docs_with_scores
+            if self._chunk_level(doc) == "standard"
+        ]
+        parent_docs = [
+            (doc, score)
+            for doc, score in docs_with_scores
+            if self._chunk_level(doc) == "parent"
+        ]
+        unknown_docs = [
+            (doc, score)
+            for doc, score in docs_with_scores
+            if self._chunk_level(doc) not in {"child", "standard", "parent"}
+        ]
+        return child_docs + standard_docs + parent_docs + unknown_docs
 
     def _doc_key(self, doc: Document):
         metadata = doc.metadata or {}
@@ -105,10 +150,10 @@ class RetrievalService:
             if hasattr(vector_store, "get_by_ids"):
                 docs = vector_store.get_by_ids(target_ids) or []
         except Exception as e:
-            logger.debug(f"get_by_ids 获取上下文块失败，尝试降级: {e}")
+            logger.debug(f"Failed to get context chunks by IDs, trying fallback:  {e}")
         if docs:
             return docs
-        # Chroma 降级路径
+        # Chroma 
         try:
             if hasattr(vector_store, "_collection"):
                 result = vector_store._collection.get(
@@ -126,7 +171,7 @@ class RetrievalService:
                     fallback_docs.append(Document(page_content=text or "", metadata=meta))
                 return fallback_docs
         except Exception as e:
-            logger.warning(f"按ID补充上下文块失败: {e}")
+            logger.warning(f"Failed to fetch context chunks by IDs:  {e}")
         return []
 
     def expand_with_parent_context(self, collection_name: str, docs: list[Document]):
@@ -175,23 +220,23 @@ class RetrievalService:
 		
     def vector_search(self, collection_name, query, top_k=None, score_threshold=None, rerank=True):
         vector_store = vector_service.get_or_create_collection(collection_name)
-        # 使用传入的参数，如果没有则使用系统默认值
+        # Using ,Using 
         if top_k is None:
             top_k = int(self.settings.get("top_k", "15"))
         if score_threshold is None:
             score_threshold = float(self.settings.get("vector_threshold", "0.05"))
-        # 把向量相似度的阈值限定在 0 到 1 之间
+        #  0  1 
         score_threshold = max(0.0, min(score_threshold, 1.0))
-        # 层级感知检索：先扩大候选池，再按 child/parent 策略重排，避免 parent 抢占前排。
+        # :, child/parent , parent .
         candidate_k = self._candidate_k(top_k)
         results = vector_store.similarity_search_with_score(query=query, k=candidate_k)
         docs_with_scores = []
         for doc, distance in results:
-            # distance 其实是一个相似度的距离，一般来距离越近，越小越相似
-            # 对分数进行归一化处理并加入元数据，score 取值范围 0-1，越大越相似
-            # distance 是 0，score 就是 1 就是最相似
-            # distance 正无穷大，score 无限接近 0，最不相似
-            # score 越大越相似
+            # distance ,,
+            # ,score  0-1,
+            # distance  0,score  1 
+            # distance None,score None 0,
+            # score 
             vector_score_raw = 1.0 / (1.0 + float(distance))
             level = self._chunk_level(doc)
             vector_score = vector_score_raw * self._score_factor_by_level(level)
@@ -201,126 +246,59 @@ class RetrievalService:
             doc.metadata["vector_score"] = vector_score
             doc.metadata["retrieval_type"] = "vector"
             docs_with_scores.append((doc, vector_score))
-        # 按相似度从高到底排序
+        # 
         docs_with_scores.sort(key=lambda x: x[1], reverse=True)
         docs_with_scores = self._dedup_docs_with_scores(docs_with_scores)
         docs_with_scores = self._apply_chunk_policy(docs_with_scores, top_k)
-        # 根据阈值过滤掉低于阈值的文档
+        # 
         filtered_docs = [
             (doc, score) for doc, score in docs_with_scores if score >= score_threshold
         ]
-        # 仅仅保留前 top_k 个文档
+        #  top_k documents
         docs = [doc for doc, _ in filtered_docs][:top_k]
         if self.reranker and rerank:
             docs = self._apply_rerank(query, docs, top_k)
-        logger.info(f"向量检索：检索到{len(docs)}个文档")
+        logger.info(f"Vector retrieval returned {len(docs)}documents")
         return docs
 
     def _apply_rerank(self, query, docs, top_k):
         if not self.reranker or not docs:
             if not self.reranker:
-                logger.info(f"文档重排序实例不存在，跳过重排序")
+                logger.info(f"Reranker instance not found. Skipping reranking.")
             else:
-                logger.info(f"检索到的文档为空")
+                logger.info(f"No documents retrieved")
             return docs
         try:
             reranked = self.reranker.rerank(query, docs, top_k=top_k)
             for doc, rerank_score in reranked:
                 doc.metadata["rerank_score"] = rerank_score
-            logger.info(f"已经应用了文档重排序:{len(reranked)}个文档进行了重排序")
+            logger.info(f"Reranking applied to {len(reranked)}documents")
             return [doc for doc, _ in reranked]
         except Exception as e:
-            logger.error(f"应用重排序出现错误:{str(e)}")
+            logger.error(f"Error while applying reranking: {str(e)}")
             return docs
 
-    def _tokenize_chinese(self, text: str):
-        """
-        中文分词（使用 jieba）
-
-        Args:
-            text: 输入文本
-
-        Returns:
-            分词后的词列表
-        """
-        # 使用 jieba 分词
-        words = jieba.lcut(text)
-        # 去除停用词和单字
-        stopwords = set(
-            [
-                "的",
-                "了",
-                "在",
-                "是",
-                "和",
-                "有",
-                "与",
-                "对",
-                "等",
-                "为",
-                "也",
-                "就",
-                "都",
-                "要",
-                "可以",
-                "会",
-                "能",
-                "而",
-                "及",
-                "与",
-                "或",
-            ]
-        )
-        tokens = [
-            word.strip()
-            for word in words
-            if len(word.strip()) > 1 and word.strip() not in stopwords
-        ]
-        return tokens
+    def _tokenize_english(self, text: str):
+        """Tokenize text for BM25 keyword retrieval with English tokens."""
+        words = EN_TOKEN_RE.findall((text or "").lower())
+        return [word for word in words if len(word) > 1 and word not in EN_STOPWORDS]
 
     def _detect_query_intent(self, query: str) -> str:
         text = (query or "").strip().lower()
         if not text:
             return "factual"
-        comparison_markers = [
-            "区别",
-            "对比",
-            "比较",
-            "差异",
-            "vs",
-            "versus",
-            "compare",
-            "difference",
-        ]
+        comparison_markers = ["compare", "difference", "vs", "versus", "tradeoff"]
         procedural_markers = [
-            "如何",
-            "怎么",
-            "步骤",
-            "流程",
-            "操作",
-            "配置",
-            "安装",
-            "部署",
-            "process",
-            "steps",
             "how to",
+            "steps",
+            "process",
+            "setup",
+            "install",
+            "deploy",
+            "configure",
         ]
-        definition_markers = [
-            "是什么",
-            "定义",
-            "含义",
-            "概念",
-            "what is",
-            "definition",
-        ]
+        definition_markers = ["what is", "definition", "meaning", "concept"]
         synthesis_markers = [
-            "详细",
-            "详细说明",
-            "详述",
-            "总结",
-            "概述",
-            "全面",
-            "整体",
             "goals",
             "in detail",
             "summarize",
@@ -336,7 +314,7 @@ class RetrievalService:
             return "definition"
         if any(k in text for k in synthesis_markers):
             return "synthesis"
-        # 实体或版本类问题默认事实查找
+        # or
         if re.search(r"\b(v?\d+(\.\d+)*)\b", text):
             return "factual"
         return "factual"
@@ -344,7 +322,7 @@ class RetrievalService:
     def _build_keyword_corpus(self, collection_name):
         vector_store = vector_service.get_or_create_collection(collection_name)
         if not hasattr(vector_store, "_collection"):
-            logger.warning(f"BM25 关键词检索：集合{collection_name}不支持底层集合读取，返回空结果")
+            logger.warning("BM25 corpus unavailable because collection object is missing: %s", collection_name)
             return [], []
         results = vector_store._collection.get(include=["documents", "metadatas"])
         chroma_documents = results.get("documents") or []
@@ -366,7 +344,7 @@ class RetrievalService:
             return [], []
         filtered_pairs = []
         for doc in langchain_docs:
-            tokens = self._tokenize_chinese(doc.page_content)
+            tokens = self._tokenize_english(doc.page_content)
             if tokens:
                 filtered_pairs.append((doc, tokens))
         if not filtered_pairs:
@@ -390,9 +368,9 @@ class RetrievalService:
                     for item in docs_payload
                 ]
                 if len(docs) == len(tokenized_docs):
-                    logger.info(f"BM25 关键词检索：命中缓存，集合={collection_name}, 文档数={len(docs)}")
+                    logger.info("Loaded BM25 cache for %s with %s documents", collection_name, len(docs))
                     return docs, bm25
-            logger.info(f"BM25 关键词检索：缓存损坏或结构变更，重建索引。集合={collection_name}")
+            logger.info("BM25 cache is invalid for %s; rebuilding index", collection_name)
             bm25_cache_service.invalidate(collection_name)
         docs, tokenized_docs = self._build_keyword_corpus(collection_name)
         if not tokenized_docs:
@@ -409,7 +387,7 @@ class RetrievalService:
                 "bm25": bm25,
             },
         )
-        logger.info(f"BM25 关键词检索：索引已重建并缓存，集合={collection_name}, 文档数={len(docs)}")
+        logger.info("Built BM25 index for %s with %s documents", collection_name, len(docs))
         return docs, bm25
 
     def build_retrieval_profile(
@@ -442,7 +420,7 @@ class RetrievalService:
         if requested_mode in {"vector", "keyword"}:
             profile["reason"] = "explicit_mode"
             return profile
-        # 对 hybrid/agentic 的轮内检索模式和参数进行路由
+        #  hybrid/agentic Retrieval Mode
         if intent == "definition":
             profile["effective_mode"] = "hybrid"
             profile["top_k"] = max(8, min(int(top_k), 15))
@@ -475,40 +453,40 @@ class RetrievalService:
         return profile
 
     def keyword_search(self, collection_name, query, top_k=None, score_threshold=None, rerank=True):
-        # 使用传入的参数，如果没有则使用系统默认值
+        # Using ,Using 
         if top_k is None:
             top_k = int(self.settings.get("top_k", "15"))
         if score_threshold is None:
             score_threshold = float(self.settings.get("keyword_threshold", "0.5"))
-        # 把关键字相似度的阈值限定在 0 到 1 之间
+        #  0  1 
         score_threshold = max(0.0, min(score_threshold, 1.0))
         langchain_docs, bm25 = self._load_or_build_bm25_index(collection_name)
         if not langchain_docs or bm25 is None:
-            logger.warning(f"BM25 关键词检索：集合{collection_name}中没有可用文档，返回空结果")
+            logger.warning("BM25 index unavailable for collection: %s", collection_name)
             return []
-        # 对查询语句进行中文分词
-        query_tokens = self._tokenize_chinese(query)
-        # 获取每个文档与查询的BM25分数
+        # 
+        query_tokens = self._tokenize_english(query)
+        # documentsBM25
         scores = bm25.get_scores(query_tokens)
-        # 计算分数最大值，用于归一化分数到[0,1]之间
+        # ,[0,1]
         max_score = (
             float(np.max(scores)) if len(scores) > 0 and np.max(scores) > 0 else 1.0
         )
-        # 归一化BM25分数 [1,2,3,4,5]  /5 = [0.2,,,,1]
+        # BM25 [1,2,3,4,5]  /5 = [0.2,,,,1]
         normalized_scores = scores / max_score if max_score > 0 else scores
-        # 先扩大候选池，再应用层级策略，避免 parent 与 child 混排干扰。
+        # ,, parent  child .
         candidate_k = self._candidate_k(top_k)
         top_incices = np.argsort(normalized_scores)[::-1][:candidate_k]
-        # 初始化结果列表
+        # 
         docs_with_scores = []
-        # 遍历候选索引列表
+        # 
         for idx in top_incices:
             normalized_score = float(normalized_scores[idx])
             normalized_score = max(0.0, min(1.0, normalized_score))
             doc = langchain_docs[idx]
             level = self._chunk_level(doc)
             adjusted_score = normalized_score * self._score_factor_by_level(level)
-            # 只保留分数高于阈值的文档
+            # 
             if adjusted_score >= score_threshold:
                 doc.metadata["chunk_level"] = level
                 doc.metadata["keyword_raw_score"] = normalized_score
@@ -516,26 +494,26 @@ class RetrievalService:
                 doc.metadata["keyword_score"] = adjusted_score
                 doc.metadata["retrieval_type"] = "keyword"
                 docs_with_scores.append((doc, adjusted_score))
-        # 按相似度从高到底排序
+        # 
         docs_with_scores.sort(key=lambda x: x[1], reverse=True)
         docs_with_scores = self._dedup_docs_with_scores(docs_with_scores)
         docs_with_scores = self._apply_chunk_policy(docs_with_scores, top_k)
-        # 只保留分数高于阈值的文档
+        # 
         filtered_docs = [
             (doc, score) for doc, score in docs_with_scores if score >= score_threshold
         ]
-        # 仅仅保留前 top_k 个文档
+        #  top_k documents
         docs = [doc for doc, _ in filtered_docs][:top_k]
         if self.reranker and rerank:
             docs = self._apply_rerank(query, docs, top_k)
-        logger.info(f"BM25 关键词本文检索：检索到{len(docs)}个文档")
+        logger.info(f"BM25 keyword retrieval returned {len(docs)} documents")
         return docs
 
     def hybrid_search(self, collection_name, query, top_k=None, vector_weight=None, vector_threshold=None, keyword_threshold=None, rrf_k=60):
         """
-        融合检索 使用 RRF 融合向量检索和全文检索
+         Using  RRF Vector RetrievalKeyword Retrieval
         """
-        # 使用传入的参数，如果没有则使用系统默认值
+        # Using ,Using 
         if top_k is None:
             top_k = int(self.settings.get("top_k", "15"))
         if vector_weight is None:
@@ -545,12 +523,12 @@ class RetrievalService:
         if keyword_threshold is None:
             keyword_threshold = float(self.settings.get("keyword_threshold", "0.5"))
         
-        # 把权重和阈值限定在 0 到 1 之间
+        #  0  1 
         vector_weight = max(0.0, min(vector_weight, 1.0))
         vector_threshold = max(0.0, min(vector_threshold, 1.0))
         keyword_threshold = max(0.0, min(keyword_threshold, 1.0))
         
-        # 调用向量检索方法，得到向量检索结果
+        # Vector Retrieval,Vector Retrieval
         vector_results = self.vector_search(
             collection_name=collection_name, 
             query=query, 
@@ -558,7 +536,7 @@ class RetrievalService:
             score_threshold=vector_threshold,
             rerank=True
         )
-        # 调用关键词检索方法，得到关键词检索结果
+        # ,
         keyword_results = self.keyword_search(
             collection_name=collection_name, 
             query=query, 
@@ -566,50 +544,50 @@ class RetrievalService:
             score_threshold=keyword_threshold,
             rerank=True
         )
-        # 创建字典用于存储文本及其排名信息
+        # 
         doc_ranks = {}
-        # 遍历向量检索结果，记录排名及分数
+        # Vector Retrieval,
         for rank, doc in enumerate(vector_results, start=1):
-            # 其实是上传的文档document,用split分割后得到的文本分块存到向量库中的分块ID
+            # Uploaddocument,splitID
             chunk_id = doc.metadata.get("id")
-            # 如果文档ID不在字典中，则进行初始化
+            # ID,
             if chunk_id not in doc_ranks:
                 doc_ranks[chunk_id] = {"doc": doc}
-            # 记录此doc_id对应的文档在向量结果列表中的排名
+            # doc_id
             doc_ranks[chunk_id]["vector_rank"] = rank
-            # 再记录一下向量结果中此文档的对应的分数
+            # 
             doc_ranks[chunk_id]["vector_score"] = doc.metadata.get("vector_score", 0)
 
-            # 遍历向量检索结果，记录排名及分数
+            # Vector Retrieval,
         for rank, doc in enumerate(keyword_results, start=1):
-            # 其实是上传的文档document,用split分割后得到的文本分块存到向量库中的分块ID
+            # Uploaddocument,splitID
             chunk_id = doc.metadata.get("id")
-            # 如果文档ID不在字典中，则进行初始化
+            # ID,
             if chunk_id not in doc_ranks:
                 doc_ranks[chunk_id] = {"doc": doc}
-            # 记录此doc_id对应的文档在向量结果列表中的排名
+            # doc_id
             doc_ranks[chunk_id]["keyword_rank"] = rank
-            # 再记录一下向量结果中此文档的对应的分数
+            # 
             doc_ranks[chunk_id]["keyword_score"] = doc.metadata.get("keyword_score", 0)
-        # 把关键字的权重限定在 0 到 1 之间
+        #  0  1 
         keyword_weight = 1 - vector_weight
-        # 遍历所有的文档，计算 RRF 融合分数
+        # , RRF 
         for chunk_id, rank_info in doc_ranks.items():
-            # 获取向量排名
+            # 
             vector_rank = rank_info.get("vector_rank", rrf_k + 1)
-            # 获取关键词排名
+            # 
             keyword_rank = rank_info.get("keyword_rank", rrf_k + 1)
-            # 初始化 RRF 分数
+            #  RRF 
             rrf_score = 0.0
-            # 融合分数 = 向量检索权重 / (rrk 平滑常数 + 向量检索出结果的排名) + 关键字检索权重 / (rrk 平滑常数 + 关键字检索出的结果的排名)
+            #  = Vector Weight / (rrk  + Vector Retrieval) +  / (rrk  + )
             rrf_score += vector_weight / (rrf_k + vector_rank)
             rrf_score += keyword_weight / (rrf_k + keyword_rank)
             doc_ranks[chunk_id]["rrf_score"] = rrf_score
-        # 组装所有的文档以及其排名信息
+        # 
         combined_results = [
             (chunk_id, rank_info) for chunk_id, rank_info in doc_ranks.items()
         ]
-        # 最终的排序依据是 RRF 分数，从高到底进行排序
+        #  RRF ,
         combined_results.sort(key=lambda x: x[1].get("rrf_score", 0), reverse=True)
         docs = []
         for chunk_id, rank_info in combined_results[:top_k]:
@@ -619,7 +597,7 @@ class RetrievalService:
             doc.metadata["rrf_score"] = rank_info.get("rrf_score", 0)
             doc.metadata["retrieval_type"] = "hybrid"
             docs.append(doc)
-        logger.info(f"混合检索 (RRF):检索到{len(docs)}个文档")
+        logger.info(f"Hybrid Retrieval (RRF):{len(docs)}documents")
         if self.reranker:
             docs = self._apply_rerank(query, docs, top_k)
         return docs

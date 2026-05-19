@@ -14,24 +14,24 @@ class MilvusVectorDB(VectorDBInterface):
     ):
         self.connection_args = {"host": Config.MILVUS_HOST, "port": Config.MILVUS_PORT}
         self.embeddings = EmbeddingFactory.create_embeddings()
-        logger.info(f"Milvus已经初始化，连接参数{self.connection_args}")
+        logger.info("Milvus initialized with connection args: %s", self.connection_args)
 
     def get_or_create_collection(self, collection_name):
-        # 获取或者创建向量存储对象
+        # or
         vectorstore = Milvus(
-            collection_name=collection_name,  # 集合的名称
-            embedding_function=self.embeddings,  # 向量函数
-            connection_args=self.connection_args,  # 传递连接字符串
+            collection_name=collection_name,  # Name
+            embedding_function=self.embeddings,  # 
+            connection_args=self.connection_args,  # 
         )
         # vectorstore.similarity_search
         # vectorstore.similarity_search_with_score
-        # 如果集合对象有_collection属性，尝试加载已有集合
+        # _collection,
         if hasattr(vectorstore, "_collection"):
             try:
                 vectorstore._collection.load()
-                logger.info(f"已经加载集合{collection_name}")
+                logger.info("Loaded Milvus collection %s", collection_name)
             except Exception as e:
-                logger.info(f"集合可能不存在：{e}")
+                logger.info("Milvus load skipped for %s: %s", collection_name, e)
         return vectorstore
 
     def add_documents(self, collection_name, documents, ids):
@@ -41,10 +41,10 @@ class MilvusVectorDB(VectorDBInterface):
         else:
             result_ids = vectorstore.add_documents(documents=documents)
         if hasattr(vectorstore, "_collection"):
-            # 刷新集合
+            # 
             vectorstore._collection.flush()
         bm25_cache_service.invalidate(collection_name)
-        logger.info(f"已经向ChromDB集合{collection_name}添加了{len(documents)}个文档")
+        logger.info("Added %s documents into Milvus collection %s", len(documents), collection_name)
         return result_ids
 
     def delete_documents(self, collection_name, ids=None, filter=None):
@@ -55,21 +55,21 @@ class MilvusVectorDB(VectorDBInterface):
             expr = f'doc_id=="{filter["doc_id"]}"'
             vectorstore.delete(expr=expr)
         else:
-            raise ValueError(f"你既没有传ids,也没有传filter")
+            raise ValueError(f"Neither ids nor filter was provided")
         if hasattr(vectorstore, "_collection"):
-            # 刷新集合
+            # 
             vectorstore._collection.flush()
         bm25_cache_service.invalidate(collection_name)
-        logger.info(f"已经从ChromDB集合{collection_name}删除文档")
+        logger.info("Deleted vectors from Milvus collection %s", collection_name)
 
     def similarity_search_with_score(self, collection_name, query, k, filter):
         vectorstore = self.get_or_create_collection(collection_name)
         if hasattr(vectorstore, "_collection"):
             try:
                 vectorstore._collection.load()
-                logger.info(f"已经加载集合{collection_name}")
+                logger.info("Loaded Milvus collection %s", collection_name)
             except Exception as e:
-                logger.info(f"集合可能不存在：{e}")
+                logger.info("Milvus load skipped for %s: %s", collection_name, e)
         if filter:
             expr = f'doc_id=="{filter["doc_id"]}"'
             results = vectorstore.similarity_search_with_score(

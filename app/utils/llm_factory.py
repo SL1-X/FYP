@@ -6,13 +6,13 @@ logger = get_logger(__name__)
 
 
 class LLMFactory:
-    # 注册的LLM提供者，服务提供商，用于存储各个provider的构建函数
+    # RegisterLLM,,provider
     _providers = {}
 
     @classmethod
     def register_provider(cls, provider_name, provider_factory):
         cls._providers[provider_name.lower()] = provider_factory
-        logger.info(f"已经注册了LLM提供商:{provider_name}")
+        logger.info(f"RegisterLLM:{provider_name}")
 
     @classmethod
     def create_llm(
@@ -26,7 +26,7 @@ class LLMFactory:
         # if provider_factory:
         #    return provider_factory(settings, temperature, max_tokens, streaming)
         # else:
-        #    raise ValueError(f"不支持LLM提供商{provider}")
+        #    raise ValueError(f"LLM{provider}")
         if provider == "deepseek":
             return cls._create_deekpseek(settings, temperature, max_tokens, streaming)
         elif provider == "openai":
@@ -34,7 +34,7 @@ class LLMFactory:
         elif provider == "ollama":
             return cls._create_ollama(settings, temperature, max_tokens, streaming)
         else:
-            raise ValueError(f"不支持LLM提供商{provider}")
+            raise ValueError(f"LLM{provider}")
 
     @classmethod
     def _create_deekpseek(cls, settings, temperature, max_tokens, streaming):
@@ -51,7 +51,7 @@ class LLMFactory:
             max_tokens=max_tokens,
             streaming=streaming,
         )
-        logger.info("已经创建DeepSeek LLM:{model_name}")
+        logger.info("DeepSeek LLM:{model_name}")
         return llm
 
     @classmethod
@@ -69,7 +69,7 @@ class LLMFactory:
             max_tokens=max_tokens,
             streaming=streaming,
         )
-        logger.info("已经创建OpenAI LLM:{model_name}")
+        logger.info("OpenAI LLM:{model_name}")
         return llm
 
     @classmethod
@@ -87,7 +87,7 @@ class LLMFactory:
             max_tokens=max_tokens,
             streaming=streaming,
         )
-        logger.info("已经创建Ollama LLM:{model_name}")
+        logger.info("Ollama LLM:{model_name}")
         return llm
 
 

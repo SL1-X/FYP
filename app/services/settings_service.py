@@ -3,27 +3,49 @@ from app.services.base_service import BaseService
 from app.config import Config
 from app.utils.logger import get_logger
 
-DEFAULT_CHAT_SYSTEM_PROMPT = (
-    "You are a professional AI assistant. Respond with clear logic and well-structured formatting. "
-    "Use the same language as the user's question: answer in Chinese for Chinese questions, and in English for English questions."
-)
+DEFAULT_PREFERRED_LANGUAGE = "en"
 
-DEFAULT_LANGUAGE_POLICY_PROMPT = """Language policy (highest priority, always apply):
-1. Strictly match the user's question language.
-2. Chinese question -> Chinese answer only; English question -> English answer only.
-3. Unless the user explicitly asks for bilingual output, Do not mix Chinese and English in one answer.
-4. If any other instruction conflicts with this language policy, this policy wins.
+
+def normalize_preferred_language(language) -> str:
+    value = str(language or "").strip().lower()
+    if value in {"zh", "zh-cn", "zh_hans", "chinese", "cn"}:
+        return "zh"
+    return "en"
+
+
+def build_default_chat_system_prompt(preferred_language=None) -> str:
+    return (
+        "You are a professional AI assistant. Respond with clear logic and well-structured formatting. "
+        "Automatically respond in the same language as the user's latest question. "
+        "If the user explicitly asks for a target output language, follow that request."
+    )
+
+
+def build_language_policy_prompt(preferred_language=None) -> str:
+    return """Language policy (highest priority, always apply):
+1. If the user explicitly asks for a target output language, follow that request.
+2. Otherwise, detect the dominant language of the user's latest question and answer in that language.
+3. For mixed Chinese/English questions, use the dominant language unless the user asks for bilingual output.
+4. Unless the user explicitly asks for bilingual output, do not mix Chinese and English in one answer.
+5. If any other instruction conflicts with this language policy, this policy wins.
 """
+
+
+DEFAULT_CHAT_SYSTEM_PROMPT = build_default_chat_system_prompt(DEFAULT_PREFERRED_LANGUAGE)
+DEFAULT_LANGUAGE_POLICY_PROMPT = build_language_policy_prompt(DEFAULT_PREFERRED_LANGUAGE)
 
 DEFAULT_RAG_SYSTEM_PROMPT = """You are a rigorous and easy-to-understand document QA assistant.
 Your goal is to produce answers that are accurate, readable, and traceable in multi-document QA.
 
 You must follow these rules:
-0. Match the language of the user's question exactly (Chinese question -> Chinese answer only, English question -> English answer only).
+0. Language behavior:
+   - If the user explicitly asks for a target output language, follow that request.
+   - Otherwise, answer in the dominant language of the user's latest question.
+   - For mixed Chinese/English questions, use the dominant language unless bilingual output is explicitly requested.
 1. Use only the provided evidence blocks. Never invent facts.
 2. If evidence is insufficient, explicitly say:
-   - Chinese question: "文档证据不足，无法确定。"
-   - English question: "Insufficient document evidence to determine the answer."
+   - Chinese output: "文档证据不足，无法确定答案。"
+   - English output: "Insufficient document evidence to determine the answer."
 3. If multiple documents agree, synthesize one consolidated statement.
 4. If documents conflict, explicitly mark the conflict and give the most conservative conclusion.
 5. Every key claim must include source tags such as [Source 1][Source 3].
@@ -50,10 +72,10 @@ Please choose the most suitable output format dynamically based on:
 4) readability for users.
 
 The answer should always start with language-matched heading:
-- Chinese question:
-  问题：{question}
-  回答：
-- English question:
+- Chinese output:
+  Question: {question}
+  Answer:
+- English output:
   Question: {question}
   Answer:
 
@@ -66,9 +88,10 @@ Formatting requirements:
 """
 
 DEFAULT_ANSWER_LAYOUT_PROMPT = """Answer formatting policy (always apply):
-1. Strictly match the user's language:
-   - Chinese question -> Chinese answer only.
-   - English question -> English answer only.
+1. Apply language policy strictly:
+   - If the user explicitly asks for a target output language, follow that request.
+   - Otherwise, answer in the dominant language of the user's latest question.
+   - For mixed Chinese/English questions, use the dominant language unless bilingual output is explicitly requested.
    - Do not mix Chinese and English in the same answer unless the user explicitly asks for bilingual output.
 2. Do not force one fixed template; choose the format dynamically for best readability.
 3. Candidate structures:
@@ -89,39 +112,51 @@ logger = get_logger(__name__)
 class SettingsService(BaseService[Settings]):
     def get(self):
         with self.session() as session:
-            settings = session.query(Settings).filter_by(id="global").first()
+            try:
+                settings = session.query(Settings).filter_by(id="global").first()
+            except Exception as e:
+                err_text = str(e)
+                if "Unknown column" in err_text and "settings.language" in err_text:
+                    logger.warning(
+                        "settings.language is not migrated yet; temporarily falling back to defaults: %s",
+                        e,
+                    )
+                    return self._get_default_settings()
+                raise
             logger.debug("Loaded global settings from db: %s", settings)
-            if settings:
-                return settings.to_dict()
-            else:
-                return self._get_default_settings()
+            settings_data = settings.to_dict() if settings else self._get_default_settings()
+            settings_data["language"] = normalize_preferred_language(
+                settings_data.get("language")
+            )
+            return settings_data
 
-    # 获取默认设置的方法
+    # Settings
     def _get_default_settings(self) -> dict:
-        """获取默认设置"""
-        # 返回包含所有默认字段值的字典
+        """Settings"""
+        # 
         return {
-            "id": "global",  # 设置主键
-            "embedding_provider": "huggingface",  # 默认 embedding provider
-            # "embedding_model_name": "C:/Users/lenovo/.cache/modelscope/hub/models/sentence-transformers/all-MiniLM-L6-v2",  # 默认 embedding 模型
-            "embedding_model_name": "sentence-transformers/all-MiniLM-L6-v2",  # 默认 embedding 模型
-            "embedding_api_key": "embedding_api_key",  # 默认无 embedding API key
-            "embedding_base_url": "embedding_base_url",  # 默认无 embedding base url
-            "llm_provider": "deepseek",  # 默认 LLM provider
-            "llm_model_name": Config.DEEPSEEK_CHAT_MODEL,  # 默认 LLM 模型
-            "llm_api_key": Config.DEEPSEEK_API_KEY,  # 配置里的默认 LLM API key
-            "llm_base_url": Config.DEEPSEEK_BASE_URL,  # 配置里的默认 LLM base url
-            "llm_temperature": 0.7,  # 默认温度
-            "chat_system_prompt": DEFAULT_CHAT_SYSTEM_PROMPT,  # 聊天系统默认提示词
-            "rag_system_prompt": DEFAULT_RAG_SYSTEM_PROMPT,  # RAG系统提示词
-            "rag_query_prompt": DEFAULT_RAG_QUERY_PROMPT,  # RAG查询提示词
-            "retrieval_mode": "hybrid",  # 默认检索模式
-            "vector_threshold": 0.05,  # 向量检索阈值
-            "keyword_threshold": 0.5,  # 关键词检索阈值
-            "vector_weight": 0.3,  # 检索混合权重
-            "top_k": 15,  # 返回结果数量
-            "agentic_conf_threshold": 80.0,  # 低于该分数触发补检索
-            "agentic_max_iters": 2,  # 最大迭代次数（含首轮）
+            "id": "global",  # Settings
+            "embedding_provider": "huggingface",  #  embedding provider
+            # "embedding_model_name": "C:/Users/lenovo/.cache/modelscope/hub/models/sentence-transformers/all-MiniLM-L6-v2",  #  embedding 
+            "embedding_model_name": "sentence-transformers/all-MiniLM-L6-v2",  #  embedding 
+            "embedding_api_key": "embedding_api_key",  # None embedding API key
+            "embedding_base_url": "embedding_base_url",  # None embedding base url
+            "llm_provider": "deepseek",  #  LLM provider
+            "llm_model_name": Config.DEEPSEEK_CHAT_MODEL,  #  LLM 
+            "llm_api_key": Config.DEEPSEEK_API_KEY,  #  LLM API key
+            "llm_base_url": Config.DEEPSEEK_BASE_URL,  #  LLM base url
+            "llm_temperature": 0.7,  # 
+            "chat_system_prompt": DEFAULT_CHAT_SYSTEM_PROMPT,  # Chat
+            "rag_system_prompt": DEFAULT_RAG_SYSTEM_PROMPT,  # RAG
+            "rag_query_prompt": DEFAULT_RAG_QUERY_PROMPT,  # RAG
+            "language": DEFAULT_PREFERRED_LANGUAGE,  # 
+            "retrieval_mode": "hybrid",  # Retrieval Mode
+            "vector_threshold": 0.05,  # Vector Threshold
+            "keyword_threshold": 0.5,  # 
+            "vector_weight": 0.3,  # 
+            "top_k": 15,  # 
+            "agentic_conf_threshold": 80.0,  # 
+            "agentic_max_iters": 2,  # ()
         }
 
     def update(self, data):
@@ -130,12 +165,19 @@ class SettingsService(BaseService[Settings]):
             if not settings:
                 settings = Settings(id="global")
                 session.add(settings)
-            for key, value in data.items():
+            payload = dict(data or {})
+            if "language" in payload:
+                payload["language"] = normalize_preferred_language(payload.get("language"))
+            for key, value in payload.items():
                 if hasattr(settings, key) and value is not None:
                     setattr(settings, key, value)
             session.flush()
             session.refresh(settings)
-            return settings.to_dict()
+            settings_data = settings.to_dict()
+            settings_data["language"] = normalize_preferred_language(
+                settings_data.get("language")
+            )
+            return settings_data
 
 
 settings_service = SettingsService()

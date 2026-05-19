@@ -18,17 +18,20 @@ class QueryRewriteService:
             [
                 (
                     "system",
-                    "你是检索查询改写助手。请把用户问题改写成 2 到 4 个互补的检索子问题。"
-                    "仅输出 JSON 数组字符串，不要输出解释。",
+                    "You are a retrieval query rewrite assistant. Rewrite the user question "
+                    "into 2 to 4 complementary sub-queries for knowledge-base retrieval. "
+                    "Output only a JSON array of strings, with no explanation. "
+                    "Output the response strictly in English.",
                 ),
                 (
                     "human",
-                    "用户问题：{question}\n"
-                    "要求：\n"
-                    "1) 子问题要互补，避免重复。\n"
-                    "2) 每个子问题可直接用于知识库检索。\n"
-                    "3) 数量必须在 2~4 之间。\n"
-                    "4) 输出格式必须是 JSON 数组，例如：[\"子问题1\", \"子问题2\"]。",
+                    "User question: {question}\n"
+                    "Requirements:\n"
+                    "1) Sub-queries must be complementary and non-duplicative.\n"
+                    "2) Each sub-query should be directly usable for KB retrieval.\n"
+                    "3) The count must be between 2 and 4.\n"
+                    "4) Output must be a JSON array, e.g. [\"sub-query 1\", \"sub-query 2\"].\n"
+                    "Output the response strictly in English.",
                 ),
             ]
         )
@@ -67,14 +70,14 @@ class QueryRewriteService:
             resp = chain.invoke({"question": question.strip()})
             content = getattr(resp, "content", "") or ""
             queries = self._parse_queries(content)
-            # 限定在 2~4；不足则降级为空（由上层回退原问题）
+            #  2~4;()
             if 2 <= len(queries) <= 4:
                 return queries
             if len(queries) > 4:
                 return queries[:4]
             return []
         except Exception as e:
-            logger.warning(f"查询改写失败，回退原问题: {e}")
+            logger.warning(f"Query rewrite failed. Falling back to original question:  {e}")
             return []
 
 

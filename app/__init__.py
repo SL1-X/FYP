@@ -4,34 +4,47 @@ from flask_cors import CORS
 from app.config import Config
 from app.utils.logger import get_logger
 from app.utils.auth import get_current_user
+from app.utils.ui_i18n import get_ui_translations, normalize_ui_language
 
-# 导入初始化数据库的函数
+# 
 from app.utils.db import init_db
 
 
 def create_app(config_class=Config):
-    # 获取名为当前的模块名的日志记录器
+    # Current
     logger = get_logger(__name__)
     try:
-        logger.info("初始化数据库...")
+        logger.info("Initializing database...")
         init_db()
-        logger.info("初始化数据库成功")
+        logger.info("Database initialized successfully")
     except Exception as e:
-        logger.warning(f"数据库初始化失败")
-    # 获取当前文件所在的目录的绝对路径
+        logger.warning(f"Database initialization failed")
+    # Current
     base_dir = os.path.abspath(os.path.dirname(__file__))
     app = Flask(
         __name__,
-        # 指定模板文件的路径
+        # 
         template_folder=os.path.join(base_dir, "templates"),
-        # 静态文件目录
+        # 
         static_folder=os.path.join(base_dir, "static"),
     )
 
-    # 注册上下文管理器，使current_user指向当前登录的用户，并且在所有的模板里可用
+    # Register,current_userCurrentLoginUser,
     @app.context_processor
     def inject_user():
-        return dict(current_user=get_current_user())
+        ui_language = "en"
+        try:
+            from app.services.settings_service import settings_service
+
+            settings = settings_service.get()
+            ui_language = normalize_ui_language(settings.get("language"))
+        except Exception:
+            ui_language = "en"
+        return dict(
+            current_user=get_current_user(),
+            ui_language=ui_language,
+            ui_translations=get_ui_translations(ui_language),
+        )
 
     from app.blueprints import auth, knowledgebase, settings, document, chat
 
@@ -40,10 +53,10 @@ def create_app(config_class=Config):
     app.register_blueprint(settings.bp)
     app.register_blueprint(document.bp)
     app.register_blueprint(chat.bp)
-    # 从给定的配置类中加载配置信息到应用,比如Config.SECRET_KEY配置项就传递给了flask app
-    # 密钥用来实现会话的时候用到 我们在node课中讲手写express的时候详细讲解了session的原理，以及session中密钥的用途
+    # ,Config.SECRET_KEYflask app
+    #  nodeexpresssession,session
     app.config.from_object(config_class)
-    # 启用请求支持
+    # 
     CORS(app)
 
     return app

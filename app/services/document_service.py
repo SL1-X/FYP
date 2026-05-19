@@ -1,6 +1,8 @@
 from app.models.document import Document as DocumentModel
 from app.services.base_service import BaseService
 import os
+import io
+import time
 from app.services.storage_service import storage_service
 from app.services.parser_service import parser_service
 from app.services.vector_service import vector_service
@@ -10,12 +12,122 @@ import uuid
 from app.utils.text_splitter import TextSplitter
 from concurrent.futures import ThreadPoolExecutor
 from langchain_core.documents import Document
+from flask import current_app, has_app_context
+from app.utils.vlm_client import vlm_client, is_informative_image
 
 
 class DocumentService(BaseService[DocumentModel]):
+    IMAGE_CAPTION_PROMPT = (
+        "Describe this image concisely for RAG retrieval. "
+        "Focus on visible entities, labels, relationships, and key facts. "
+        "Output the response strictly in English. "
+        "If the image is just a company logo, a decorative element, a solid background, "
+        "or a meaningless UI element without educational or informational value, "
+        "output exactly SKIP_IMAGE and nothing else."
+    )
+
     def __init__(self):
         super().__init__()
         self.executor = ThreadPoolExecutor(max_workers=4)
+        self.backfill_executor = ThreadPoolExecutor(max_workers=2)
+
+    @staticmethod
+    def _normalize_page_num(value):
+        try:
+            page = int(value)
+            return page if page > 0 else None
+        except Exception:
+            return None
+
+    def _build_page_to_meta(self, chunks):
+        page_to_meta = {}
+        for chunk in chunks or []:
+            metadata = dict(getattr(chunk, "metadata", {}) or {})
+            page = self._normalize_page_num(metadata.get("page"))
+            if page is None:
+                continue
+            page_to_meta.setdefault(page, metadata)
+        return page_to_meta
+
+    @staticmethod
+    def _build_fallback_meta(chunks, *, doc_id, doc_name, source, file_type):
+        for chunk in chunks or []:
+            metadata = dict(getattr(chunk, "metadata", {}) or {})
+            if metadata:
+                metadata.setdefault("source", str(source or ""))
+                metadata.setdefault("h1", "")
+                metadata.setdefault("h2", "")
+                metadata.setdefault("h3", "")
+                metadata.setdefault("file_type", str(file_type or ""))
+                return metadata
+        return {
+            "source": str(source or ""),
+            "h1": "",
+            "h2": "",
+            "h3": "",
+            "file_type": str(file_type or ""),
+            "doc_id": str(doc_id or ""),
+            "doc_name": str(doc_name or ""),
+        }
+
+    @staticmethod
+    def _prepend_section_path(content: str, metadata: dict) -> str:
+        text = str(content or "").strip()
+        section_title = str((metadata or {}).get("section_title") or "").strip()
+        if not text or not section_title:
+            return text
+        prefix = f"[所属章节：{section_title}]"
+        if text.startswith(prefix):
+            return text
+        return f"{prefix}\n\n{text}"
+
+    @staticmethod
+    def _is_timeout_exception(exc: Exception) -> bool:
+        timeout_types: list[type[BaseException]] = [TimeoutError]
+        try:
+            from openai import APITimeoutError
+
+            timeout_types.append(APITimeoutError)
+        except Exception:
+            pass
+        try:
+            from requests.exceptions import Timeout as RequestsTimeout
+
+            timeout_types.append(RequestsTimeout)
+        except Exception:
+            pass
+        return isinstance(exc, tuple(timeout_types))
+
+    def _call_vlm_with_single_retry(self, pil_img, *, page_num):
+        try:
+            return vlm_client.describe_image(
+                pil_img,
+                prompt=self.IMAGE_CAPTION_PROMPT,
+                max_retries=0,
+                request_timeout_seconds=60,
+            )
+        except Exception as first_exc:
+            if not self._is_timeout_exception(first_exc):
+                raise
+            self.logger.warning(
+                "VLM timeout on page %s. Model might be cold-starting. Sleeping 5s before retry...",
+                page_num,
+            )
+            time.sleep(5)
+            try:
+                return vlm_client.describe_image(
+                    pil_img,
+                    prompt=self.IMAGE_CAPTION_PROMPT,
+                    max_retries=0,
+                    request_timeout_seconds=60,
+                )
+            except Exception as second_exc:
+                if self._is_timeout_exception(second_exc):
+                    self.logger.warning(
+                        "VLM timeout for image on page %s, skipping.",
+                        page_num,
+                    )
+                raise
 
     def upload(self, kb_id, file_data, filename):
         file_uploaded = False
@@ -28,23 +140,23 @@ class DocumentService(BaseService[DocumentModel]):
                     .first()
                 )
                 if not kb:
-                    raise ValueError(f"知识库{kb_id}不存在")
-            # 获取文件的扩展名
+                    raise ValueError(f"Knowledge base{kb_id}")
+            # 
             file_ext = os.path.splitext(filename)[1]
             if file_ext:
                 file_ext = file_ext[1:].lower()
             else:
-                raise ValueError(f"文件名必须包含扩展名:{filename}")
-            # 生成文档ID，用于标识唯一的文档
+                raise ValueError(f":{filename}")
+            # ID,
             doc_id = uuid.uuid4().hex[:32]
-            # 构建文档存储的路径，以便于后续操作
+            # ,Actions
             file_path = f"documents/{kb_id}/{doc_id}/{filename}"
             try:
                 storage_service.upload_file(file_path, file_data)
                 file_uploaded = True
             except Exception as storage_error:
-                self.logger.error(f"上传文件到存储时发生了错误:{storage_error}")
-                raise ValueError(f"文件上传失败:{str(storage_error)}")
+                self.logger.error(f"UploadError:{storage_error}")
+                raise ValueError(f"Upload failed: {str(storage_error)}")
             with self.transaction() as session:
                 doc = DocumentModel(
                     id=doc_id,
@@ -53,20 +165,20 @@ class DocumentService(BaseService[DocumentModel]):
                     file_path=file_path,
                     file_type=file_ext,
                     file_size=len(file_data),
-                    status="pending",  # 文档状态默认值为正在处理中
+                    status="pending",  # Document StatusProcessing
                 )
                 session.add(doc)
                 session.flush()
                 session.refresh(doc)
                 doc_dict = doc.to_dict()
-                self.logger.info(f"文档上传成功:{doc_id}")
+                self.logger.info(f"Upload:{doc_id}")
             return doc_dict
         except Exception as e:
             if file_uploaded and file_path:
                 try:
                     storage_service.delete_file(file_path)
                 except Exception as delete_error:
-                    self.logger.warning(f"删除已经上传的文件时出错:{delete_error}")
+                    self.logger.warning(f"DeleteUpload:{delete_error}")
             raise
 
     def list_by_kb(self, kb_id, page, page_size, status=None):
@@ -75,38 +187,209 @@ class DocumentService(BaseService[DocumentModel]):
             if status:
                 query.filter(DocumentModel.status == status)
             return self.paginate_query(
-                query,  # 查询条件
-                page=page,  # 当前 页码
-                page_size=page_size,  # 返回多少条
-                order_by=DocumentModel.created_at.desc(),  # 排序字段
+                query,  # 
+                page=page,  # Current
+                page_size=page_size,  # 
+                order_by=DocumentModel.created_at.desc(),  # Sort Field
             )
 
     def process(self, doc_id):
+        app_obj = current_app._get_current_object() if has_app_context() else None
         with self.session() as session:
             doc = (
                 session.query(DocumentModel).filter(DocumentModel.id == doc_id).first()
             )
             if not doc:
-                raise ValueError(f"文档{doc_id}不存在")
+                raise ValueError(f"{doc_id}")
             if doc.status == "processing":
-                self.logger.info(f"文档{doc_id}正在处理中，跳过重复提交")
+                self.logger.info(f"{doc_id}Processing,")
                 return
-        self.logger.info(f"提交文档处理任务:{doc_id}")
-        # 在线程池中异步提交处理任务
-        future = self.executor.submit(self._process_document, doc_id)
+        self.logger.info(f":{doc_id}")
+        # 
+        future = self.executor.submit(self._process_document, doc_id, app_obj)
 
         def exception_callback(future):
             try:
-                # 获取异步线程的执行结果，发生异常的时候会在此抛出异常
+                # ,
                 future.result()
             except Exception as e:
-                self.logger.error(f"文档处理任务异常:{doc_id},错误:{e}", exc_info=True)
+                self.logger.error(f":{doc_id},Error:{e}", exc_info=True)
 
         future.add_done_callback(exception_callback)
 
-    def _process_document(self, doc_id):
+    def _run_async_image_backfill(
+        self,
+        app,
+        *,
+        collection_name,
+        doc_id,
+        doc_name,
+        source,
+        images,
+        page_to_meta,
+        fallback_meta,
+    ):
+        if not images:
+            self.logger.info(
+                "Image backfill skipped for doc_id=%s: no images extracted",
+                doc_id,
+            )
+            return
+        if app is None:
+            self.logger.warning("Image backfill skipped for doc_id=%s: missing Flask app context", doc_id)
+            return
+
         try:
-            self.logger.info(f"开始处理文档:{doc_id}")
+            from PIL import Image
+        except Exception as e:
+            self.logger.warning("Image backfill skipped for doc_id=%s: PIL unavailable err=%s", doc_id, e)
+            return
+
+        with app.app_context():
+            total_images = len(images)
+            success_count = 0
+            failed_count = 0
+            prepared_count = 0
+            image_docs = []
+            image_ids = []
+            self.logger.info(
+                "Image backfill started doc_id=%s source=%s images=%s",
+                doc_id,
+                source,
+                total_images,
+            )
+            self.logger.info(
+                "Image backfill anchor-mode doc_id=%s mode=page_to_meta_no_vector_lookup",
+                doc_id,
+            )
+            try:
+                for image in images:
+                    image_page = getattr(image, "page_num", None)
+                    image_idx = getattr(image, "image_index", None)
+                    try:
+                        pil_img = Image.open(io.BytesIO(image.image_bytes))
+                        pil_img.load()
+                    except Exception as e:
+                        failed_count += 1
+                        self.logger.warning(
+                            "Image backfill decode-failed doc_id=%s page=%s image_index=%s err=%s",
+                            doc_id,
+                            image_page,
+                            image_idx,
+                            e,
+                        )
+                        continue
+
+                    if not is_informative_image(pil_img):
+                        failed_count += 1
+                        self.logger.debug(
+                            "Image backfill filtered-out doc_id=%s page=%s image_index=%s size=%s",
+                            doc_id,
+                            image_page,
+                            image_idx,
+                            getattr(pil_img, "size", None),
+                        )
+                        continue
+
+                    try:
+                        caption = self._call_vlm_with_single_retry(
+                            pil_img,
+                            page_num=image_page,
+                        )
+                    except Exception as e:
+                        failed_count += 1
+                        if not self._is_timeout_exception(e):
+                            self.logger.warning(
+                                "Image backfill VLM failure doc_id=%s page=%s image_index=%s err=%s",
+                                doc_id,
+                                image_page,
+                                image_idx,
+                                e,
+                            )
+                        continue
+
+                    caption_text = str(caption or "").strip()
+                    if not caption_text:
+                        failed_count += 1
+                        self.logger.warning(
+                            "Image backfill empty-caption doc_id=%s page=%s image_index=%s",
+                            doc_id,
+                            image_page,
+                            image_idx,
+                        )
+                        continue
+                    if caption_text.upper() == "SKIP_IMAGE":
+                        failed_count += 1
+                        self.logger.info(
+                            "Image backfill vlm-skip doc_id=%s page=%s image_index=%s",
+                            doc_id,
+                            image_page,
+                            image_idx,
+                        )
+                        continue
+
+                    page_num = self._normalize_page_num(getattr(image, "page_num", None))
+                    anchor_meta = dict(page_to_meta.get(page_num, fallback_meta) or {})
+                    content_page = page_num if page_num is not None else "Unknown"
+                    chunk_id = f"{doc_id}_img_{content_page}_{getattr(image, 'image_index', 0)}_{uuid.uuid4().hex[:8]}"
+                    metadata = {
+                        **anchor_meta,
+                        "id": chunk_id,
+                        "chunk_id": chunk_id,
+                        "doc_id": doc_id,
+                        "doc_name": doc_name,
+                        "source": str(source or anchor_meta.get("source") or ""),
+                        "chunk_type": "image_caption",
+                        "chunk_level": "image",
+                        "image_index": int(getattr(image, "image_index", 0) or 0),
+                        "image_ext": str(getattr(image, "image_ext", "") or ""),
+                    }
+                    if page_num is not None:
+                        metadata["page"] = page_num
+                    image_docs.append(
+                        Document(
+                            page_content=f"[Image on Page {content_page}]: {caption_text}",
+                            metadata=metadata,
+                        )
+                    )
+                    image_ids.append(chunk_id)
+                    prepared_count += 1
+
+                if image_docs:
+                    vector_service.add_documents(
+                        collection_name=collection_name,
+                        documents=image_docs,
+                        ids=image_ids,
+                    )
+                    success_count = len(image_docs)
+                    self.logger.info(
+                        "Image backfill added %s chunks for doc_id=%s",
+                        len(image_docs),
+                        doc_id,
+                    )
+            except Exception as e:
+                failed_count += max(prepared_count - success_count, 0)
+                failed_count += max(total_images - (prepared_count + failed_count), 0)
+                app.logger.error("Image backfill crashed: %s", e, exc_info=True)
+            finally:
+                app.logger.info(
+                    "Image backfill FINISHED for %s. Success: %s, Failed/Skipped: %s",
+                    doc_name,
+                    success_count,
+                    failed_count,
+                )
+                self.logger.info(
+                    "Image backfill summary doc_id=%s total=%s prepared=%s inserted=%s failed_or_skipped=%s",
+                    doc_id,
+                    total_images,
+                    prepared_count,
+                    success_count,
+                    failed_count,
+                )
+
+    def _process_document(self, doc_id, app=None):
+        try:
+            self.logger.info(f":{doc_id}")
             with self.transaction() as session:
                 doc = (
                     session.query(DocumentModel)
@@ -114,24 +397,24 @@ class DocumentService(BaseService[DocumentModel]):
                     .first()
                 )
                 if not doc:
-                    self.logger.error(f"未找到文档:{doc_id}")
+                    self.logger.error(f":{doc_id}")
                     return
-                # 如果文档已经处理过了，需要重置为原始的状态
+                # ,
                 need_cleanup = doc.status in ["completed", "failed"]
-                # 如果要恢复为原始状态的话，需要重置 状态，分块大小，错误处理清空
+                # , ,Chunk Size,
                 if need_cleanup:
                     doc.chunk_count = 0
                     doc.error_message = ""
-                # 把状态更新为处理中
+                # Processing
                 doc.status = "processing"
-                # 刷新到数据库，这个时候写入未提交的修改
+                # ,
                 session.flush()
-                # 提前取出相关的数据
+                # 
                 kb_id = doc.kb_id
                 file_path = doc.file_path
                 file_type = doc.file_type
                 doc_name = doc.name
-                # 一个知识库对应一个chromadb的向量数据库的集合
+                # Knowledge basechromadb
                 collection_name = f"kb_{doc.kb_id}"
                 kb = (
                     session.query(Knowledgebase)
@@ -139,63 +422,107 @@ class DocumentService(BaseService[DocumentModel]):
                     .first()
                 )
                 if not kb:
-                    raise ValueError(f"知识库不存在")
+                    raise ValueError(f"Knowledge base does not exist")
                 kb_chunk_size = int(kb.chunk_size or 0)
                 kb_chunk_overlap = int(kb.chunk_overlap or 0)
-            # 如果要清理旧数据
+            # 
             if need_cleanup:
                 try:
-                    # 调用向量服务，删除指定集合中指定向档ID下面的所有的向量数据
+                    # ,DeleteID
                     vector_service.delete_documents(
                         collection_name=collection_name, filter={"doc_id": doc_id}
                     )
                 except Exception as e:
-                    self.logger.warning(f"删除向量数据库失败:{e}")
+                    self.logger.warning(f"DeleteFailed:{e}")
 
-            self.logger.info(f"文档{doc_id}状态已经更新为processing状态了")
-            # 从存储中下载文件内容
+            self.logger.info(f"{doc_id}processing")
+            # Content
             file_data = storage_service.download_file(file_path)
-            # 解析文件，根据文件类型按不同的方法得到文本内容
-            langchain_docs = parser_service.parse(file_data, file_type)
-            self.logger.info(f"加载到{len(langchain_docs)}个文档")
+            # ,Content
+            parse_result = parser_service.parse_with_assets(
+                file_data,
+                file_type,
+                original_filename=doc_name,
+            )
+            langchain_docs = parse_result.chunks
+            pdf_images = parse_result.pdf_images
+            self.logger.info(f"{len(langchain_docs)}documents")
             if not langchain_docs:
-                raise ValueError(f"未能抽取到任何文本内容")
-            # 创建文本的分块器，指定知识库参数
+                raise ValueError(f"Content")
+            page_to_meta = self._build_page_to_meta(langchain_docs)
+            fallback_meta = self._build_fallback_meta(
+                langchain_docs,
+                doc_id=doc_id,
+                doc_name=doc_name,
+                source=doc_name,
+                file_type=file_type,
+            )
+            # ,Knowledge base
             use_auto_chunking = kb_chunk_size <= 0
             splitter = TextSplitter(
                 chunk_size=kb_chunk_size if not use_auto_chunking else None,
                 chunk_overlap=kb_chunk_overlap if not use_auto_chunking else None,
                 auto_tune=use_auto_chunking,
             )
-            # 将文档进行分块
+            # 
             chunks = splitter.split_documents(
                 langchain_docs, doc_id=doc_id, file_type=file_type
             )
             if not chunks:
-                raise ValueError(f"文档{doc_id}未能成功分块")
-            self.logger.info(f"加载到{len(chunks)}个分块")
-            # 初始化一个列表用于存放默认换后的langchain document对象
+                raise ValueError(f"{doc_id}")
+            self.logger.info(f"{len(chunks)}")
+            # langchain document
             documents = []
             for chunk in chunks:
-                # 创建一个langchain document对象
+                raw_meta = dict(chunk.get("metadata") or {})
+                page_content = str(chunk.get("text") or "")
+                if bool(getattr(Config, "RAG_PREPEND_SECTION_PATH", True)):
+                    page_content = self._prepend_section_path(page_content, raw_meta)
+                # langchain document
                 doc_obj = Document(
-                    page_content=chunk["text"],
+                    page_content=page_content,
                     metadata={
-                        "doc_id": doc_id,  # 文档ID
-                        "doc_name": doc_name,  # 文档名称
-                        "chunk_index": chunk["chunk_index"],  # 分块索引
-                        "id": chunk["id"],  # 分块ID
-                        "chunk_id": chunk["id"],  # 分块ID
-                        **(chunk.get("metadata") or {}),
+                        "doc_id": doc_id,  # ID
+                        "doc_name": doc_name,  # Document Name
+                        "chunk_index": chunk["chunk_index"],  # 
+                        "id": chunk["id"],  # ID
+                        "chunk_id": chunk["id"],  # ID
+                        **raw_meta,
                     },
                 )
                 documents.append(doc_obj)
-            # 提取所有分块的ID，用于向量存储 chunk["id"]=它对就应的文档ID_index索引
+            # ID, chunk["id"]=ID_index
             chunk_ids = [chunk["id"] for chunk in chunks]
-            # 调用向量服务，将分块后的文档对象写入向量数据库
+            # ,
             vector_service.add_documents(
                 collection_name=collection_name, documents=documents, ids=chunk_ids
             )
+            if str(file_type or "").lower() == "pdf" and pdf_images:
+                backfill_future = self.backfill_executor.submit(
+                    self._run_async_image_backfill,
+                    app,
+                    collection_name=collection_name,
+                    doc_id=doc_id,
+                    doc_name=doc_name,
+                    source=doc_name,
+                    images=pdf_images,
+                    page_to_meta=page_to_meta,
+                    fallback_meta=fallback_meta,
+                )
+
+                def backfill_exception_callback(fut):
+                    try:
+                        fut.result()
+                    except Exception as e:
+                        self.logger.error(
+                            "Image backfill failed for doc_id=%s err=%s",
+                            doc_id,
+                            e,
+                            exc_info=True,
+                        )
+
+                backfill_future.add_done_callback(backfill_exception_callback)
+
             with self.transaction() as session:
                 doc = (
                     session.query(DocumentModel)
@@ -205,10 +532,10 @@ class DocumentService(BaseService[DocumentModel]):
                 if doc:
                     doc.status = "completed"
                     doc.chunk_count = len(chunks)
-            self.logger.info(f"文档{doc_id}处理完成,分块数量为{len(chunks)}")
+            self.logger.info(f"{doc_id},Chunk Count{len(chunks)}")
 
         except Exception as e:
-            # 如果文档处理了，则需要更新文档的状态为失败，并且记录错误信息
+            # ,Failed,
             with self.transaction() as session:
                 doc = (
                     session.query(DocumentModel)
@@ -220,7 +547,7 @@ class DocumentService(BaseService[DocumentModel]):
                     doc.error_message = str(e)[:500]
                     session.flush()
                     session.refresh(doc)
-            self.logger.error(f"处理文档{doc_id}时发生了错误:{e}")
+            self.logger.error(f"{doc_id}Error:{e}")
 
     def get_status(self, doc_id):
         with self.session() as session:
@@ -228,7 +555,7 @@ class DocumentService(BaseService[DocumentModel]):
                 session.query(DocumentModel).filter(DocumentModel.id == doc_id).first()
             )
             if not doc:
-                raise ValueError(f"文档{doc_id}不存在")
+                raise ValueError(f"{doc_id}")
             return {
                 "id": doc.id,
                 "kb_id": doc.kb_id,
@@ -241,30 +568,30 @@ class DocumentService(BaseService[DocumentModel]):
 
     def delete(self, doc_id):
         """
-        删除文档的时候，要删除向量数据库中的向量数据，上传的文件，删除数据库里的文档数据
+        Delete,Delete,Upload,Delete
         """
         with self.session() as session:
             doc = (
                 session.query(DocumentModel).filter(DocumentModel.id == doc_id).first()
             )
             if not doc:
-                raise ValueError(f"文档{doc_id}不存在")
+                raise ValueError(f"{doc_id}")
             kb_id = doc.kb_id
             file_path = doc.file_path
             collection_name = f"kb_{kb_id}"
         try:
-            # 1.删除向量数据库中的相关向量数据
+            # 1.Delete
             vector_service.delete_documents(
                 collection_name=collection_name, filter={"doc_id": doc_id}
             )
-            self.logger.info(f"已经删除文档{doc_id}的向量数据")
+            self.logger.info(f"Delete{doc_id}")
         except Exception as e:
-            self.logger.warning(f"删除向量数据库失败:{str(e)}")
+            self.logger.warning(f"DeleteFailed:{str(e)}")
 
-        # 2.删除存储的文件
+        # 2.Delete
         storage_service.delete_file(file_path)
-        self.logger.info(f"已经删除文档{doc_id}的存储文件:{file_path}")
-        # 3.删除数据库的记录
+        self.logger.info(f"Delete{doc_id}:{file_path}")
+        # 3.Delete
         with self.transaction() as session:
             doc = (
                 session.query(DocumentModel).filter(DocumentModel.id == doc_id).first()
@@ -272,7 +599,7 @@ class DocumentService(BaseService[DocumentModel]):
             if doc:
                 session.delete(doc)
                 session.flush()
-                self.logger.info(f"已经删除文档{doc_id}的数据记录")
+                self.logger.info(f"Delete{doc_id}")
 
 
 document_service = DocumentService()

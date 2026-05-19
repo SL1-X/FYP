@@ -3,11 +3,11 @@ from typing import Optional, TypeVar, Generic, Dict, Any
 from app.utils.logger import get_logger
 
 logger = get_logger(__name__)
-# 定义泛型的类型变量T
+# T
 T = TypeVar("T")
 
 
-# 定义基础服务器，支持泛型
+# ,
 class BaseService(Generic[T]):
     def __init__(self):
         self.logger = get_logger(self.__class__.__name__)
@@ -27,18 +27,18 @@ class BaseService(Generic[T]):
                     .first()
                 )
             except Exception as e:
-                self.logger.error("获取ID对应的对象失败:{e}")
+                self.logger.error("IDFailed:{e}")
                 return None
 
     def paginate_query(self, query, page, page_size, order_by):
-        # 如果传入了排序字段
+        # Sort Field
         if order_by is not None:
             query = query.order_by(order_by)
-        # 获取结果集中的条数
+        # 
         total = query.count()
-        # 计算偏移量
+        # 
         offset = (page - 1) * page_size
-        # 获取当前页的数据
+        # Current
         items = query.offset(offset).limit(page_size).all()
         return {
             "items": [

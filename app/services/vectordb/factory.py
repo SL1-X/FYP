@@ -17,7 +17,7 @@ class VectorDBFactory:
         elif vector_db_type == "milvus":
             return MilvusVectorDB()
         else:
-            raise ValueError(f"不支持向量数据库类型:{vector_db_type}")
+            raise ValueError(f"Unsupported vector database type: {vector_db_type}")
 
     @classmethod
     def get_instance(cls):

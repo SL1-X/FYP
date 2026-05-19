@@ -16,12 +16,12 @@ class PasswordResetService(BaseService[PasswordResetToken]):
     def _build_reset_email_html(self, username, code):
         return f"""
         <div style="font-family: Arial, sans-serif; line-height: 1.6; color: #333;">
-          <h2>密码重置请求</h2>
-          <p>您好，{username}：</p>
-          <p>我们收到了您的密码重置请求，验证码如下：</p>
+          <h2>Password Reset Request</h2>
+          <p>Hello, {username}:</p>
+          <p>We received your password reset request. Your verification code is:</p>
           <p style="font-size: 24px; font-weight: bold; letter-spacing: 4px;">{code}</p>
-          <p>该验证码将在 {Config.PASSWORD_RESET_TOKEN_EXPIRE_MINUTES} 分钟后失效。</p>
-          <p>如果这不是您的操作，请忽略此邮件。</p>
+          <p>This code will expire in {Config.PASSWORD_RESET_TOKEN_EXPIRE_MINUTES} minutes.</p>
+          <p>If this was not you, please ignore this email.</p>
         </div>
         """
 
@@ -30,10 +30,10 @@ class PasswordResetService(BaseService[PasswordResetToken]):
             return
         with self.transaction() as session:
             user = session.query(User).filter_by(email=email).first()
-            # 账户存在性保护：无论邮箱是否存在都不暴露状态
+            # :NoneEmail
             if not user or not user.is_active:
                 return
-            # 使当前用户历史验证码失效，避免多个码同时有效
+            # CurrentUser,
             session.query(PasswordResetToken).filter_by(
                 user_id=user.id, is_used=False
             ).update({"is_used": True, "used_at": datetime.utcnow()})
@@ -48,23 +48,23 @@ class PasswordResetService(BaseService[PasswordResetToken]):
             )
             session.add(token_obj)
             html = self._build_reset_email_html(user.username, raw_code)
-            email_service.send_html_email(user.email, "密码重置", html)
+            email_service.send_html_email(user.email, "Password Reset", html)
 
     def reset_password(self, email, verification_code, new_password):
         if not email:
-            raise ValueError("邮箱不能为空")
+            raise ValueError("Email cannot be empty")
         if not verification_code:
-            raise ValueError("验证码不能为空")
+            raise ValueError("Verification code cannot be empty")
         if not new_password or len(new_password) < 6:
-            raise ValueError("密码至少需要6个字符")
+            raise ValueError("Password must be at least 6 characters long")
 
         token_hash = self._hash_token(verification_code.strip())
         with self.transaction() as session:
             user = session.query(User).filter_by(email=email).first()
             if not user:
-                raise ValueError("邮箱或验证码错误")
+                raise ValueError("Invalid email or verification code")
             if not user.is_active:
-                raise ValueError("用户已被禁用")
+                raise ValueError("User is disabled")
 
             token_obj = (
                 session.query(PasswordResetToken)
@@ -72,9 +72,9 @@ class PasswordResetService(BaseService[PasswordResetToken]):
                 .first()
             )
             if not token_obj:
-                raise ValueError("验证码错误")
+                raise ValueError("Invalid verification code")
             if token_obj.expires_at < datetime.utcnow():
-                raise ValueError("验证码已过期")
+                raise ValueError("Verification code has expired")
 
             user.password_hash = user_service.hash_password(new_password)
             token_obj.is_used = True

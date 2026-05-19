@@ -1,12 +1,12 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="{{ 'zh-CN' if ui_language == 'zh' else 'en' }}">
     <head>
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-        <title>{% block title %}智能问答系统 - RAG 系统{% endblock %}</title>
+        <title>{% block title %}Intelligent Q&A System - RAG {% endblock %}</title>
 
-        <!-- Google Fonts - Inter -->
-        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+        <!-- Google Fonts - Plus Jakarta Sans -->
+        <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
         <!-- Bootstrap CSS -->
         <link href="https://static.docs-hub.com/bootstrapmin_1767018057480.css" rel="stylesheet" />
         <!-- Bootstrap Icons -->
@@ -14,26 +14,34 @@
 
         <style>
             :root {
-                /* 新的色彩变量 */
-                --primary-color: #4361ee;
-                --primary-hover: #3a0ca3;
-                --secondary-color: #7209b7;
-                --accent-color: #4cc9f0;
-                --success-color: #4ade80;
-                --warning-color: #fbbf24;
-                --error-color: #f87171;
-                --info-color: #94a3b8;
+                --primary-color: #2563eb;
+                --primary-hover: #1d4ed8;
+                --secondary-color: #475569;
+                --accent-color: #0ea5e9;
+                --success-color: #16a34a;
+                --warning-color: #d97706;
+                --error-color: #dc2626;
+                --info-color: #64748b;
                 --bg-color: #f8fafc;
+                --bg-secondary: #f1f5f9;
                 --card-bg: #ffffff;
-                --text-primary: #1e293b;
-                --text-secondary: #64748b;
-                --text-muted: #94a3b8;
-                --border-color: #e2e8f0;
+                --text-primary: #0f172a;
+                --text-secondary: #475569;
+                --text-muted: #64748b;
+                --border-color: #dbe2ea;
                 --header-height: 80px;
                 --border-radius: 12px;
-                --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
-                --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
-                --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+                --border-radius-lg: 16px;
+                --primary-gradient: linear-gradient(135deg, #2563eb, #1d4ed8);
+                --accent-gradient: linear-gradient(135deg, #0ea5e9, #0284c7);
+                --success-gradient: linear-gradient(135deg, #16a34a, #15803d);
+                --danger-gradient: linear-gradient(135deg, #dc2626, #b91c1c);
+                --glass-bg: rgba(248, 250, 252, 0.85);
+                --glass-border: rgba(148, 163, 184, 0.35);
+                --glow-primary: 0 0 0 1px rgba(37, 99, 235, 0.22), 0 8px 20px rgba(37, 99, 235, 0.12);
+                --shadow-sm: 0 1px 2px 0 rgba(15, 23, 42, 0.04);
+                --shadow-md: 0 8px 20px rgba(15, 23, 42, 0.08);
+                --shadow-lg: 0 20px 36px rgba(15, 23, 42, 0.12);
             }
 
             * {
@@ -44,25 +52,31 @@
 
             body {
                 font-family:
-                    "Inter",
+                    "Plus Jakarta Sans",
                     -apple-system,
                     BlinkMacSystemFont,
                     "Segoe UI",
                     Roboto,
                     sans-serif;
                 background-color: var(--bg-color);
+                background-image: radial-gradient(circle at 12% 12%, rgba(37, 99, 235, 0.08), transparent 36%), radial-gradient(circle at 86% 8%, rgba(14, 165, 233, 0.06), transparent 32%);
                 color: var(--text-primary);
                 line-height: 1.6;
                 overflow-x: hidden;
                 padding-top: var(--header-height);
             }
 
-            /* 主容器布局 */
+            *:focus-visible {
+                outline: 2px solid rgba(37, 99, 235, 0.6);
+                outline-offset: 2px;
+            }
+
+            /*  */
             .app-container {
                 min-height: calc(100vh - var(--header-height));
             }
 
-            /* 顶部导航栏 */
+            /*  */
             .navbar {
                 background-color: var(--card-bg);
                 border-bottom: 1px solid var(--border-color);
@@ -137,7 +151,7 @@
                 transform: translateX(-50%);
                 width: 0;
                 height: 3px;
-                background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+                background: var(--primary-gradient);
                 border-radius: 3px 3px 0 0;
                 transition: width 0.3s ease;
             }
@@ -152,7 +166,7 @@
             }
 
             .nav-link.active {
-                background: linear-gradient(135deg, rgba(67, 97, 238, 0.1), rgba(114, 9, 183, 0.1));
+                background: rgba(37, 99, 235, 0.1);
                 color: var(--primary-color);
                 font-weight: 600;
             }
@@ -172,7 +186,7 @@
                 align-items: center;
                 gap: 0.75rem;
                 padding: 0.5rem 1rem;
-                background: linear-gradient(135deg, rgba(67, 97, 238, 0.1), rgba(114, 9, 183, 0.1));
+                background: var(--bg-secondary);
                 border-radius: var(--border-radius);
                 transition: all 0.3s ease;
             }
@@ -186,7 +200,7 @@
                 width: 36px;
                 height: 36px;
                 border-radius: 50%;
-                background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+                background: var(--primary-gradient);
                 display: flex;
                 align-items: center;
                 justify-content: center;
@@ -233,7 +247,7 @@
                 transform: scale(1.1);
             }
 
-            /* 主内容区 */
+            /* Content */
             .main-content {
                 min-height: calc(100vh - var(--header-height));
                 transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
@@ -279,7 +293,7 @@
                 background-color: var(--bg-color);
             }
 
-            /* 卡片样式 */
+            /*  */
             .card {
                 background-color: var(--card-bg);
                 border: 1px solid var(--border-color);
@@ -291,8 +305,8 @@
 
             .card:hover {
                 box-shadow: var(--shadow-lg);
-                transform: translateY(-4px);
-                border-color: rgba(67, 97, 238, 0.3);
+                transform: translateY(-2px);
+                border-color: rgba(37, 99, 235, 0.28);
             }
 
             .card-header {
@@ -311,7 +325,7 @@
                 background: linear-gradient(135deg, #f8fafc, #f1f5f9);
             }
 
-            /* 按钮样式 */
+            /*  */
             .btn {
                 font-weight: 500;
                 border-radius: var(--border-radius);
@@ -340,7 +354,7 @@
             }
 
             .btn-primary {
-                background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+                background: var(--primary-gradient);
                 border-color: transparent;
                 color: white;
                 box-shadow: var(--shadow-sm);
@@ -358,10 +372,21 @@
             }
 
             .btn-outline-primary:hover {
-                background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+                background: var(--primary-gradient);
                 border-color: transparent;
                 color: white;
                 box-shadow: var(--shadow-md);
+            }
+
+            @media (prefers-reduced-motion: reduce) {
+                *,
+                *::before,
+                *::after {
+                    animation-duration: 0.01ms !important;
+                    animation-iteration-count: 1 !important;
+                    transition-duration: 0.01ms !important;
+                    scroll-behavior: auto !important;
+                }
             }
 
             .btn-danger {
@@ -388,7 +413,7 @@
                 box-shadow: 0 4px 6px -1px rgba(245, 158, 11, 0.3);
             }
 
-            /* 表单样式 */
+            /*  */
             .form-control {
                 border-radius: var(--border-radius);
                 border: 1px solid var(--border-color);
@@ -417,7 +442,7 @@
                 outline: none;
             }
 
-            /* 消息样式 */
+            /*  */
             .chat-message {
                 padding: 1.25rem;
                 margin-bottom: 1rem;
@@ -456,7 +481,7 @@
                 box-shadow: var(--shadow-sm);
             }
 
-            /* 源文档样式 */
+            /*  */
             .source-item {
                 padding: 1rem;
                 margin-bottom: 0.75rem;
@@ -473,7 +498,7 @@
                 border-left-color: var(--secondary-color);
             }
 
-            /* Markdown 内容样式 */
+            /* Markdown Content */
             .markdown-content {
                 line-height: 1.7;
                 color: var(--text-primary);
@@ -610,7 +635,7 @@
                 width: 100%;
             }
 
-            /* 加载动画 */
+            /*  */
             .loading {
                 display: inline-block;
                 width: 24px;
@@ -627,7 +652,7 @@
                 }
             }
 
-            /* 响应式设计 */
+            /*  */
             @media (max-width: 768px) {
                 .navbar {
                     padding: 0 1rem;
@@ -689,12 +714,12 @@
                 }
             }
 
-            /* 辅助类 */
+            /*  */
             .text-primary {
                 color: var(--primary-color) !important;
             }
 
-            /* 修复 Bootstrap 模态框样式 */
+            /*  Bootstrap  */
             .modal-content {
                 background-color: var(--card-bg) !important;
                 color: var(--text-primary) !important;
@@ -792,12 +817,12 @@
                 width: 100% !important;
             }
 
-            /* 平滑滚动 */
+            /*  */
             html {
                 scroll-behavior: smooth;
             }
 
-            /* 面包屑导航 */
+            /*  */
             .breadcrumb {
                 background-color: transparent;
                 padding: 0;
@@ -823,7 +848,7 @@
                 font-size: 0.75rem;
             }
 
-            /* 提示消息 */
+            /*  */
             .alert {
                 border-radius: var(--border-radius);
                 padding: 1rem 1.25rem;
@@ -883,7 +908,7 @@
                 background-color: var(--warning-color);
             }
 
-            /* 模态框样式 */
+            /*  */
             .modal-content {
                 border-radius: var(--border-radius);
                 border: 1px solid var(--border-color);
@@ -913,7 +938,7 @@
                 background: linear-gradient(135deg, #f8fafc, #f1f5f9);
             }
 
-            /* 分页样式 */
+            /*  */
             .pagination {
                 display: flex;
                 align-items: center;
@@ -960,37 +985,37 @@
     </head>
     <body>
         <div class="app-container">
-            <!-- 顶部导航栏 -->
+            <!--  -->
             <nav class="navbar">
                 <a href="/" class="navbar-brand">
                     <i class="bi bi-book"></i>
-                    <span>智能问答系统</span>
+                    <span>Intelligent Q&A System</span>
                 </a>
 
                 <ul class="navbar-nav">
                     <li class="nav-item">
                         <a class="nav-link {% if request.endpoint == 'auth.home' %}active{% endif %}" href="/">
                             <i class="bi bi-house"></i>
-                            <span>首页</span>
+                            <span>Home</span>
                         </a>
                     </li>
                     {% if current_user %}
                     <li class="nav-item">
                         <a class="nav-link {% if request.endpoint in ['knowledgebase.kb_list', 'knowledgebase.kb_detail'] %}active{% endif %}" href="/kb">
                             <i class="bi bi-database"></i>
-                            <span>知识库</span>
+                            <span>Knowledge Base</span>
                         </a>
                     </li>
                     <li class="nav-item">
                         <a class="nav-link {% if request.endpoint == 'chat.chat' %}active{% endif %}" href="/chat">
                             <i class="bi bi-chat-dots"></i>
-                            <span>聊天</span>
+                            <span>Chat</span>
                         </a>
                     </li>
                     <li class="nav-item">
                         <a class="nav-link {% if request.endpoint == 'settings.settings' %}active{% endif %}" href="/settings">
                             <i class="bi bi-gear"></i>
-                            <span>系统配置</span>
+                            <span>System Settings</span>
                         </a>
                     </li>
                     {% endif %}
@@ -1004,7 +1029,7 @@
                             <div class="user-name">{{ current_user.username }}</div>
                             <div class="user-email">{{ current_user.email }}</div>
                         </div>
-                        <a href="{{ url_for('auth.logout') }}" class="logout-btn" title="登出">
+                        <a href="{{ url_for('auth.logout') }}" class="logout-btn" title="Logout">
                             <i class="bi bi-box-arrow-right"></i>
                         </a>
                     </div>
@@ -1012,18 +1037,18 @@
                     <div class="d-flex gap-2">
                         <a href="{{ url_for('auth.login') }}" class="btn btn-primary">
                             <i class="bi bi-box-arrow-in-right"></i>
-                            <span>登录</span>
+                            <span>Login</span>
                         </a>
                         <a href="{{ url_for('auth.register') }}" class="btn btn-outline-primary">
                             <i class="bi bi-person-plus"></i>
-                            <span>注册</span>
+                            <span>Register</span>
                         </a>
                     </div>
                     {% endif %}
                 </div>
             </nav>
 
-            <!-- 主内容区 -->
+            <!-- Content -->
             <main class="main-content">
                 <!-- <header class="header">
                     <div class="header-title">{% block header_title %}{% endblock %}</div>
@@ -1031,7 +1056,7 @@
                 </header> -->
 
                 <div class="content">
-                    <!-- Flash 消息 -->
+                    <!-- Flash  -->
                     {% with messages = get_flashed_messages(with_categories=true) %} {% if messages %} {% for category, message in messages %}
                     <div class="alert alert-{{ category }}">
                         {{ message }}
@@ -1046,6 +1071,138 @@
         <script src="https://static.docs-hub.com/bootstrapbundlemin_1767018104304.js"></script>
         <!-- Marked.js for Markdown rendering -->
         <script src="https://static.docs-hub.com/markedmin_1767018117982.js"></script>
+        <script id="ui-i18n-json" type="application/json">
+            {{ ui_translations | tojson }}
+        </script>
+        <script>
+            (() => {
+                const uiLanguage = "{{ ui_language }}";
+                const attrsToTranslate = ["placeholder", "title", "aria-label"];
+                const i18nNode = document.getElementById("ui-i18n-json");
+                let dictionary = {};
+                if (i18nNode?.textContent) {
+                    try {
+                        dictionary = JSON.parse(i18nNode.textContent);
+                    } catch (_) {
+                        dictionary = {};
+                    }
+                }
+
+                const dynamicRules = [
+                    [/^Failed to load settings:\s*/i, "加载设置失败："],
+                    [/^Failed to save settings:\s*/i, "保存设置失败："],
+                    [/^Settings saved successfully\\.?$/i, "设置保存成功。"],
+                    [/^Save failed:\s*/i, "保存失败："],
+                    [/^Failed to delete session:\s*/i, "删除会话失败："],
+                    [/^Failed to load session:\s*/i, "加载会话失败："],
+                    [/^Failed to load session list:\s*/i, "加载会话列表失败："],
+                    [/^Failed to create session:\s*/i, "创建会话失败："],
+                    [/^Failed to create knowledge base:\s*/i, "创建知识库失败："],
+                    [/^Failed to delete knowledge base:\s*/i, "删除知识库失败："],
+                    [/^Failed to update knowledge base:\s*/i, "更新知识库失败："],
+                    [/^Upload failed:\s*/i, "上传失败："],
+                    [/^Processing failed:\s*/i, "处理失败："],
+                    [/^DeleteFailed:?/i, "删除失败："],
+                    [/^Failed to save default config:\s*/i, "保存默认配置失败："],
+                    [/^Failed to fetch document status:\s*/i, "获取文档状态失败："],
+                    [/^Failed to delete document:\s*/i, "删除文档失败："],
+                    [/^Auto-save config failed:\s*/i, "自动保存配置失败："],
+                    [/^Save$/i, "保存"],
+                    [/^Processing failed\\. Please retry\\.?$/i, "处理失败，请重试。"],
+                    [/^Upload and processing completed successfully\\.?$/i, "上传并处理成功。"],
+                    [/^Upload succeeded, but auto-processing failed to start\\. Please retry later\\.?$/i, "上传成功，但自动处理启动失败，请稍后重试。"],
+                    [/^Upload completed: (\\d+) succeeded, (\\d+) failed\\./i, (_, ok, fail) => `上传完成：成功 ${ok}，失败 ${fail}。`],
+                    [/^Uploaded (\\d+) document\\(s\\)\\.?$/i, (_, n) => `已上传 ${n} 个文档。`],
+                    [/^Are you sure you want to delete document (.+)\\? This action cannot be undone\\.?$/i, (_, name) => `确定要删除文档 ${name} 吗？此操作不可撤销。`],
+                    [/^Are you sure you want to delete knowledge base \"(.+)\"\\? This action cannot be undone\\.?$/i, (_, name) => `确定要删除知识库“${name}”吗？此操作不可撤销。`],
+                    [/^Total\\s+(.+)\\s+documents,\\s+page\\s+(.+)\\s*\\/\\s*(.+)$/i, (_, total, page, pages) => `共 ${total} 条文档，第 ${page}/${pages} 页`],
+                    [/^Document Management\\s*-\\s*/i, "文档管理 - "],
+                    [/^Overall Score\\s+/i, "综合评分 "],
+                    [/^Answer Confidence:\\s*/i, "回答置信度："],
+                    [/^Final Confidence:\\s*/i, "最终置信度："],
+                    [/^QA Score:\\s*/i, "问答评分："],
+                    [/^Usability Verdict:\\s*/i, "可用性结论："],
+                    [/^Retrieval Confidence\\s+/i, "检索置信度 "],
+                    [/^Supplemental Retrieval Triggered:\\s*/i, "是否触发补充检索："],
+                    [/^Retrieval Mode:\\s*/i, "检索模式："],
+                ];
+
+                function translateText(text) {
+                    if (!text || uiLanguage !== "zh") return text;
+                    if (Object.prototype.hasOwnProperty.call(dictionary, text)) {
+                        return dictionary[text];
+                    }
+                    for (const [pattern, replacement] of dynamicRules) {
+                        if (pattern.test(text)) return text.replace(pattern, replacement);
+                    }
+                    return text;
+                }
+
+                function translateAttributes(root) {
+                    const selector = attrsToTranslate.map((attr) => `[${attr}]`).join(",");
+                    root.querySelectorAll(selector).forEach((el) => {
+                        attrsToTranslate.forEach((attr) => {
+                            const value = el.getAttribute(attr);
+                            if (!value) return;
+                            const translated = translateText(value.trim());
+                            if (translated && translated !== value) el.setAttribute(attr, translated);
+                        });
+                    });
+                }
+
+                function translateDom(root = document.body) {
+                    if (uiLanguage !== "zh" || !root) return;
+                    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+                        acceptNode(node) {
+                            if (!node.nodeValue || !node.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
+                            const parentTag = node.parentElement?.tagName?.toLowerCase();
+                            if (!parentTag || ["script", "style", "textarea"].includes(parentTag)) {
+                                return NodeFilter.FILTER_REJECT;
+                            }
+                            return NodeFilter.FILTER_ACCEPT;
+                        },
+                    });
+                    let node;
+                    while ((node = walker.nextNode())) {
+                        const raw = node.nodeValue;
+                        const trimmed = raw.trim();
+                        const translated = translateText(trimmed);
+                        if (translated && translated !== trimmed) {
+                            const leading = raw.match(/^\s*/)?.[0] || "";
+                            const trailing = raw.match(/\s*$/)?.[0] || "";
+                            node.nodeValue = `${leading}${translated}${trailing}`;
+                        }
+                    }
+                    translateAttributes(root);
+                    document.title = translateText(document.title);
+                }
+
+                window.UI_LANGUAGE = uiLanguage;
+                window.UI_TRANSLATIONS = dictionary;
+                window.uiTranslate = translateText;
+                window.applyUiTranslations = translateDom;
+
+                if (uiLanguage === "zh") {
+                    const nativeAlert = window.alert.bind(window);
+                    const nativeConfirm = window.confirm.bind(window);
+                    window.alert = (message) => nativeAlert(translateText(String(message ?? "")));
+                    window.confirm = (message) => nativeConfirm(translateText(String(message ?? "")));
+                }
+
+                document.addEventListener("DOMContentLoaded", () => {
+                    translateDom(document.body);
+                    if (uiLanguage !== "zh") return;
+                    const observer = new MutationObserver((mutations) => {
+                        for (const mutation of mutations) {
+                            for (const node of mutation.addedNodes) {
+                                if (node.nodeType === Node.ELEMENT_NODE) translateDom(node);
+                            }
+                        }
+                    });
+                    observer.observe(document.body, { childList: true, subtree: true });
+                });
+            })();
+        </script>
         {% block extra_js %}{% endblock %}
     </body>
 </html>

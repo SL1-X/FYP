@@ -14,7 +14,7 @@ class StorageFactory:
         elif storage_type == "minio":
             return MinIOStorage()
         else:
-            raise ValueError(f"不支持的存储类型:{storage_type}")
+            raise ValueError(f"Unsupported storage type: {storage_type}")
 
     @classmethod
     def get_instance(cls):

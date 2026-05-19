@@ -34,7 +34,7 @@ bp = Blueprint("knowledgebase", __name__)
 @handle_api_error
 def api_create():
     current_user, err = get_current_user_or_error()
-    # 如果返回错误，说明用户未登录，直接返回错误消息
+    # ,NotesUserLogin,
     if err:
         return err
     name = request.form.get("name")
@@ -44,16 +44,19 @@ def api_create():
     chunk_overlap = request.form.get("chunk_overlap")
     cover_image_data = None
     cover_image_filename = None
-    # 判断请求传过来的请求文件中是否有cover_image
+    # cover_image
     if "cover_image" in request.files:
         cover_file = request.files["cover_image"]
         if cover_file and cover_file.filename:
-            # 读取文件的内容为二进制数据
+            # Content
             cover_image_data = cover_file.read()
-            # 读取上传的文件的文件名
+            # Upload
             cover_image_filename = cover_file.filename
             logger.info(
-                f"收到新的知识库的封面图片：文件名:{cover_image_filename},大小:{len(cover_image_data)},内容类型:{cover_file.content_type}"
+                "Received cover image upload filename=%s size=%s content_type=%s",
+                cover_image_filename,
+                len(cover_image_data),
+                cover_file.content_type,
             )
     kb_dict = kb_service.create(
         name=name,
@@ -71,17 +74,17 @@ def api_create():
 @bp.route("/kb")
 @login_required
 def kb_list():
-    # 获取当前登录的用户
+    # CurrentLoginUser
     current_user = get_current_user()
-    # 获取分页参数
+    # 
     page, page_size = get_pagination_params(max_page_size=100)
     search = request.args.get("search", "").strip()
     sort_by = request.args.get("sort_by", "created_at").strip()
     sort_order = request.args.get("sort_order", "desc").strip()
     result = kb_service.list(
-        user_id=current_user["id"],  # 当前登录的用户ID
-        page=page,  # 页码
-        page_size=page_size,  # 每页的大小
+        user_id=current_user["id"],  # CurrentLoginUserID
+        page=page,  #
+        page_size=page_size,  # 
         search=search,
         sort_by=sort_by,
         sort_order=sort_order,
@@ -105,8 +108,8 @@ def api_delete(kb_id):
         return error
     kb_dict = kb_service.get_by_id(kb_id)
     if not kb_dict:
-        return error_response("知识库未找到", 404)
-    # 验证用户是否有删除此知识库的权限
+        return error_response("Knowledge base not found", 404)
+    # UserDeleteKnowledge base
     has_permission, err = check_ownership(
         kb_dict["user_id"], current_user["id"], "knowledgebase"
     )
@@ -114,7 +117,7 @@ def api_delete(kb_id):
         return err
     success = kb_service.delete(kb_id)
     if not success:
-        return error_response("知识库删除失败", 500)
+        return error_response("Failed to delete knowledge base", 500)
     return success_response()
 
 
@@ -127,8 +130,8 @@ def api_update(kb_id):
         return error
     kb_dict = kb_service.get_by_id(kb_id)
     if not kb_dict:
-        return error_response("知识库未找到", 404)
-    # 验证用户是否有删除此知识库的权限
+        return error_response("Knowledge base not found", 404)
+    # UserDeleteKnowledge base
     has_permission, err = check_ownership(
         kb_dict["user_id"], current_user["id"], "knowledgebase"
     )
@@ -142,16 +145,19 @@ def api_update(kb_id):
     cover_image_data = None
     cover_image_filename = None
     delete_cover = request.form.get("delete_cover") == "true"
-    # 判断请求传过来的请求文件中是否有cover_image
+    # cover_image
     if "cover_image" in request.files:
         cover_file = request.files["cover_image"]
         if cover_file and cover_file.filename:
-            # 读取文件的内容为二进制数据
+            # Content
             cover_image_data = cover_file.read()
-            # 读取上传的文件的文件名
+            # Upload
             cover_image_filename = cover_file.filename
             logger.info(
-                f"收到知识库的新的封面图片：文件名:{cover_image_filename},大小:{len(cover_image_data)},内容类型:{cover_file.content_type}"
+                "Received cover image update filename=%s size=%s content_type=%s",
+                cover_image_filename,
+                len(cover_image_data),
+                cover_file.content_type,
             )
     update_data = {}
     if name:
@@ -171,7 +177,7 @@ def api_update(kb_id):
         delete_cover=delete_cover,
         **update_data,
     )
-    return success_response(updated_kb, "更新知识库成功")
+    return success_response(updated_kb, "Knowledge base updated successfully.")
 
 
 @bp.route("/kb/<kb_id>/cover")
@@ -182,8 +188,8 @@ def kb_cover(kb_id):
         return error
     kb_dict = kb_service.get_by_id(kb_id)
     if not kb_dict:
-        return error_response("知识库未找到", 404)
-    # 验证用户是否有删除此知识库的权限
+        return error_response("Knowledge base not found", 404)
+    # UserDeleteKnowledge base
     has_permission, err = check_ownership(
         kb_dict["user_id"], current_user["id"], "knowledgebase"
     )
@@ -192,15 +198,15 @@ def kb_cover(kb_id):
     # covers/2324bcd410ae433790de1b63eae9aba8.png
     cover_path = kb_dict.get("cover_image")
     if not cover_path:
-        logger.info(f"知识库没有设置封面图片")
+        logger.info("No cover image configured for knowledge base %s", kb_id)
         abort(404)
     try:
         image_data = storage_service.download_file(cover_path)
         if not image_data:
-            logger.error(f"读取封面图片失败:{cover_path}")
+            logger.error(f"Failed:{cover_path}")
             abort(404)
         file_ext = os.path.splitext(cover_path)[1].lower()
-        # 自定义映射，优先根据文件扩展名判断图片MIME类型
+        # Custom,MIME
         mime_type_map = {
             ".jpg": "image/jpeg",
             ".jpeg": "image/jpeg",
@@ -210,16 +216,16 @@ def kb_cover(kb_id):
         }
         mime_type = mime_type_map.get(file_ext)
         return send_file(
-            BytesIO(image_data),  # 图片数据
-            mimetype=mime_type,  # 服务器返回响应体的内容类型
-            as_attachment=False,  # 不以附件的形式传递
+            BytesIO(image_data),  # 
+            mimetype=mime_type,  # Content
+            as_attachment=False,  # 
         )
 
     except FileNotFoundError as e:
-        logger.error(f"封面图片未找到:{cover_path},错误：{e}")
+        logger.error("Cover image file not found path=%s error=%s", cover_path, e)
         abort(404)
     except Exception as e:
-        logger.error(f"访问知识库图片路径时出错:{cover_path},错误：{e}")
+        logger.error("Failed to load cover image path=%s error=%s", cover_path, e)
         abort(404)
 
 
@@ -229,7 +235,7 @@ def kb_detail(kb_id):
     kb = kb_service.get_by_id(kb_id)
     if not kb:
         return redirect(url_for("knowledgebase.kb_list"))
-    # 获取分页参数
+    # 
     page, page_size = get_pagination_params(max_page_size=100)
     result = document_service.list_by_kb(kb_id, page=page, page_size=page_size)
     return render_template(

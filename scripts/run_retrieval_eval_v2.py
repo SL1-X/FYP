@@ -10,13 +10,38 @@ from pathlib import Path
 from typing import Any
 
 import chromadb
-import jieba
 import numpy as np
 from rank_bm25 import BM25Okapi
 from sentence_transformers import SentenceTransformer
 
 DEFAULT_DATASET = "eval_dataset_v2.json"
 DEFAULT_CHUNKS = "exports/chunks_aec382497b184202acf87360822804d9_full.json"
+EN_TOKEN_RE = re.compile(r"[a-z0-9]+(?:'[a-z0-9]+)?")
+EN_STOPWORDS = {
+    "a",
+    "an",
+    "and",
+    "are",
+    "as",
+    "at",
+    "be",
+    "by",
+    "for",
+    "from",
+    "in",
+    "is",
+    "it",
+    "of",
+    "on",
+    "or",
+    "that",
+    "the",
+    "this",
+    "to",
+    "was",
+    "were",
+    "with",
+}
 
 
 class SemanticEvidenceMatcher:
@@ -48,35 +73,12 @@ def load_json(path: Path) -> Any:
 
 
 def tokenize(text: str) -> list[str]:
-    stopwords = {
-        "的",
-        "了",
-        "在",
-        "是",
-        "和",
-        "有",
-        "与",
-        "对",
-        "等",
-        "为",
-        "也",
-        "就",
-        "都",
-        "要",
-        "可以",
-        "会",
-        "能",
-        "而",
-        "及",
-        "或",
-    }
-    if re.search(r"[\u4e00-\u9fff]", text or ""):
-        return [
-            w.strip().lower()
-            for w in jieba.lcut(text)
-            if len(w.strip()) > 1 and w.strip() not in stopwords
-        ]
-    return re.findall(r"[a-zA-Z0-9_]{2,}", (text or "").lower())
+    raw = (text or "").lower()
+    return [
+        token
+        for token in EN_TOKEN_RE.findall(raw)
+        if len(token) > 1 and token not in EN_STOPWORDS
+    ]
 
 
 def normalize_text(text: str) -> str:

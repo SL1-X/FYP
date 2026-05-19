@@ -10,7 +10,7 @@ from docx.oxml.ns import qn
 from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / "Final_Report_Completed.docx"
+OUT = ROOT / "docs" / "reports" / "CAT405_Final_Report_Draft_20260519.docx"
 ASSETS = ROOT / "report_assets"
 ASSETS.mkdir(exist_ok=True)
 
@@ -436,13 +436,16 @@ def chapter3(doc):
 
 def chapter4(doc):
     doc.add_heading("Chapter 4: System Design and Implementation", level=1)
-    add_para(doc, "This chapter explains how the final system is organized and implemented. The implementation follows a modular service-oriented structure inside a Flask web application.")
+    doc.add_heading("4.1 Introduction", level=2)
+    add_para(doc, "This chapter explains how the final system is designed and implemented based on the completed project in the repository. The implementation follows a modular Flask architecture and focuses on practical document-grounded question answering rather than a standalone chatbot.")
     arch = make_architecture_diagram()
     p = doc.add_paragraph(); p.alignment = WD_ALIGN_PARAGRAPH.CENTER
     p.add_run().add_picture(str(arch), width=Inches(6.3))
     p = doc.add_paragraph("Figure 4.1 Overall System Architecture", style="Caption"); p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    doc.add_heading("4.1 Overall Architecture", level=2)
-    add_para(doc, "The web layer is implemented using Flask blueprints. The service layer contains business logic for users, knowledge bases, documents, chat sessions, retrieval, storage, settings, and evaluation. The data layer includes MySQL models for structured records, a file storage backend for uploaded documents, and a vector database backend for chunk embeddings. This separation makes the system easier to maintain and test.")
+    doc.add_heading("4.2 Overall System Architecture", level=2)
+    add_para(doc, "The overall architecture contains four layers. The presentation layer provides HTML pages and JSON APIs. The application layer contains blueprints and services for authentication, knowledge base management, document processing, retrieval, generation, settings, and evaluation. The persistence layer stores structured records in MySQL and uploaded files in local storage or MinIO. The retrieval layer stores embeddings and metadata in Chroma by default or Milvus optionally. External model providers supply embeddings, reranking, and answer generation.")
+    doc.add_heading("4.3 System Modules", level=2)
+    add_para(doc, "The implementation is divided into focused modules so that the system can be extended and tested more easily. The `auth` blueprint handles registration and login. The `knowledgebase` and `document` blueprints manage user-owned knowledge bases and file uploads. The `chat` blueprint exposes streaming question-answering endpoints. Service classes implement business logic for parsing, chunking, retrieval, generation, evaluation, storage, and chat session persistence.")
     add_table(doc, ["Layer", "Main Components", "Responsibility"], [
         ["Presentation", "HTML templates and Flask routes", "Display pages and expose API endpoints."],
         ["Application services", "DocumentService, KnowledgebaseService, RAGService, RetrievalService", "Coordinate upload, processing, retrieval, generation, and evaluation."],
@@ -450,8 +453,28 @@ def chapter4(doc):
         ["Retrieval storage", "Chroma or Milvus", "Store embeddings and metadata for chunks."],
         ["External AI", "DeepSeek/OpenAI/Ollama, HuggingFace embeddings, CrossEncoder", "Provide generation, embeddings, and reranking."],
     ], [1.2, 2.2, 2.7], "Table 4.1 Module Responsibilities")
-    doc.add_heading("4.2 Database and Data Model Design", level=2)
-    add_para(doc, "The relational database uses SQLAlchemy models. The User model stores account records and password hashes. Knowledgebase stores user-owned knowledge base metadata, chunk size, chunk overlap, and optional cover image. Document stores file path, file type, file size, status, chunk count, and error message. ChatSession and ChatMessage preserve conversation history and evidence sources. Settings stores global model and retrieval configuration.")
+    doc.add_heading("4.4 Document Processing Implementation", level=2)
+    add_para(doc, "Document processing starts when a user uploads one or more files to a knowledge base. The system validates file type and size, stores the original file under a knowledge-base-specific path, creates a pending document record, and starts asynchronous processing by `ThreadPoolExecutor`. This design avoids blocking the web request while still giving the user status visibility.")
+    add_para(doc, "The PDF pipeline is not limited to one parser. Before parsing, the loader performs a lightweight preflight check to distinguish text-heavy PDF pages from scanned pages. Text-heavy PDFs are parsed through a fast PyMuPDF route, while scanned or image-heavy PDFs are routed to the Docling path with OCR enabled. If the richer parsing path fails, the system falls back to PyMuPDF so that document ingestion can continue instead of failing completely.")
+    add_para(doc, "After extraction, the text is cleaned to remove repeated headers, page numbers, broken line endings, and noisy whitespace. The `TextSplitter` then converts the content into parent and child chunks. Parent chunks preserve broader section context, while child chunks provide finer retrieval granularity. Each chunk stores metadata such as `doc_id`, `doc_name`, `chunk_id`, `chunk_index`, `chunk_level`, `page`, `h1`, `h2`, `h3`, `section_title`, and `parent_chunk_id`, which later supports source citations and chunk locator functions.")
+    add_para(doc, "For informative PDF images, the system also supports asynchronous image-caption backfilling. Extracted page images are filtered by simple heuristics, passed to a vision-language model, and added back into the vector store as caption chunks. This allows diagrams or charts to contribute retrieval evidence even when the visual information is not fully represented in the raw text.")
+    pipe = make_pipeline_diagram()
+    p = doc.add_paragraph(); p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    p.add_run().add_picture(str(pipe), width=Inches(6.3))
+    p = doc.add_paragraph("Figure 4.2 Document Processing and Question Answering Pipeline", style="Caption"); p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    doc.add_heading("4.5 BM25 + LLM Pipeline Implementation", level=2)
+    add_para(doc, "The keyword-oriented baseline in the final system is implemented through BM25 retrieval followed by LLM answer generation. The retrieval service builds or loads a cached BM25 index over stored chunks and tokenizes text with a regex-based tokenizer. In `keyword` mode, the system retrieves lexical matches, optionally reranks the candidates, formats them as evidence blocks, and sends them to the language model. This mode approximates the original BM25 + LLM baseline proposed in the SRD and remains useful for questions whose wording closely matches the source text.")
+    doc.add_heading("4.6 RAG Pipeline Implementation", level=2)
+    add_para(doc, "The main RAG pipeline extends the baseline with embedding-based semantic retrieval and hybrid fusion. In `vector` mode, the system converts the user question into an embedding and performs similarity search in the vector store. In `hybrid` mode, the system combines vector and BM25 results with Reciprocal Rank Fusion so that lexical and semantic signals can complement each other.")
+    add_para(doc, "The retrieval stage is chunk-policy aware. It can prioritise child chunks, mix child and parent chunks, or run child-only retrieval. After first-stage retrieval, parent context may be injected back into the evidence set, and adjacent chunks from the same document may be merged when they are close enough in the original sequence. This improves answer grounding because the generator receives coherent local context instead of isolated fragment sentences.")
+    add_para(doc, "Before generation, the system can apply a CrossEncoder reranker to reorder the retrieved chunks. The prompt builder then inserts evidence with source tags, language policy instructions, and dynamic answer-format hints. The answer can therefore adapt to question type while still remaining grounded in retrieved document content.")
+    doc.add_heading("4.7 Dual-Model Orchestration Implementation", level=2)
+    add_para(doc, "The original project idea compared a BM25 + LLM baseline with a RAG pipeline. In the completed implementation, this idea is generalised into an `all` mode that runs multiple retrieval configurations in parallel through a thread pool. The current chat route can execute `vector`, `keyword`, and `hybrid` modes side by side, collect all answers, and preserve their sources and metadata. This means the implemented system goes beyond a fixed two-model comparison and becomes a multi-mode orchestration framework while still preserving the benchmark-versus-RAG evaluation spirit of the SRD.")
+    doc.add_heading("4.8 Answer Comparison and Selection Implementation", level=2)
+    add_para(doc, "The answer comparison logic is implemented in `AnswerEvaluatorService`. For each answer, the service estimates retrieval confidence from the top evidence and computes answer quality using groundedness, correctness, completeness, clarity, answerability, claim coverage, unsupported claim rate, and semantic groundedness. The final score combines retrieval confidence and answer quality, then applies qualification thresholds before selecting the recommended mode.")
+    add_para(doc, "This design is important because answer fluency alone is not treated as success. A response with weak evidence or many unsupported claims may still sound convincing, so the final selector gives higher priority to grounded and verifiable answers. The repository also includes a separate judge evaluator service that can use a trained CrossEncoder to estimate whether an answer is supported by the evidence.")
+    doc.add_heading("4.9 Database / Vector Store Design", level=2)
+    add_para(doc, "The structured data layer is implemented with SQLAlchemy models. `User` stores authentication data and ownership. `Knowledgebase` stores user-owned knowledge base metadata. `Document` tracks file path, file type, processing status, chunk count, and error information. `ChatSession` and `ChatMessage` persist conversation history and evidence metadata. `Settings` stores model and retrieval configuration so the runtime behaviour can be adjusted without modifying source code.")
     add_table(doc, ["Model", "Important Fields", "Purpose"], [
         ["User", "id, username, email, password_hash, is_active", "Authentication and ownership."],
         ["Knowledgebase", "id, user_id, name, description, chunk_size, chunk_overlap", "User-owned document collections."],
@@ -460,65 +483,67 @@ def chapter4(doc):
         ["ChatMessage", "session_id, role, content, sources", "Conversation messages and evidence metadata."],
         ["Settings", "embedding_provider, llm_provider, retrieval_mode, top_k", "Global retrieval and model configuration."],
     ], [1.2, 2.6, 2.3])
-    doc.add_heading("4.3 Document Processing Implementation", level=2)
-    add_para(doc, "When a document is uploaded, the system creates a database record and stores the raw file under a knowledge-base-specific path. Processing runs asynchronously through a ThreadPoolExecutor. The parser loads PDF content with pdfplumber, DOCX content with docx2txt, and text/Markdown content using encoding detection. The extracted text is cleaned to remove repeated headers, page markers, excessive whitespace, and broken line endings.")
-    add_para(doc, "The TextSplitter implements a parent-child chunking strategy. Parent chunks preserve broader section context, while child chunks provide finer-grained retrieval units. Each chunk receives metadata such as doc_id, doc_name, chunk_id, chunk_level, parent_chunk_id, section_title, and source document index. The chunks are then inserted into the vector database with their IDs.")
-    pipe = make_pipeline_diagram()
-    p = doc.add_paragraph(); p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    p.add_run().add_picture(str(pipe), width=Inches(6.3))
-    p = doc.add_paragraph("Figure 4.2 Document Processing and Question Answering Pipeline", style="Caption"); p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    doc.add_heading("4.4 Retrieval Implementation", level=2)
-    add_para(doc, "The RetrievalService implements four retrieval behaviours. Vector search uses the configured embedding model and vector database similarity search. Keyword search builds or loads a cached BM25 index over stored chunks and tokenizes Chinese text using jieba. Hybrid search retrieves from both vector and keyword methods and merges the ranked results using Reciprocal Rank Fusion. Agentic retrieval uses hybrid retrieval as the base and can plan supplemental retrieval when answer confidence is low.")
-    add_para(doc, "The retrieval service is chunk-level aware. It can prefer child chunks, mix parent and child chunks, or use child-only retrieval. Parent context can be injected after retrieval to provide broader evidence for generation without allowing large parent chunks to dominate the first-stage ranking.")
-    doc.add_heading("4.5 Reranking and Answer Generation", level=2)
-    add_para(doc, "The optional reranker uses a sentence-transformers CrossEncoder to score query-document pairs. Retrieved candidates are reranked before being sent to the LLM. The RAG prompt includes evidence blocks with source tags, dynamic answer format hints, and a strict language policy requiring the answer to match the user's question language. The answer format adapts to the question type, such as concise answers, lists, steps, comparison tables, or risk/uncertainty notes.")
-    doc.add_heading("4.6 Answer Evaluation and Selection", level=2)
-    add_para(doc, "The AnswerEvaluatorService computes retrieval confidence and answer quality. Quality includes groundedness, correctness, completeness, clarity, answerability, claim coverage, unsupported claim rate, and semantic groundedness. The score favours evidence-supported claims rather than only fluent text. The optional CrossEncoder judge evaluates whether an answer is supported by the evidence text. These mechanisms make answer selection more transparent and measurable.")
-    doc.add_heading("4.7 User Interface Implementation", level=2)
-    add_para(doc, "The user interface includes pages for login, registration, password reset, knowledge base listing and detail, document chunk viewing, chat, and settings. The chat endpoint streams responses and metadata to the frontend so that users can see generated content and source information. Settings allow users or administrators to configure providers, retrieval mode, thresholds, weights, and top-k values.")
-    doc.add_heading("4.8 Deployment Design", level=2)
-    add_para(doc, "The application can run locally with uv and MySQL. Chroma is the default vector database and persists under the local chroma_db directory. Milvus can be used through Docker Compose when a more scalable vector database deployment is needed. File storage defaults to local storage, while MinIO is supported for object storage style deployments.")
+    add_para(doc, "For vector retrieval, Chroma is the default local backend and Milvus is an optional scalable alternative. Because chunk IDs and metadata are stored together with embeddings, the system can later reconstruct page number, section path, and neighbouring chunk context for answer citations or debugging.")
+    doc.add_heading("4.10 User Interface Implementation", level=2)
+    add_para(doc, "The frontend provides pages for login, registration, password reset, knowledge base listing, knowledge base detail, document chunk viewing, chat, and settings. Chat responses are streamed through Server-Sent Events so that the interface can display partial output progressively. The document chunk locator API allows the user to jump from a source citation back to the original chunk location, including page number, chunk index, section path, and neighbouring context.")
+    doc.add_heading("4.11 Implementation Strategy", level=2)
+    add_para(doc, "The implementation strategy emphasises modularity and incremental verification. Route handlers remain thin, while business logic is moved into services. Retrieval, chunking, evaluation, and training workflows are each exposed through dedicated scripts and tests. This approach reduces coupling between the web application and the experimental pipeline and makes it easier to continue improving the project after the course submission.")
+    doc.add_heading("4.12 System Output", level=2)
+    add_para(doc, "The final system output is more than a plain answer string. For document processing, the user sees upload success, processing state, and document status. For question answering, the user receives the generated answer, ranked evidence snippets, score metadata, retrieval mode information, and in multi-mode execution a recommended answer mode. This richer output supports transparency and helps the user judge whether the answer should be trusted.")
+    doc.add_heading("4.13 Summary", level=2)
+    add_para(doc, "In summary, the final implementation delivers a full document-grounded question-answering workflow: file upload, parser routing, structured chunking, hybrid retrieval, reranking, generation, evaluation, and user-facing source inspection. The implementation also evolves the early SRD dual-model idea into a broader multi-mode comparison framework.")
     doc.add_page_break()
 
 
 def chapter5(doc):
     doc.add_heading("Chapter 5: System Testing and Evaluation", level=1)
-    add_para(doc, "This chapter describes the testing strategy and summarizes evaluation results available in the project logs. The evaluation covers functional tests, retrieval experiments, embedding training, reranker training, and end-to-end answer evaluation.")
-    doc.add_heading("5.1 Testing Strategy", level=2)
+    doc.add_heading("5.1 Introduction", level=2)
+    add_para(doc, "This chapter presents the testing and evaluation evidence for the completed system. The results are taken from the repository test suite and logged experiments, including retrieval-only evaluation, end-to-end answer evaluation, embedding training, and reranker training.")
+    doc.add_heading("5.2 Testing Strategy", level=2)
     add_bullets(doc, [
         "Unit tests verify helper functions, dataset builders, answer evaluation logic, prompt language policy, retrieval defaults, and document upload behaviour.",
         "Retrieval-only evaluations compare vector, keyword, and hybrid retrieval using hit rate, recall, precision, MRR, and NDCG.",
         "End-to-end evaluations measure latency and answer quality from retrieval through generation.",
         "Training summaries record embedding and reranker performance on validation and test splits."
     ])
-    doc.add_heading("5.2 Test Dataset and Data Source", level=2)
-    add_para(doc, "The project contains several evaluation datasets, including eval_dataset_v2.json, eval_dataset_ca942_fulltest.json, eval_dataset_ca942_5docs_advanced.json, and exported chunk files. The datasets include answerable and unanswerable questions, gold chunk IDs, and evidence annotations. These files allow retrieval and answer quality to be evaluated against known source chunks.")
+    doc.add_heading("5.3 Test Dataset / Data Source", level=2)
+    add_para(doc, "The project contains several evaluation datasets, including `eval_dataset_v2.json`, `eval_dataset_ca942_fulltest.json`, `eval_dataset_ca942_5docs_advanced.json`, and multiple exported chunk files in the `exports/` directory. These datasets contain answerable and unanswerable questions, gold chunk IDs, and evidence annotations. They therefore support both retrieval-focused evaluation and full answer-quality evaluation against known source chunks.")
+    doc.add_heading("5.4 Test Cases", level=2)
+    add_para(doc, "Representative test cases in the repository cover parser routing, text cleaning, parent-child chunk policy, adjacent-context merge, source locator fields, async image-caption backfill, prompt language policy, answer evaluator thresholds, dataset builders, and retrieval defaults. This gives evidence that the completed system was not only implemented, but also checked at the component level.")
+    doc.add_heading("5.5 Evaluation Metrics", level=2)
+    add_para(doc, "The retrieval experiments use hit rate, recall, precision, Mean Reciprocal Rank (MRR), and Normalized Discounted Cumulative Gain (NDCG). End-to-end experiments add latency, claim recall, groundedness, correctness, and abstention accuracy for unanswerable questions. Embedding experiments use pairwise accuracy and positive-versus-negative similarity separation, while reranker experiments use validation and test F1 together with ranking-oriented metrics such as MRR@10 and NDCG@10.")
+    doc.add_heading("5.6 Experimental Results", level=2)
     add_table(doc, ["Experiment", "Configuration", "Hit Rate", "Recall", "Precision", "MRR", "NDCG"], [
         ["v2 hybrid k5", "top_k=5, vector_threshold=0.2, keyword_threshold=0.5", "0.4118", "0.2255", "0.0824", "0.2274", "0.1706"],
         ["v2 keyword k10", "top_k=10, keyword_threshold=0.5", "0.6471", "0.4608", "0.1252", "0.3388", "0.3094"],
         ["v2 vector k10", "top_k=10, vector_threshold=0.15", "0.7059", "0.4902", "0.0765", "0.1717", "0.2244"],
         ["v2 hybrid k10 tuned", "top_k=10, vector_threshold=0.15, keyword_threshold=0.15", "0.7059", "0.5490", "0.0765", "0.3059", "0.3145"],
-        ["ca942 hybrid k15", "top_k=15, vector_threshold=0.05, vector_weight=0.3", "0.3846", "0.3846", "0.0301", "0.1432", "-"],
+        ["ca942 hybrid fulltest", "top_k=5, hybrid retrieval", "0.2308", "0.2308", "0.0705", "0.1026", "0.1355"],
     ], [1.15, 2.15, .75, .75, .75, .65, .65], "Table 5.1 Retrieval Evaluation Results")
-    doc.add_heading("5.3 Embedding Training Results", level=2)
+    add_para(doc, "The retrieval results show two consistent patterns. First, vector retrieval improves hit rate compared with pure BM25 on semantically phrased questions. Second, tuned hybrid retrieval keeps the same hit rate as vector retrieval on the v2 set while improving average recall, MRR, and NDCG. This supports the final decision to keep hybrid retrieval as the default strategy.")
+    add_para(doc, "A separate CA942 full test set is more difficult. The logged hybrid full-test run produced hit rate 0.2308 and average MRR 0.1026, while the corresponding end-to-end answer evaluation produced average final score 48.0454 and abstention accuracy 1.0 on unanswerable questions. This shows that the project still faces a substantial retrieval challenge on harder data, even though the answer-quality and abstention components remain functional.")
+    doc.add_heading("Embedding Training Results", level=3)
     add_para(doc, "Embedding training used staged triplet datasets generated from a larger parquet source. The same base embedding model and hyperparameters were used across stages to observe the effect of additional training data. Pairwise accuracy compares whether the model assigns higher similarity to positive passages than negative passages.")
     add_table(doc, ["Stage", "Train/Val/Test", "Loss", "Val Acc", "Test Acc", "Val Pos/Neg Sim", "Test Pos/Neg Sim"], [
         ["S0-mini", "1000/200/200", "0.345200", "0.8550", "0.8350", "0.6531 / 0.4436", "0.6431 / 0.4164"],
         ["S1", "5000/1000/1000", "0.322211", "0.8420", "0.8500", "0.6771 / 0.4466", "0.6782 / 0.4523"],
         ["S2", "20000/2000/2000", "0.325769", "0.8580", "0.8615", "0.6829 / 0.4551", "0.6777 / 0.4392"],
     ], [0.9, 1.2, .75, .75, .75, 1.25, 1.25], "Table 5.2 Embedding Training Results")
-    doc.add_heading("5.4 Reranker Training Results", level=2)
+    doc.add_heading("Reranker Training Results", level=3)
     add_para(doc, "The reranker was trained in stages using CrossEncoder models and positive/negative query-passage pairs. The second stage continued from the first-stage model and improved binary relevance quality while maintaining very high ranking metrics.")
     add_table(doc, ["Run", "Base Model", "Val F1", "Test F1", "Val MRR@10", "Test MRR@10", "Val NDCG@10", "Test NDCG@10"], [
         ["report_stage1", "cross-encoder/ms-marco-MiniLM-L-6-v2", "0.9277", "0.9249", "0.9967", "0.9947", "0.9974", "0.9961"],
         ["report_stage2_fast", "exports/models/reranker_report_stage1", "0.9347", "0.9324", "0.9970", "0.9921", "0.9978", "0.9942"],
     ], [1.0, 1.6, .7, .7, .8, .8, .8, .8], "Table 5.3 Reranker Training Results")
-    doc.add_heading("5.5 End-to-End Evaluation", level=2)
-    add_para(doc, "End-to-end evaluation logs show the behaviour of the full pipeline under hybrid retrieval with reranking and LLM generation. On the v5 MNRL prompt-fixed sample of 10 questions, the system achieved 0.7 retrieval hit rate, 0.7 average recall, 0.525 average MRR, 4.372 seconds average latency, and 58.112 average final answer score. A later context-trim sample reduced latency to 4.199 seconds but produced lower retrieval hit rate of 0.6, showing the trade-off between context selection and retrieval coverage.")
-    doc.add_heading("5.6 Discussion of Results", level=2)
+    doc.add_heading("End-to-End Evaluation", level=3)
+    add_para(doc, "End-to-end evaluation logs show the behaviour of the full pipeline under hybrid retrieval with reranking and LLM generation. On the `e2e_eval_6e149_v5_mnrl_promptfix_sample10` run, the system achieved hit rate 0.7, average recall 0.7, average MRR 0.525, average latency 4.372 seconds, and average final answer score 58.112. A later context-trim experiment reduced latency to 4.199 seconds but lowered retrieval hit rate to 0.6. This indicates a practical trade-off between faster inference and retrieval coverage.")
+    doc.add_heading("5.7 Comparison Between BM25 + LLM and RAG", level=2)
+    add_para(doc, "The comparison between the BM25-oriented baseline and the RAG-oriented configurations can be discussed at two levels. At the retrieval level, keyword mode achieved hit rate 0.6471 and MRR 0.3388 on the v2 set, showing strong lexical ranking when the question wording overlaps with the document. Vector mode improved hit rate to 0.7059 and recall to 0.4902, indicating better semantic matching. Hybrid RAG preserved the higher hit rate of vector retrieval while improving recall to 0.5490 and NDCG to 0.3145, which makes it the best overall retrieval setting among the logged v2 configurations.")
+    add_para(doc, "At the system-design level, BM25 + LLM is simpler and more interpretable, but it is also more dependent on exact query wording. RAG with vector or hybrid retrieval is more robust to paraphrase and broader conceptual questions, although it requires more infrastructure such as embeddings, vector storage, threshold tuning, and optional reranking. For this reason, the final project keeps the BM25-style path as a useful benchmark while adopting hybrid RAG as the recommended production mode.")
+    doc.add_heading("5.8 Discussion of Results", level=2)
     add_para(doc, "The results indicate that retrieval parameter tuning has a strong effect on system performance. Increasing top-k and lowering thresholds improved recall, while precision remained low because more candidates were retrieved. This is acceptable for a RAG system if reranking and answer evaluation can filter noisy evidence before generation. The reranker results are particularly strong, suggesting that CrossEncoder reranking is a valuable improvement path for the final system.")
     add_para(doc, "The answer evaluation logs also reveal important limitations. Some generated answers achieved complete claim recall but low groundedness or correctness because the retrieved context contained noise. This validates the need for transparent scoring and supports future work on stronger evidence filtering, better chunking, and improved answer selection thresholds.")
-    doc.add_heading("5.7 Requirement Verification", level=2)
+    doc.add_heading("5.9 Evidence That Requirements Are Met", level=2)
     add_table(doc, ["Requirement", "Verification Evidence"], [
         ["Document upload and processing", "API and service implementation plus document upload tests."],
         ["Knowledge base management", "Blueprint routes, service methods, database models, and ownership checks."],
@@ -527,6 +552,8 @@ def chapter5(doc):
         ["Evaluation", "AnswerEvaluatorService, JudgeEvaluatorService, run_eval_v2 scripts, and logged metrics."],
         ["Maintainability", "Separated blueprints, services, models, utilities, scripts, tests, and docs."],
     ], [2.0, 4.0])
+    doc.add_heading("5.10 Summary of Findings", level=2)
+    add_para(doc, "Overall, the testing evidence shows that the project achieves the main goals of a document-grounded question-answering system. Hybrid retrieval is the best default among the logged retrieval settings, reranker training is promising, and answer evaluation provides a useful transparency layer. At the same time, the harder full-test results confirm that retrieval quality remains the main bottleneck and should be the first target for future improvement.")
     doc.add_page_break()
 
 
@@ -534,12 +561,13 @@ def chapter6(doc):
     doc.add_heading("Chapter 6: SDG Alignment", level=1)
     doc.add_heading("6.1 Selected SDG Goals", level=2)
     add_para(doc, "This project mainly aligns with SDG 4: Quality Education and SDG 9: Industry, Innovation and Infrastructure. It also has indirect relevance to SDG 12: Responsible Consumption and Production because efficient document access can reduce duplicated effort and support better use of existing knowledge resources.")
-    doc.add_heading("6.2 Support for Quality Education", level=2)
-    add_para(doc, "The system supports quality education by helping students and researchers locate information in academic documents more quickly. Instead of manually scanning long papers, users can ask direct questions and inspect the evidence behind the answers. This can improve learning efficiency and encourage evidence-based understanding rather than passive copying of generated text.")
-    doc.add_heading("6.3 Support for Innovation and Infrastructure", level=2)
-    add_para(doc, "The project demonstrates practical AI infrastructure for document-grounded knowledge access. It integrates retrieval, embeddings, vector databases, reranking, LLM generation, and evaluation into a deployable web application. Such infrastructure can support academic, organizational, and technical knowledge management workflows.")
-    doc.add_heading("6.4 Ethical and Social Considerations", level=2)
-    add_para(doc, "The system is designed to increase transparency by showing evidence sources and evaluation metadata. It also includes limitations that prevent overclaiming: when evidence is insufficient, the prompt policy encourages conservative answers. However, users must still review important answers carefully, especially in high-risk domains.")
+    doc.add_heading("6.2 How the Project Supports the SDGs", level=2)
+    add_para(doc, "The project supports SDG 4 because it helps students and researchers locate information in long academic or technical documents more efficiently. Instead of manually scanning the whole document, users can ask direct questions, inspect retrieved evidence, and trace the answer back to the original page or chunk. This promotes evidence-based learning rather than passive acceptance of a fluent but unsupported answer.")
+    add_para(doc, "The project also supports SDG 9 because it demonstrates a practical AI information-access infrastructure. It integrates document ingestion, retrieval, vector databases, reranking, evaluation, and user-facing evidence inspection into a deployable web system. This is relevant to knowledge management in educational, technical, and organizational environments.")
+    doc.add_heading("6.3 Impact of the System", level=2)
+    add_para(doc, "The expected impact of the system is better access to existing knowledge resources. Faster access to document evidence can reduce duplicated reading effort, improve study efficiency, and help users compare answers more critically. The system also encourages more responsible AI use because source citations, chunk location metadata, and answer quality scores make it easier to identify uncertain or weakly supported responses.")
+    doc.add_heading("6.4 Summary", level=2)
+    add_para(doc, "In summary, the project aligns most strongly with SDG 4 and SDG 9 by improving access to knowledge and by demonstrating practical intelligent computing infrastructure. The transparency-oriented design also helps reduce the risk of over-trusting unsupported AI answers.")
     doc.add_page_break()
 
 

@@ -12,23 +12,31 @@ from app.utils.logger import get_logger
 logger = get_logger(__name__)
 
 
-def is_valid_chart(pil_img) -> bool:
-    """Heuristic image filter for chart-like images."""
+def is_informative_image(pil_img) -> bool:
+    """Lightweight filter to skip tiny/decorative images before VLM calls."""
     if pil_img is None:
         return False
     width, height = getattr(pil_img, "size", (0, 0))
-    if width < 150 or height < 150:
+    if width <= 0 or height <= 0:
+        return False
+    if width < 150 and height < 150:
         return False
     ratio = float(width) / float(height)
-    if ratio > 8.0 or ratio < 0.15:
+    if ratio > 10.0 or ratio < 0.1:
         return False
     return True
 
 
+def is_valid_chart(pil_img) -> bool:
+    """Backward-compatible alias."""
+    return is_informative_image(pil_img)
+
+
 class VLMClient:
     DEFAULT_PROMPT = (
-        "Describe this image in concise Chinese for RAG retrieval. "
-        "Focus on chart type, key entities, visible labels, and key trends/facts."
+        "Describe this image concisely for RAG retrieval. "
+        "Focus on chart type, key entities, visible labels, and key trends/facts. "
+        "Output the response strictly in English."
     )
 
     def __init__(
@@ -101,9 +109,10 @@ class VLMClient:
         *,
         prompt: str | None = None,
         max_retries: int = 2,
+        request_timeout_seconds: float | None = None,
     ) -> str:
         if pil_img is None:
-            raise ValueError("pil_img 不能为空")
+            raise ValueError("pil_img cannot be empty")
         request_prompt = (prompt or self.DEFAULT_PROMPT).strip()
         data_url = self._to_data_url(pil_img)
         client = self._ensure_client()
@@ -115,6 +124,7 @@ class VLMClient:
                 response = client.chat.completions.create(
                     model=self.model_name,
                     temperature=0,
+                    timeout=request_timeout_seconds,
                     messages=[
                         {
                             "role": "user",
@@ -128,20 +138,20 @@ class VLMClient:
                 text = self._extract_text(response)
                 if text:
                     return text
-                raise RuntimeError("视觉模型返回了空描述")
+                raise RuntimeError("Vision model returned an empty description")
             except Exception as exc:
                 last_error = exc
                 if attempt >= total_attempts or not self._is_retryable_error(exc):
                     raise
                 delay = (0.5 * (2 ** (attempt - 1))) + random.uniform(0.0, 0.2)
                 logger.warning(
-                    "VLM 调用失败，准备重试(%s/%s): %s",
+                    "VLM call failed, retrying (%s/%s): %s",
                     attempt,
                     total_attempts,
                     exc,
                 )
                 time.sleep(delay)
-        raise RuntimeError(f"视觉模型调用失败: {last_error}")
+        raise RuntimeError(f"Vision model call failed:  {last_error}")
 
     def safe_describe_image(
         self,
@@ -149,17 +159,18 @@ class VLMClient:
         *,
         prompt: str | None = None,
         max_retries: int = 2,
+        request_timeout_seconds: float | None = None,
     ) -> str | None:
         try:
             return self.describe_image(
                 pil_img,
                 prompt=prompt,
                 max_retries=max_retries,
+                request_timeout_seconds=request_timeout_seconds,
             )
         except Exception as exc:
-            logger.warning("视觉模型最终失败，跳过该图: %s", exc)
+            logger.warning("Vision model final failure, skipping this image:  %s", exc)
             return None
 
 
 vlm_client = VLMClient()
-

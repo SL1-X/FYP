@@ -12,44 +12,44 @@ class UserService(BaseService[User]):
         return all(ch in "0123456789abcdef" for ch in password_hash.lower())
 
     def hash_password(self, password):
-        # 使用 werkzeug 的强哈希（pbkdf2）存储密码
+        # Using  werkzeug (pbkdf2)Password
         return generate_password_hash(password)
 
     def register(self, username, password, email):
         if not username or not password:
-            raise ValueError("用户名和密码不能为空")
+            raise ValueError("Username and password cannot be empty")
         if not email:
-            raise ValueError("邮箱不能为空")
+            raise ValueError("Email cannot be empty")
         if len(username) < 3:
-            raise ValueError("用户名至少需要3个字符")
+            raise ValueError("Username must be at least 3 characters")
         if len(password) < 6:
-            raise ValueError("密码至少需要6个字符")
+            raise ValueError("Password6")
         with self.transaction() as session:
-            # 检查用户名是否存在
+            # Username
             existing_user = session.query(User).filter_by(username=username).first()
             if existing_user:
-                raise ValueError("用户名已经被占用")
+                raise ValueError("Username is already taken")
             existing_email = session.query(User).filter_by(email=email).first()
             if existing_email:
-                raise ValueError("邮箱已经被占用")
+                raise ValueError("Email is already taken")
             password_hash = self.hash_password(password)
-            # .1 创建模型的实例
+            # .1 
             user = User(
                 username=username,
                 email=email,
                 password_hash=password_hash,
                 is_active=True,
             )
-            # 用户的ID是在插入数据库的时候生成的
-            # 添加新的用户到会话中
+            # UserID
+            # User
             session.add(user)
-            # 刷新用户实例，得到用户ID
+            # User,UserID
             session.flush()
-            self.logger.info(f"用户{username}注册成功")
+            self.logger.info(f"User{username}Register")
             return user.to_dict()
 
     def verify_password(self, password, password_hash):
-        # 兼容历史 SHA256 哈希
+        #  SHA256 
         if self._is_legacy_sha256_hash(password_hash):
             legacy_hash = hashlib.sha256(password.encode("utf-8")).hexdigest()
             return hmac.compare_digest(legacy_hash, password_hash)
@@ -60,23 +60,23 @@ class UserService(BaseService[User]):
 
     def login(self, email, password):
         if not email or not password:
-            raise ValueError("邮箱和密码不能为空")
+            raise ValueError("Email and password cannot be empty")
         with self.session() as db_session:
             existing_user = db_session.query(User).filter_by(email=email).first()
             if not existing_user:
-                raise ValueError("邮箱未注册")
+                raise ValueError("Email is not registered")
             if not existing_user.is_active:
-                raise ValueError("此用户已经被封禁")
+                raise ValueError("This user has been disabled")
             if not self.verify_password(password, existing_user.password_hash):
-                raise ValueError("密码错误")
-            # 老 SHA256 密码在首次成功登录后自动升级到强哈希
+                raise ValueError("Incorrect password")
+            #  SHA256 PasswordLogin
             if self._is_legacy_sha256_hash(existing_user.password_hash):
                 with self.transaction() as tx_session:
                     user_for_update = tx_session.query(User).filter_by(id=existing_user.id).first()
                     if user_for_update:
                         user_for_update.password_hash = self.hash_password(password)
-                self.logger.info(f"用户{email}密码哈希已从 legacy SHA256 升级")
-            self.logger.info(f"用户{email}登录成功")
+                self.logger.info(f"User{email}Password legacy SHA256 ")
+            self.logger.info(f"User{email}Login")
             return existing_user.to_dict()
 
     def get_by_id(self, user_id):

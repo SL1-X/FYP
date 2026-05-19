@@ -39,4 +39,4 @@ def api_update_settings():
     if err:
         return err
     settings = settings_service.update(data)
-    return success_response(settings, "更新设置成功")
+    return success_response(settings, "Settings updated successfully")
